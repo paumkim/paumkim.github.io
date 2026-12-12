@@ -1,0 +1,9 @@
+---
+import Base from '../shared/layout/Base.astro';
+import { href } from '../shared/url';
+---
+
+<Base title="Not found" description="Page not found.">
+  <h1>Not found</h1>
+  <p>That page doesn't exist. <a href={href('/')}>Go home</a>.</p>
+</Base>

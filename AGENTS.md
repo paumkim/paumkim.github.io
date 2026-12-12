@@ -1,0 +1,9 @@
+<!-- goal-loop:maintenance:start -->
+## Maintenance scaffold (goal-loop)
+
+Read these before changing behavior:
+- `GLOSSARY.md` — canonical names; map the user's word to the canonical term and append new terms.
+- `CONVENTIONS.md` — hard rules (no silent renames, new behavior = new file + export, one-way imports).
+- `docs/adr/` — architecture decisions; start with `0001-vertical-slice-boundaries.md`.
+- Check command: `node script/check-boundaries.mjs`.
+<!-- goal-loop:maintenance:end -->

@@ -1,0 +1,26 @@
+---
+import type { Project } from './projects';
+import { href } from '../../shared/url';
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul class="projects">
+  {
+    projects.map((project) => (
+      <li>
+        <a class="project-title" href={href(`/work/${project.id}/`)}>
+          {project.data.title}
+        </a>
+        <span class="project-meta">
+          {project.data.year} · {project.data.status}
+        </span>
+        <p class="project-summary">{project.data.summary}</p>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,17 @@
+worktree/
+worktrees/
+.goal-loop/learnings.jsonl
+.goal-loop/diagnostics/
+.goal-loop/loop/
+.goal-loop/handoff-*.md
+.goal-loop/coordinator/*.lock
+.goal-loop/coordinator/.claim-lock-file
+.goal-loop/coordinator/.merge-lock-file
+.goal-loop/coordinator/.claim-lock/
+.goal-loop/coordinator/.merge-lock/
+.goal-loop/coordinator/.state-stash.*
+.goal-loop/coordinator/.state.*
+
+node_modules/
+dist/
+.astro/

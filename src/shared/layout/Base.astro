@@ -1,0 +1,68 @@
+---
+import '../styles/global.css';
+import { href } from '../url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Pau Kim',
+  description = 'Automation engineer. I build the systems that let agents work.',
+} = Astro.props;
+
+const pageTitle = title === 'Pau Kim' ? title : `${title} · Pau Kim`;
+const path = Astro.url.pathname;
+const isWork = path.includes('/work');
+const isAbout = path.includes('/about');
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Pau Kim',
+  url: Astro.site?.toString() ?? 'https://paumkim.github.io',
+  jobTitle: 'Automation Engineer',
+  sameAs: ['https://github.com/paumkim'],
+  email: 'mailto:paukim.portfolio@gmail.com',
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="site-header">
+        <a class="brand" href={href('/')}>Pau Kim</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href={href('/work/')} aria-current={isWork ? 'page' : undefined}>Work</a>
+          <a href={href('/about/')} aria-current={isAbout ? 'page' : undefined}>About</a>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer>
+        <p>
+          <a href="https://github.com/paumkim">GitHub</a>
+          <span aria-hidden="true"> · </span>
+          <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
+        </p>
+        <p>Built with Astro</p>
+      </footer>
+    </div>
+  </body>
+</html>

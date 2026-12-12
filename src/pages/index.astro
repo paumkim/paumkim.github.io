@@ -1,0 +1,25 @@
+---
+import Base from '../shared/layout/Base.astro';
+import { href } from '../shared/url';
+import { getProjects, ProjectList } from '../features/work/index';
+
+const projects = await getProjects();
+const selected = projects.slice(0, 4);
+---
+
+<Base>
+  <h1 class="lead">
+    Automation engineer. I build the systems that let agents work: the workspace
+    they start in, the harness they run in.
+  </h1>
+
+  <section aria-labelledby="selected-work">
+    <h2 class="label" id="selected-work">Selected work</h2>
+    <ProjectList projects={selected} />
+    {
+      projects.length > selected.length && (
+        <p class="more"><a href={href('/work/')}>All work</a></p>
+      )
+    }
+  </section>
+</Base>
