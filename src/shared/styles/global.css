@@ -242,6 +242,40 @@ p {
   letter-spacing: -0.01em;
 }
 
+/* Resume layout for the About page */
+.resume h2 {
+  margin: 2.5rem 0 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--gray);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume h3 {
+  margin: 1.5rem 0 0.15rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.resume h3 + p {
+  margin: 0 0 0.5rem;
+  color: var(--gray);
+  font-size: 0.875rem;
+}
+
+.resume ul {
+  margin: 0.25rem 0 1rem;
+  padding-left: 1.1rem;
+}
+
+.resume li {
+  margin-bottom: 0.25rem;
+}
+
 @media (max-width: 30rem) {
   .projects li {
     grid-template-columns: 1fr;

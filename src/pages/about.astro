@@ -1,13 +1,15 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Base from '../shared/layout/Base.astro';
+
+const entry = await getEntry('about', 'about');
+if (!entry) throw new Error('About entry not found');
+const { Content } = await render(entry);
 ---
 
-<Base title="About" description="About Pau Kim, automation engineer.">
+<Base title="About" description="Resume and background of Pau Kim, automation engineer.">
   <h1>About</h1>
-  <p>
-    Pau Kim is an automation engineer. I build the systems that let agents work:
-    the workspace they start in, the harness they run in. Most of my projects
-    begin with goal-loop, which sets up a complete workspace in milliseconds, so
-    the work starts immediately instead of from zero.
-  </p>
+  <article class="prose resume">
+    <Content />
+  </article>
 </Base>

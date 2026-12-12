@@ -17,4 +17,8 @@ const faq = defineCollection({
   loader: glob({ pattern: 'faq.md', base: './content' }),
 });
 
-export const collections = { projects, faq };
+const about = defineCollection({
+  loader: glob({ pattern: 'about.md', base: './content' }),
+});
+
+export const collections = { projects, faq, about };

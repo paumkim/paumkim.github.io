@@ -38,6 +38,11 @@ The project appears on `/work` and `/work/<slug>` automatically. No layout edits
 
 Edit `content/faq.md`. Questions are `##` headings; answers are the paragraphs below them.
 
+## Update the About page
+
+Edit `content/about.md`. It is a resume skeleton: replace the bracketed placeholders
+(`[Role]`, `[Company]`, `[Year]`, …) as you fill it in.
+
 ## Deploy
 
 Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
