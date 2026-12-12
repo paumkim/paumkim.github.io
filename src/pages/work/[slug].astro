@@ -18,7 +18,12 @@ const { Content } = await render(project);
 <Base title={project.data.title} description={project.data.summary}>
   <p class="back"><a href={href('/work/')}>← Work</a></p>
   <h1>{project.data.title}</h1>
-  <p class="meta">{project.data.year} · {project.data.status}</p>
+  <p class="meta">
+    {project.data.year} · {project.data.status}
+    {project.data.link && (
+      <span> · <a href={project.data.link}>Repository</a></span>
+    )}
+  </p>
   <article class="prose">
     <Content />
   </article>
