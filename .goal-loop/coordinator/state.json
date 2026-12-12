@@ -1,1 +1,21 @@
-{"version":1,"leases":{},"mergeLock":null}
+{
+  "version": 1,
+  "leases": {
+    "footer-prompt-bar": {
+      "agent": "subq-savant",
+      "paths": "src/**,GLOSSARY.md,SPEC.md",
+      "branch": "wt/footer-prompt-bar",
+      "worktree": "worktree/wt-footer-prompt-bar",
+      "status": "done",
+      "createdAt": "2026-12-12T03:29:08Z",
+      "activityAt": "2026-12-12T03:29:56Z",
+      "activity": "submitted footer-prompt-bar — awaiting merge",
+      "session": "ses_d97bd0cafffeixhgjtQ99FZS6e",
+      "sessionAt": "2026-12-12T03:29:08Z",
+      "submittedAt": "2026-12-12T03:29:56Z",
+      "mergedAt": "2026-12-12T03:30:46Z",
+      "mergedInto": "dev"
+    }
+  },
+  "mergeLock": null
+}
