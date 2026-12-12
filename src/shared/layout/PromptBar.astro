@@ -1,0 +1,197 @@
+---
+// The prompt bar turns a prompt into a prefilled email. The site is static and
+// email is its only call to action (see docs/adr/0002-static-astro-on-github-pages.md).
+const email = 'paukim.portfolio@gmail.com';
+const subject = 'Prompt from paumkim.github.io';
+---
+
+<form
+  class="prompt-bar"
+  action={`mailto:${email}?subject=${encodeURIComponent(subject)}`}
+  method="post"
+  enctype="text/plain"
+  data-prompt-bar
+  data-prompt-email={email}
+  aria-label="Prompt"
+>
+  <div class="prompt-session">
+    <span class="prompt-glyph" aria-hidden="true">❯</span>
+    <label class="sr-only" for="prompt-input">Prompt</label>
+    <textarea
+      id="prompt-input"
+      class="prompt-input"
+      name="prompt"
+      rows="1"
+      placeholder="Ask about my work, or describe what you want to automate…"
+      autocomplete="off"
+      enterkeyhint="send"
+      data-prompt-input></textarea>
+    <button class="prompt-send" type="submit" data-prompt-send>
+      <span>Send</span>
+      <kbd aria-hidden="true">↵</kbd>
+    </button>
+  </div>
+  <p class="prompt-status" role="status">
+    <span class="prompt-status-dot" aria-hidden="true">●</span>
+    <span data-prompt-status>session ready</span>
+    <span class="prompt-hint" aria-hidden="true">
+      Enter to send · Shift+Enter for a new line
+    </span>
+  </p>
+</form>
+
+<script is:inline>
+  (() => {
+    const form = document.querySelector('[data-prompt-bar]');
+    if (!form) return;
+    const input = form.querySelector('[data-prompt-input]');
+    const send = form.querySelector('[data-prompt-send]');
+    const status = form.querySelector('[data-prompt-status]');
+    const email = form.getAttribute('data-prompt-email');
+    if (!input || !send || !status || !email) return;
+
+    const resize = () => {
+      input.style.height = 'auto';
+      input.style.height = `${input.scrollHeight}px`;
+    };
+
+    const update = () => {
+      send.disabled = input.value.trim().length === 0;
+    };
+
+    input.addEventListener('input', () => {
+      resize();
+      update();
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+      event.preventDefault();
+      form.requestSubmit();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      const subject = `Prompt: ${prompt.split('\n')[0].slice(0, 60)}`;
+      window.location.href =
+        `mailto:${email}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(prompt + '\n')}`;
+      status.textContent = 'opening your email…';
+    });
+
+    resize();
+    update();
+  })();
+</script>
+
+<style>
+  .prompt-bar {
+    margin: 0;
+  }
+
+  .prompt-session {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .prompt-session:focus-within {
+    border-color: var(--ink);
+  }
+
+  .prompt-glyph {
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    line-height: 1.65;
+    user-select: none;
+  }
+
+  .prompt-input {
+    flex: 1;
+    min-height: 1.65em;
+    max-height: 10rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.65;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  .prompt-input::placeholder {
+    color: var(--gray);
+    opacity: 1;
+  }
+
+  .prompt-input:focus,
+  .prompt-input:focus-visible {
+    outline: none;
+  }
+
+  .prompt-send {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: none;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--rule);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .prompt-send:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .prompt-send:disabled {
+    color: var(--gray);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .prompt-send kbd {
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+  }
+
+  .prompt-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    margin: 0.4rem 0 0;
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .prompt-status-dot {
+    color: var(--ink);
+    font-size: 0.5rem;
+    line-height: 1;
+  }
+
+  .prompt-hint {
+    margin-left: auto;
+  }
+
+  @media print {
+    .prompt-bar {
+      display: none;
+    }
+  }
+</style>
