@@ -46,8 +46,11 @@ Global footer: a Prompt bar (a prompt field that opens a prefilled email), GitHu
   overrides it, and the choice is remembered. Print output is always light.
 - Type: one sans family. Hierarchy from size and weight only.
 - No motion, no hero image, no modal, no screenshots required.
-- The Prompt bar is progressive enhancement: without JavaScript it is a mailto form; with
-  JavaScript, Enter sends, Shift+Enter adds a line, and the field grows with the text.
+- The Prompt bar is progressive enhancement: without JavaScript it is a mailto form. With
+  JavaScript it runs a small scripted session: the Responder answers from what this site says
+  about Pau, and anything it does not know falls back to a prefilled email. Enter sends,
+  Shift+Enter adds a line, and the field grows with the text.
+- The Responder is deterministic and local: no network, no model, no API key, no backend.
 - The email address is the only call to action.
 
 ## Structure
