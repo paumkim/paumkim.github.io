@@ -39,10 +39,12 @@ Global footer: GitHub, email. Colophon line optional ("Built with Astro").
 
 ## Design
 - Direction A, The Document: one column, hairline rules, generous whitespace.
-- Palette: paper `#FAFAF7`, ink `#161616`, gray `#6F6F6F`. No accent color.
-  Links are ink with an underline.
+- Palette: light paper `#FAFAF7`, ink `#161616`, gray `#6F6F6F`; dark paper `#131312`,
+  ink `#ECEaE4`, gray `#9C9A92`. No accent color. Links are ink with an underline.
+- Light and dark themes: follows the system preference on first visit, a nav toggle
+  overrides it, and the choice is remembered. Print output is always light.
 - Type: one sans family. Hierarchy from size and weight only.
-- No motion, no hero image, no modal, no dark mode in v1, no screenshots required.
+- No motion, no hero image, no modal, no screenshots required.
 - The email address is the only call to action.
 
 ## Structure
