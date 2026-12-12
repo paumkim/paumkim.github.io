@@ -1,0 +1,22 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../shared/layout/Base.astro';
+
+const entry = await getEntry('faq', 'faq');
+if (!entry) throw new Error('FAQ entry not found');
+const { Content } = await render(entry);
+---
+
+<Base
+  title="FAQ"
+  description="Short answers about Pau Kim's work, availability, and contact."
+>
+  <h1>FAQ</h1>
+  <article class="prose">
+    <Content />
+  </article>
+  <p class="more">
+    Something else? <a href="mailto:paukim.portfolio@gmail.com?subject=Hello%20Pau">Email me</a>{' '}
+    and I'll answer in my own words.
+  </p>
+</Base>

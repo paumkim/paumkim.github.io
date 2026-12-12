@@ -34,6 +34,10 @@ A few short paragraphs.
 
 The project appears on `/work` and `/work/<slug>` automatically. No layout edits.
 
+## Update the FAQ
+
+Edit `content/faq.md`. Questions are `##` headings; answers are the paragraphs below them.
+
 ## Deploy
 
 Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to

@@ -33,6 +33,7 @@ Adding a project = adding a file. No layout edits.
 - `/work` all finished projects, newest first.
 - `/work/<slug>` project detail.
 - `/about` short bio.
+- `/faq` short answers and a prefilled email link.
 
 Global footer: GitHub, email. Colophon line optional ("Built with Astro").
 
