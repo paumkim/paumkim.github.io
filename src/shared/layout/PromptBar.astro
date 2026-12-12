@@ -1,6 +1,7 @@
 ---
-// The prompt bar turns a prompt into a prefilled email. The site is static and
-// email is its only call to action (see docs/adr/0002-static-astro-on-github-pages.md).
+// The Prompt bar is a small scripted session: it answers from what this site
+// says about Pau, and falls back to a prefilled email for anything else.
+// Without JavaScript it is a plain mailto form.
 const email = 'paukim.portfolio@gmail.com';
 const subject = 'Prompt from paumkim.github.io';
 ---
@@ -14,6 +15,12 @@ const subject = 'Prompt from paumkim.github.io';
   data-prompt-email={email}
   aria-label="Prompt"
 >
+  <div
+    class="prompt-transcript"
+    role="log"
+    aria-live="polite"
+    data-prompt-transcript
+  ></div>
   <div class="prompt-session">
     <span class="prompt-glyph" aria-hidden="true">❯</span>
     <label class="sr-only" for="prompt-input">Prompt</label>
@@ -40,15 +47,38 @@ const subject = 'Prompt from paumkim.github.io';
   </p>
 </form>
 
-<script is:inline>
+<script>
+  import { answer } from '../prompt/responder';
+
   (() => {
-    const form = document.querySelector('[data-prompt-bar]');
+    const form = document.querySelector<HTMLFormElement>('[data-prompt-bar]');
     if (!form) return;
-    const input = form.querySelector('[data-prompt-input]');
-    const send = form.querySelector('[data-prompt-send]');
-    const status = form.querySelector('[data-prompt-status]');
+    const input = form.querySelector<HTMLTextAreaElement>('[data-prompt-input]');
+    const send = form.querySelector<HTMLButtonElement>('[data-prompt-send]');
+    const status = form.querySelector<HTMLElement>('[data-prompt-status]');
+    const transcript = form.querySelector<HTMLElement>('[data-prompt-transcript]');
     const email = form.getAttribute('data-prompt-email');
-    if (!input || !send || !status || !email) return;
+    if (!input || !send || !status || !transcript || !email) return;
+
+    const MAX_ENTRIES = 4;
+
+    const append = (role: 'prompt' | 'reply' | 'fallback', text: string) => {
+      const entry = document.createElement('p');
+      entry.className = `prompt-entry prompt-entry-${role}`;
+      if (role === 'prompt') {
+        const glyph = document.createElement('span');
+        glyph.className = 'prompt-glyph';
+        glyph.setAttribute('aria-hidden', 'true');
+        glyph.textContent = '❯';
+        entry.append(glyph, ' ', text);
+      } else {
+        entry.textContent = text;
+      }
+      transcript.append(entry);
+      while (transcript.children.length > MAX_ENTRIES) {
+        transcript.firstElementChild?.remove();
+      }
+    };
 
     const resize = () => {
       input.style.height = 'auto';
@@ -74,12 +104,28 @@ const subject = 'Prompt from paumkim.github.io';
       event.preventDefault();
       const prompt = input.value.trim();
       if (!prompt) return;
-      const subject = `Prompt: ${prompt.split('\n')[0].slice(0, 60)}`;
-      window.location.href =
-        `mailto:${email}` +
-        `?subject=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(prompt + '\n')}`;
-      status.textContent = 'opening your email…';
+
+      append('prompt', prompt);
+      const result = answer(prompt);
+      if (result.fallback) {
+        append('fallback', result.text);
+        const mail = document.createElement('a');
+        mail.className = 'prompt-mail';
+        mail.href =
+          `mailto:${email}` +
+          `?subject=${encodeURIComponent(`Prompt: ${prompt.split('\n')[0].slice(0, 60)}`)}` +
+          `&body=${encodeURIComponent(prompt + '\n')}`;
+        mail.textContent = 'Email this prompt →';
+        transcript.append(mail);
+        status.textContent = 'not in my notes · email available';
+      } else {
+        append('reply', result.text);
+        status.textContent = 'answered from the site';
+      }
+
+      input.value = '';
+      resize();
+      update();
     });
 
     resize();
@@ -90,6 +136,44 @@ const subject = 'Prompt from paumkim.github.io';
 <style>
   .prompt-bar {
     margin: 0;
+  }
+
+  .prompt-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .prompt-transcript:empty {
+    display: none;
+  }
+
+  .prompt-entry {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt-entry-prompt {
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+
+  .prompt-entry-reply {
+    color: var(--ink);
+  }
+
+  .prompt-entry-fallback {
+    color: var(--gray);
+  }
+
+  .prompt-mail {
+    align-self: flex-start;
+    color: var(--gray);
+    font-size: 0.8125rem;
   }
 
   .prompt-session {

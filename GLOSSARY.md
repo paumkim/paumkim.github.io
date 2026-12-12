@@ -18,8 +18,12 @@ Do NOT call it: case study, portfolio item, post, entry
 Canonical: Base path
 Do NOT call it: subpath, prefix, root path
 
-### The input in the footer that turns text into an email
+### The input in the footer that answers a prompt in place
 Canonical: Prompt bar
-Do NOT call it: chat box, input bar, composer, prompt input
+Do NOT call it: chat box, input bar, composer, prompt input, chatbot
+
+### The scripted text that answers a Prompt bar prompt
+Canonical: Responder
+Do NOT call it: bot, AI, model, script, brain
 
 <!-- TODO: append new concepts here as they appear; keep exactly one canonical name each. -->
