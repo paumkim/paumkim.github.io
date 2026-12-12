@@ -30,6 +30,21 @@
       "submittedAt": "2026-12-12T03:58:38Z",
       "mergedAt": "2026-12-12T03:58:49Z",
       "mergedInto": "dev"
+    },
+    "footer-compact": {
+      "agent": "subq-savant",
+      "paths": "src/**",
+      "branch": "wt/footer-compact",
+      "worktree": "worktree/wt-footer-compact",
+      "status": "done",
+      "createdAt": "2026-12-12T04:05:56Z",
+      "activityAt": "2026-12-12T04:06:34Z",
+      "activity": "submitted footer-compact — awaiting merge",
+      "session": "ses_d97bd0cafffeixhgjtQ99FZS6e",
+      "sessionAt": "2026-12-12T04:05:56Z",
+      "submittedAt": "2026-12-12T04:06:34Z",
+      "mergedAt": "2026-12-12T04:06:50Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
