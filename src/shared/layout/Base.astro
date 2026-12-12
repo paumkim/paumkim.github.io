@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { href } from '../url';
+import PromptBar from './PromptBar.astro';
 
 interface Props {
   title?: string;
@@ -56,12 +57,15 @@ const person = {
       </main>
 
       <footer>
-        <p>
-          <a href="https://github.com/paumkim">GitHub</a>
-          <span aria-hidden="true"> · </span>
-          <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
-        </p>
-        <p>Built with Astro</p>
+        <PromptBar />
+        <div class="footer-meta">
+          <p>
+            <a href="https://github.com/paumkim">GitHub</a>
+            <span aria-hidden="true"> · </span>
+            <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
+          </p>
+          <p>Built with Astro</p>
+        </div>
       </footer>
     </div>
   </body>
