@@ -35,7 +35,8 @@ Adding a project = adding a file. No layout edits.
 - `/about` short bio.
 - `/faq` short answers and a prefilled email link.
 
-Global footer: GitHub, email. Colophon line optional ("Built with Astro").
+Global footer: a Prompt bar (a prompt field that opens a prefilled email), GitHub, email.
+  Colophon line optional ("Built with Astro").
 
 ## Design
 - Direction A, The Document: one column, hairline rules, generous whitespace.
@@ -45,6 +46,8 @@ Global footer: GitHub, email. Colophon line optional ("Built with Astro").
   overrides it, and the choice is remembered. Print output is always light.
 - Type: one sans family. Hierarchy from size and weight only.
 - No motion, no hero image, no modal, no screenshots required.
+- The Prompt bar is progressive enhancement: without JavaScript it is a mailto form; with
+  JavaScript, Enter sends, Shift+Enter adds a line, and the field grows with the text.
 - The email address is the only call to action.
 
 ## Structure
