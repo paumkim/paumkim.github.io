@@ -62,6 +62,16 @@ const subject = 'Prompt from paumkim.github.io';
 
     const MAX_ENTRIES = 4;
 
+    // The transcript grows above the input; scroll the page by the same amount
+    // so the prompt stays where the reader left it.
+    const keepInputAnchored = (mutate: () => void) => {
+      const before = input.getBoundingClientRect().top;
+      mutate();
+      transcript.scrollTop = transcript.scrollHeight;
+      const shift = input.getBoundingClientRect().top - before;
+      if (shift > 0) window.scrollBy(0, shift);
+    };
+
     const append = (role: 'prompt' | 'reply' | 'fallback', text: string) => {
       const entry = document.createElement('p');
       entry.className = `prompt-entry prompt-entry-${role}`;
@@ -74,10 +84,12 @@ const subject = 'Prompt from paumkim.github.io';
       } else {
         entry.textContent = text;
       }
-      transcript.append(entry);
-      while (transcript.children.length > MAX_ENTRIES) {
-        transcript.firstElementChild?.remove();
-      }
+      keepInputAnchored(() => {
+        transcript.append(entry);
+        while (transcript.children.length > MAX_ENTRIES) {
+          transcript.firstElementChild?.remove();
+        }
+      });
     };
 
     const resize = () => {
@@ -116,7 +128,7 @@ const subject = 'Prompt from paumkim.github.io';
           `?subject=${encodeURIComponent(`Prompt: ${prompt.split('\n')[0].slice(0, 60)}`)}` +
           `&body=${encodeURIComponent(prompt + '\n')}`;
         mail.textContent = 'Email this prompt →';
-        transcript.append(mail);
+        keepInputAnchored(() => transcript.append(mail));
         status.textContent = 'not in my notes · email available';
       } else {
         append('reply', result.text);
@@ -142,7 +154,10 @@ const subject = 'Prompt from paumkim.github.io';
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+    max-height: 9.5rem;
     margin-bottom: 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .prompt-transcript:empty {
