@@ -15,6 +15,21 @@
       "submittedAt": "2026-12-12T03:29:56Z",
       "mergedAt": "2026-12-12T03:30:46Z",
       "mergedInto": "dev"
+    },
+    "footer-scripted-session": {
+      "agent": "subq-savant",
+      "paths": "src/**,tests/**,GLOSSARY.md,SPEC.md,package.json",
+      "branch": "wt/footer-scripted-session",
+      "worktree": "worktree/wt-footer-scripted-session",
+      "status": "done",
+      "createdAt": "2026-12-12T03:51:23Z",
+      "activityAt": "2026-12-12T03:58:38Z",
+      "activity": "submitted footer-scripted-session — awaiting merge",
+      "session": "ses_d97bd0cafffeixhgjtQ99FZS6e",
+      "sessionAt": "2026-12-12T03:51:23Z",
+      "submittedAt": "2026-12-12T03:58:38Z",
+      "mergedAt": "2026-12-12T03:58:49Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
