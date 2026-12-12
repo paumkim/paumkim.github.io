@@ -18,7 +18,7 @@ const selected = projects.slice(0, 4);
     <ProjectList projects={selected} />
     {
       projects.length > selected.length && (
-        <p class="more"><a href={href('/work/')}>All work</a></p>
+        <p class="more internal"><a href={href('/work/')}>All work</a></p>
       )
     }
   </section>

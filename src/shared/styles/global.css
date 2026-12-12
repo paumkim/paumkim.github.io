@@ -285,3 +285,114 @@ p {
     padding-top: 0;
   }
 }
+
+/* Print: paper-first, no chrome, no wasted ink */
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  :root {
+    --paper: #fff;
+    --ink: #000;
+    --gray: #444;
+    --rule: #c8c8c8;
+  }
+
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .shell {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+
+  .site-header {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-nav,
+  .back,
+  .internal,
+  .external-icon,
+  footer p:last-child {
+    display: none;
+  }
+
+  main {
+    padding: 1.25rem 0 0;
+  }
+
+  footer {
+    margin-top: 2rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 9pt;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  h1 {
+    font-size: 18pt;
+  }
+
+  .lead {
+    max-width: none;
+    font-size: 12pt;
+  }
+
+  .label {
+    margin-top: 1.5rem;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .projects li,
+  .prose h2,
+  .resume h2,
+  .resume h3 {
+    break-inside: avoid;
+  }
+
+  .project-meta,
+  .project-summary,
+  .meta,
+  .resume h3 + p {
+    color: var(--gray);
+  }
+
+  p {
+    orphans: 2;
+    widows: 2;
+  }
+
+  main a[href^="http"]::after,
+  footer a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    color: var(--gray);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  .resume h2 {
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+  }
+}
