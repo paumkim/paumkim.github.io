@@ -57,7 +57,7 @@ Global footer: GitHub, email. Colophon line optional ("Built with Astro").
 - [x] Adding a markdown file to `content/projects/` adds a project with no layout change.
 - [x] Zero blocking overlays; no content hidden behind interaction.
 - [ ] Lighthouse: accessibility and SEO at 100 on the deployed site (not run yet).
-- [ ] Deployed and reachable on GitHub Pages (pending repository creation and push).
+- [x] Deployed and reachable on GitHub Pages: https://paumkim.github.io
 
 ## Verification
 - [x] `npm run build` succeeds: 5 static pages built (`/`, `/about/`, `/work/`, `/work/goal-loop/`, `/404.html`).
@@ -65,6 +65,7 @@ Global footer: GitHub, email. Colophon line optional ("Built with Astro").
 - [x] Internal link check over `dist/`: all internal links resolve.
 - [x] Base-path build (`BASE_PATH=/pau`): links are prefixed with `/pau/`.
 - [x] Project list matches `content/projects/` (only `goal-loop.md`).
+- [x] Deployed: `/`, `/work/`, `/work/goal-loop/`, `/about/` return HTTP 200; unknown paths return 404.
 - [ ] Manual check of the deployed URL at mobile and desktop widths.
 - [ ] Lighthouse run on the deployed site.
 
