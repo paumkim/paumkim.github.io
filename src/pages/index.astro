@@ -40,17 +40,6 @@ const mailto = (subject: string) =>
     <p>The agent could describe the exit perfectly and still couldn't take it.</p>
   </aside>
 
-  <section aria-labelledby="how-i-work">
-    <h2 class="label" id="how-i-work">How I work</h2>
-    <ul class="principles">
-      <li>Script before model. If a deterministic script can do it, no model runs.</li>
-      <li>Cheap and fast by default for routine steps.</li>
-      <li>Strong model, bounded: planning, review, and ambiguous work only.</li>
-      <li>Budget and step caps on every run, with a fallback when a cap is hit.</li>
-      <li>Verify against tests, logs, and actual state — not an agent's summary.</li>
-    </ul>
-  </section>
-
   <section aria-labelledby="selected-work">
     <h2 class="label" id="selected-work">Selected work</h2>
     <ProjectList projects={selected} />
@@ -63,21 +52,7 @@ const mailto = (subject: string) =>
 
   <section aria-labelledby="model-lab">
     <h2 class="label" id="model-lab">Model Lab</h2>
-    <p>
-      A lucid loop is when the agent knows it is stuck, describes the fix
-      correctly, and repeats the failed action anyway. Breaking it is
-      hands-on work — stop, inspect logs, diffs, and tests, shrink the task,
-      change the tool, model, or context, then verify.
-    </p>
-    <p>
-      The Model Lab is where I collect that evidence: sustained sessions,
-      sometimes twelve hours at a stretch and at multi-billion-token scale
-      within an agreed budget, testing many models on the same real tasks.
-      Curated records and a failure taxonomy, measured by task success,
-      retries and interventions, instruction following, tool use and error
-      recovery, time, and cost per successful task. Verdict by role, not a
-      universal winner. <a href={href('/work/model-lab/')}>Model Lab notes</a>
-    </p>
+    <p>Sustained multi-model testing and loop-breaking field notes from long supervised sessions — what broke, how I broke the loop, and which model earned which job. <a href={href('/work/model-lab/')}>Read the notes →</a></p>
   </section>
 
   <section aria-labelledby="starter-work">
@@ -87,33 +62,21 @@ const mailto = (subject: string) =>
         <span>
           <strong>Early-access model evaluation.</strong> Authorized testing on
           real tasks, reported by role, within agreed caps and confidentiality.
-        </span>{' '}
-        <a href={mailto('Early-access model evaluation')}>Email me →</a>
+        </span>
       </li>
       <li>
         <span>
           <strong>Agent workflow cost and routing audit.</strong> Where a script
           or a cheaper model tier can safely replace an expensive default.
-        </span>{' '}
-        <a href={mailto('Agent workflow cost and routing audit')}>Email me →</a>
+        </span>
       </li>
       <li>
         <span>
           <strong>One bounded automation pilot.</strong> One task, a budget cap,
           a fallback, and verification against tests and logs.
-        </span>{' '}
-        <a href={mailto('Bounded automation pilot')}>Email me →</a>
+        </span>
       </li>
     </ul>
-  </section>
-
-  <section aria-labelledby="about-snapshot">
-    <h2 class="label" id="about-snapshot">About</h2>
-    <p>
-      I am completely starting my career, around sustained hands-on work with
-      AI agents: long back-to-back sessions, supervising and correcting
-      agents, building goal-loop and this site, and testing many models with
-      no loyalty to any provider. <a href={href('/about/')}>More about me</a>
-    </p>
+    <p>Sound like something you need? <a href={mailto('Starter work')}>Email me →</a></p>
   </section>
 </Base>
