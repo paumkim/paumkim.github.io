@@ -6,6 +6,14 @@
   --rule-strong: #d6d6cd;
   --selection: #e7e7df;
   --measure: 40rem;
+  /* Prompt session area: tuned for reading, not decoration.
+     muted >= 4.5:1 on paper/surface/surface-2; line >= 3:1 on paper/surface;
+     line-strong >= 4.5:1 on paper/surface (hover/focus boundaries). */
+  --prompt-surface: #ffffff;
+  --prompt-surface-2: #f1efe9;
+  --prompt-muted: #555550;
+  --prompt-line: #7d7d74;
+  --prompt-line-strong: #555550;
 }
 
 :root[data-theme="dark"] {
@@ -16,6 +24,11 @@
   --rule-strong: #3d3c36;
   --selection: #33322d;
   color-scheme: dark;
+  --prompt-surface: #1e1d1b;
+  --prompt-surface-2: #26231f;
+  --prompt-muted: #a9a59c;
+  --prompt-line: #7a766d;
+  --prompt-line-strong: #969087;
 }
 
 *,
@@ -482,6 +495,11 @@ p {
     --rule: #c8c8c8;
     --rule-strong: #a8a8a8;
     --selection: #e7e7df;
+    --prompt-surface: #fff;
+    --prompt-surface-2: #f1efe9;
+    --prompt-muted: #444;
+    --prompt-line: #76766d;
+    --prompt-line-strong: #444;
     color-scheme: light;
   }
 
