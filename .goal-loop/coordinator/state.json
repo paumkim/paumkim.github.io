@@ -155,6 +155,21 @@
       "submittedAt": "2026-12-13T08:42:14Z",
       "mergedAt": "2026-12-13T08:42:22Z",
       "mergedInto": "dev"
+    },
+    "homepage-declutter-2": {
+      "agent": "muse-ember",
+      "paths": "src/pages/index.astro,src/shared/styles/global.css,tests/**",
+      "branch": "wt/homepage-declutter-2",
+      "worktree": "worktree/wt-homepage-declutter-2",
+      "status": "done",
+      "createdAt": "2026-12-13T08:46:14Z",
+      "activityAt": "2026-12-13T08:46:46Z",
+      "activity": "submitted homepage-declutter-2 — awaiting merge",
+      "session": "ses_d91756613ffeFH4wPifupaIiZW",
+      "sessionAt": "2026-12-13T08:46:15Z",
+      "submittedAt": "2026-12-13T08:46:46Z",
+      "mergedAt": "2026-12-13T08:46:53Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
