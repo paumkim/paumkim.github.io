@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// The homepage is one calm page: availability, headline, lead, work,
+// starter offers. Blocks that repeated those messages elsewhere
+// (proof strip, field-note aside, standalone Model Lab section,
+// extra hero links and CTAs) stay removed; their CSS goes with them.
+
+const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+
+test('homepage keeps only the core sections', () => {
+  assert.match(page, /Available/);
+  assert.match(page, /hero-title/);
+  assert.match(page, /Selected work/);
+  assert.match(page, /Starter work/);
+  assert.match(page, /Email me/);
+});
+
+test('homepage has no repeated or decorative blocks', () => {
+  assert.doesNotMatch(page, /proof-strip/);
+  assert.doesNotMatch(page, /field-note/);
+  assert.doesNotMatch(page, /id="model-lab"/);
+  assert.doesNotMatch(page, /#model-lab/);
+  // One email CTA in the hero; no second CTA under the offers.
+  assert.equal(page.match(/Email me/g)?.length, 1);
+});
+
+test('removed homepage blocks take their CSS with them', () => {
+  assert.doesNotMatch(css, /\.proof-strip/);
+  assert.doesNotMatch(css, /\.field-note/);
+});

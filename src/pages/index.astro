@@ -25,20 +25,7 @@ const mailto = (subject: string) =>
   <p class="hero-actions">
     <a href={mailto('Hello Pau')}>Email me →</a>
     <a href="#selected-work">See selected work</a>
-    <a href="#model-lab">Model Lab</a>
   </p>
-
-  <ul class="proof-strip">
-    <li><strong>milliseconds</strong><span>goal-loop, ready before work starts</span></li>
-    <li><strong>12-hour</strong><span>sustained supervised sessions</span></li>
-    <li><strong>multi-billion-token</strong><span>token-scale testing, capped budget</span></li>
-    <li><strong>no model</strong><span>answers locally, script first</span></li>
-  </ul>
-
-  <aside class="field-note" aria-label="Field note: the lucid loop">
-    <p class="field-note-label">❯ field note — the lucid loop</p>
-    <p>The agent could describe the exit perfectly and still couldn't take it.</p>
-  </aside>
 
   <section aria-labelledby="selected-work">
     <h2 class="label" id="selected-work">Selected work</h2>
@@ -48,11 +35,6 @@ const mailto = (subject: string) =>
         <p class="more internal"><a href={href('/work/')}>All work</a></p>
       )
     }
-  </section>
-
-  <section aria-labelledby="model-lab">
-    <h2 class="label" id="model-lab">Model Lab</h2>
-    <p>Sustained multi-model testing and loop-breaking field notes from long supervised sessions — what broke, how I broke the loop, and which model earned which job. <a href={href('/work/model-lab/')}>Read the notes →</a></p>
   </section>
 
   <section aria-labelledby="starter-work">
@@ -77,6 +59,5 @@ const mailto = (subject: string) =>
         </span>
       </li>
     </ul>
-    <p>Sound like something you need? <a href={mailto('Starter work')}>Email me →</a></p>
   </section>
 </Base>

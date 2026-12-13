@@ -248,56 +248,6 @@ h1 {
   font-weight: 600;
 }
 
-.proof-strip {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem 1.25rem;
-  margin: 1.75rem 0 0;
-  padding: 1.25rem 0;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
-  list-style: none;
-}
-
-.proof-strip strong {
-  display: block;
-  font-size: 1.0625rem;
-}
-
-.proof-strip span {
-  color: var(--gray);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
-@media (min-width: 44rem) {
-  .proof-strip {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.field-note {
-  margin-top: 1.75rem;
-  padding: 1.25rem;
-  background: var(--surface-2);
-  border: 1px solid var(--rule-strong);
-}
-
-.field-note-label {
-  margin: 0 0 0.75rem;
-  color: var(--gray);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.field-note > p:last-child {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.5;
-}
-
 .label {
   margin: 2.25rem 0 0.5rem;
   padding-top: 1rem;
@@ -472,14 +422,6 @@ p {
     gap: 0.5rem 1.25rem;
   }
 
-  .field-note {
-    padding: 1rem;
-  }
-
-  .proof-strip {
-    gap: 0.75rem 1rem;
-  }
-
   .projects li {
     grid-template-columns: 1fr;
   }
@@ -585,9 +527,7 @@ p {
   .resume h3,
   .principles li,
   .offers li,
-  .pull-quote,
-  .field-note,
-  .proof-strip {
+  .pull-quote {
     break-inside: avoid;
   }
 

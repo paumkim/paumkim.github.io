@@ -78,6 +78,3 @@ for (const [themeName, theme] of Object.entries(themes)) {
   });
 }
 
-test('field-note sits on surface-2, not the selection tint', () => {
-  assert.match(css, /\.field-note\s*\{[^}]*background:\s*var\(--surface-2\)/);
-});
