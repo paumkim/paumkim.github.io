@@ -39,7 +39,8 @@ Adding a project = adding a file. No layout edits.
   authorized early-access model testing), "How I work" principles,
   selected work (first 3), a Model Lab section (lucid loop, sustained sessions,
   measures), starter-work offers each ending in the email link, and a short
-  about snapshot linking to `/about`.
+  about snapshot linking to `/about`, with sections grouped by stronger
+  dividers on narrow screens.
 - `/work` all listed projects and practice notes, newest first.
 - `/work/<slug>` project detail. `model-lab` is labeled self-directed practice.
 - `/about` early-career builder page: what Pau has actually done, how he chooses
