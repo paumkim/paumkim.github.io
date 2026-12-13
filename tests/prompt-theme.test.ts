@@ -1,0 +1,104 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Guards the prompt session area's readability floors in both themes:
+// text (muted, placeholder, status) >= 4.5:1, UI boundaries
+// (session/chip/button borders) >= 3:1, strong/focus boundaries
+// >= 4.5:1, on every surface the prompt text can sit on.
+
+const css = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+const bar = readFileSync(
+  new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
+  'utf8',
+);
+
+function block(selector: string): string {
+  const start = css.indexOf(selector);
+  assert.notEqual(start, -1, `missing block ${selector}`);
+  const open = css.indexOf('{', start);
+  const close = css.indexOf('\n}', open);
+  assert.notEqual(close, -1, `unterminated block ${selector}`);
+  return css.slice(open, close);
+}
+
+function vars(text: string): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const match of text.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\b/g)) {
+    found.set(match[1], match[2]);
+  }
+  return found;
+}
+
+const themes = {
+  light: vars(block(':root {')),
+  dark: vars(block(':root[data-theme="dark"] {')),
+};
+
+function luminance(hex: string): number {
+  const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
+  const rgb = [0, 2, 4].map((i) => {
+    const channel = parseInt(full.slice(1 + i, 3 + i), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function value(theme: Map<string, string>, name: string): string {
+  const found = theme.get(name);
+  assert.ok(found, `missing --${name}`);
+  return found;
+}
+
+for (const [themeName, theme] of Object.entries(themes)) {
+  const ink = value(theme, 'ink');
+  const surfaces = ['paper', 'prompt-surface', 'prompt-surface-2'].map((name) =>
+    value(theme, name),
+  );
+
+  test(`${themeName}: prompt text and ink pass 4.5:1 on every prompt surface`, () => {
+    for (const surface of surfaces) {
+      assert.ok(
+        contrast(value(theme, 'prompt-muted'), surface) >= 4.5,
+        `prompt-muted on ${surface}`,
+      );
+      assert.ok(contrast(ink, surface) >= 4.5, `ink on ${surface}`);
+    }
+  });
+
+  test(`${themeName}: prompt borders pass 3:1, strong borders 4.5:1`, () => {
+    for (const surface of surfaces) {
+      assert.ok(
+        contrast(value(theme, 'prompt-line'), surface) >= 3,
+        `prompt-line on ${surface}`,
+      );
+      assert.ok(
+        contrast(value(theme, 'prompt-line-strong'), surface) >= 4.5,
+        `prompt-line-strong on ${surface}`,
+      );
+    }
+  });
+}
+
+test('prompt bar uses the prompt theme vars, not the faint generic ones', () => {
+  const style = bar.slice(bar.indexOf('<style>'));
+  assert.match(style, /var\(--prompt-surface\)/);
+  assert.match(style, /var\(--prompt-muted\)/);
+  assert.match(style, /var\(--prompt-line\)/);
+  assert.doesNotMatch(style, /var\(--rule\)/);
+  assert.doesNotMatch(style, /var\(--gray\)/);
+  // No opacity fade on the disabled Send button: muted at full strength.
+  assert.doesNotMatch(style, /\.prompt-send:disabled[^}]*opacity/);
+});
+
+test('runtime transcript entries are styled globally so they actually apply', () => {
+  // Entries/mail are created by script and lack Astro's scope attribute;
+  // a plain scoped selector would never match them.
+  assert.match(bar, /:global\(\.prompt-entry\)/);
+  assert.match(bar, /:global\(\.prompt-mail\)/);
+});
