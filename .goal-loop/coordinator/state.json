@@ -125,6 +125,21 @@
       "submittedAt": "2026-12-13T08:34:41Z",
       "mergedAt": "2026-12-13T08:34:50Z",
       "mergedInto": "dev"
+    },
+    "prompt-session-readability": {
+      "agent": "muse-ember",
+      "paths": "src/shared/layout/PromptBar.astro,src/shared/styles/global.css,tests/**",
+      "branch": "wt/prompt-session-readability",
+      "worktree": "worktree/wt-prompt-session-readability",
+      "status": "done",
+      "createdAt": "2026-12-13T08:35:24Z",
+      "activityAt": "2026-12-13T08:36:55Z",
+      "activity": "submitted prompt-session-readability — awaiting merge",
+      "session": "ses_d91756613ffeFH4wPifupaIiZW",
+      "sessionAt": "2026-12-13T08:35:24Z",
+      "submittedAt": "2026-12-13T08:36:55Z",
+      "mergedAt": "2026-12-13T08:37:16Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
