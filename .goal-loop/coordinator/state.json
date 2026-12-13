@@ -95,6 +95,21 @@
       "submittedAt": "2026-12-13T08:17:41Z",
       "mergedAt": "2026-12-13T08:17:50Z",
       "mergedInto": "dev"
+    },
+    "mobile-layout-polish": {
+      "agent": "muse-ember",
+      "paths": "src,SPEC.md",
+      "branch": "wt/mobile-layout-polish",
+      "worktree": "worktree/wt-mobile-layout-polish",
+      "status": "done",
+      "createdAt": "2026-12-13T08:26:49Z",
+      "activityAt": "2026-12-13T08:29:13Z",
+      "activity": "submitted mobile-layout-polish — awaiting merge",
+      "session": "ses_d91a6e6a6ffevXtbbj2FEusG0N",
+      "sessionAt": "2026-12-13T08:26:49Z",
+      "submittedAt": "2026-12-13T08:29:13Z",
+      "mergedAt": "2026-12-13T08:29:21Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
