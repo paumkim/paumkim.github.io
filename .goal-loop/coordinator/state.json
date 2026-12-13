@@ -110,6 +110,21 @@
       "submittedAt": "2026-12-13T08:29:13Z",
       "mergedAt": "2026-12-13T08:29:21Z",
       "mergedInto": "dev"
+    },
+    "homepage-declutter": {
+      "agent": "muse-ember",
+      "paths": "src,SPEC.md",
+      "branch": "wt/homepage-declutter",
+      "worktree": "worktree/wt-homepage-declutter",
+      "status": "done",
+      "createdAt": "2026-12-13T08:33:57Z",
+      "activityAt": "2026-12-13T08:34:41Z",
+      "activity": "submitted homepage-declutter — awaiting merge",
+      "session": "ses_d91a6e6a6ffevXtbbj2FEusG0N",
+      "sessionAt": "2026-12-13T08:33:57Z",
+      "submittedAt": "2026-12-13T08:34:41Z",
+      "mergedAt": "2026-12-13T08:34:50Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
