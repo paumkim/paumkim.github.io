@@ -60,6 +60,26 @@
       "submittedAt": "2026-12-12T04:20:02Z",
       "mergedAt": "2026-12-12T04:20:14Z",
       "mergedInto": "dev"
+    },
+    "early-career-model-lab-portfolio": {
+      "agent": "muse-ember",
+      "paths": "src,content,SPEC.md,GLOSSARY.md,public,design,DESIGN.md,tests",
+      "branch": "wt/early-career-model-lab-portfolio",
+      "worktree": "worktree/wt-early-career-model-lab-portfolio",
+      "status": "done",
+      "createdAt": "2026-12-13T08:02:59Z",
+      "activityAt": "2026-12-13T08:05:58Z",
+      "activity": "submitted early-career-model-lab-portfolio — awaiting merge",
+      "session": "ses_d91a6e6a6ffevXtbbj2FEusG0N",
+      "sessionAt": "2026-12-13T08:02:59Z",
+      "submittedAt": "2026-12-13T08:05:58Z",
+      "forcedScope": true,
+      "forcedScopeAt": "2026-12-13T08:05:58Z",
+      "forcedScopeFiles": [
+        "README.md"
+      ],
+      "mergedAt": "2026-12-13T08:06:47Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
