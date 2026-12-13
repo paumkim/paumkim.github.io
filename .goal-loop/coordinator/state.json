@@ -80,6 +80,21 @@
       ],
       "mergedAt": "2026-12-13T08:06:47Z",
       "mergedInto": "dev"
+    },
+    "homepage-first-impression": {
+      "agent": "muse-ember",
+      "paths": "src,SPEC.md",
+      "branch": "wt/homepage-first-impression",
+      "worktree": "worktree/wt-homepage-first-impression",
+      "status": "done",
+      "createdAt": "2026-12-13T08:16:31Z",
+      "activityAt": "2026-12-13T08:17:41Z",
+      "activity": "submitted homepage-first-impression — awaiting merge",
+      "session": "ses_d91a6e6a6ffevXtbbj2FEusG0N",
+      "sessionAt": "2026-12-13T08:16:31Z",
+      "submittedAt": "2026-12-13T08:17:41Z",
+      "mergedAt": "2026-12-13T08:17:50Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
