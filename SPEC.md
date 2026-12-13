@@ -34,8 +34,9 @@ Each project is one markdown file in `content/projects/` with frontmatter:
 Adding a project = adding a file. No layout edits.
 
 ### Pages
-- `/` complete shell: early-career lead, availability line (junior roles / pilot
-  projects / authorized early-access model testing), "How I work" principles,
+- `/` complete shell: hero block (display headline, action row, proof strip,
+  lucid-loop field note, availability line — junior roles / pilot projects /
+  authorized early-access model testing), "How I work" principles,
   selected work (first 3), a Model Lab section (lucid loop, sustained sessions,
   measures), starter-work offers each ending in the email link, and a short
   about snapshot linking to `/about`.

@@ -11,16 +11,34 @@ const mailto = (subject: string) =>
 ---
 
 <Base>
-  <h1 class="lead">
-    Early-career automation engineer. I build model-agnostic agent systems:
-    the workspace agents start in, the harness they run in, and the judgment
-    to stop them when they get stuck.
+  <p class="hero-status"><span aria-hidden="true">●</span> Available — junior roles · pilot projects · authorized model testing</p>
+
+  <h1 class="hero-title">
+    Agent systems that keep working when the model, provider, or price changes.
   </h1>
 
-  <p class="availability">
-    Open to junior automation roles, small pilot projects, and authorized
-    early-access model testing. <a href={mailto('Hello Pau')}>Email me</a>
+  <p class="lead">
+    I'm Pau Kim, an early-career automation engineer. I build the workspace and
+    harness agents run in — and I break the loops they get stuck in.
   </p>
+
+  <p class="hero-actions">
+    <a href={mailto('Hello Pau')}>Email me →</a>
+    <a href="#selected-work">See selected work</a>
+    <a href="#model-lab">Model Lab</a>
+  </p>
+
+  <ul class="proof-strip">
+    <li><strong>milliseconds</strong><span>goal-loop workspace, ready before work starts</span></li>
+    <li><strong>12-hour</strong><span>sustained supervised agent sessions</span></li>
+    <li><strong>multi-billion-token</strong><span>high-volume model testing, within an agreed budget</span></li>
+    <li><strong>no model</strong><span>this site answers locally — script first</span></li>
+  </ul>
+
+  <aside class="field-note" aria-label="Field note: the lucid loop">
+    <p class="field-note-label">❯ field note — the lucid loop</p>
+    <p>The agent could describe the exit perfectly and still couldn't take it.</p>
+  </aside>
 
   <section aria-labelledby="how-i-work">
     <h2 class="label" id="how-i-work">How I work</h2>
@@ -45,11 +63,8 @@ const mailto = (subject: string) =>
 
   <section aria-labelledby="model-lab">
     <h2 class="label" id="model-lab">Model Lab</h2>
-    <blockquote class="pull-quote">
-      <p>The agent could describe the exit perfectly and still couldn't take it.</p>
-    </blockquote>
     <p>
-      That is a lucid loop: the agent knows it is stuck, describes the fix
+      A lucid loop is when the agent knows it is stuck, describes the fix
       correctly, and repeats the failed action anyway. Breaking it is
       hands-on work — stop, inspect logs, diffs, and tests, shrink the task,
       change the tool, model, or context, then verify.
