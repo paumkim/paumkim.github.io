@@ -36,11 +36,9 @@ Adding a project = adding a file. No layout edits.
 ### Pages
 - `/` complete shell: hero block (display headline, action row, proof strip,
   lucid-loop field note, availability line — junior roles / pilot projects /
-  authorized early-access model testing), "How I work" principles,
-  selected work (first 3), a Model Lab section (lucid loop, sustained sessions,
-  measures), starter-work offers each ending in the email link, and a short
-  about snapshot linking to `/about`, with sections grouped by stronger
-  dividers on narrow screens.
+  authorized early-access model testing), selected work (first 3), a compact
+  Model Lab pointer linking to `/work/model-lab/`, and starter-work offers
+  with a single email CTA.
 - `/work` all listed projects and practice notes, newest first.
 - `/work/<slug>` project detail. `model-lab` is labeled self-directed practice.
 - `/about` early-career builder page: what Pau has actually done, how he chooses
