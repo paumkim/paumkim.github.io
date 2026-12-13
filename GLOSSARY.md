@@ -26,4 +26,22 @@ Do NOT call it: chat box, input bar, composer, prompt input, chatbot
 Canonical: Responder
 Do NOT call it: bot, AI, model, script, brain
 
-<!-- TODO: append new concepts here as they appear; keep exactly one canonical name each. -->
+### Choosing a model tier by task role and cost, with caps and fallbacks
+Canonical: Model routing
+Do NOT call it: model picking, always use the strongest model
+
+### Sustained multi-model testing practice and its field notes; self-directed, not client work or a product
+Canonical: Model Lab
+Do NOT call it: benchmark suite, client work, software product
+
+### A loop where the agent knows it is stuck and can describe the fix, but repeats the failed action
+Canonical: Lucid loop
+Do NOT call it: infinite loop, prompt loop
+
+### Sustained model testing at multi-billion-token scale within an agreed budget
+Canonical: High-volume model testing
+Do NOT call it: token racking, wasting
+
+### A model available before general release, tested only with authorization (map "stealth model" here)
+Canonical: Early-access model
+Do NOT call it: stealth model

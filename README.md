@@ -33,6 +33,7 @@ A few short paragraphs.
 ```
 
 The project appears on `/work` and `/work/<slug>` automatically. No layout edits.
+Adding a markdown file under `content/projects/` adds a build/practice page the same way.
 
 ## Update the FAQ
 
@@ -40,8 +41,7 @@ Edit `content/faq.md`. Questions are `##` headings; answers are the paragraphs b
 
 ## Update the About page
 
-Edit `content/about.md`. It is a resume skeleton: replace the bracketed placeholders
-(`[Role]`, `[Company]`, `[Year]`, …) as you fill it in.
+Edit `content/about.md`.
 
 ## Deploy
 

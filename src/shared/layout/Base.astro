@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title = 'Pau Kim',
-  description = 'Automation engineer. I build the systems that let agents work.',
+  description = 'Pau Kim is an early-career automation engineer building model-agnostic agent systems, with sustained model testing and cost-aware routing.',
 } = Astro.props;
 
 const pageTitle = title === 'Pau Kim' ? title : `${title} · Pau Kim`;
@@ -24,7 +24,8 @@ const person = {
   '@type': 'Person',
   name: 'Pau Kim',
   url: Astro.site?.toString() ?? 'https://paumkim.github.io',
-  jobTitle: 'Automation Engineer',
+  jobTitle: 'Early-career Automation Engineer',
+  knowsAbout: ['Agent reproducibility and automation', 'Model evaluation', 'Model routing'],
   sameAs: ['https://github.com/paumkim'],
   email: 'mailto:paukim.portfolio@gmail.com',
 };
@@ -53,6 +54,14 @@ const person = {
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={href('/social-card.svg')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pau Kim — early-career automation engineer" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={href('/social-card.svg')} />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>

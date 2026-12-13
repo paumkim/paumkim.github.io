@@ -26,16 +26,16 @@ export const intents: Intent[] = [
     id: 'who',
     keywords: ['who', 'who are you', 'yourself', 'name', 'bio', 'about you', 'background', 'identity'],
     replies: [
-      'Pau Kim, automation engineer. I build the systems that let agents work: the workspace they start in, the harness they run in.',
-      'I am Pau Kim. Most of my work starts with goal-loop, which sets up an agent workspace in milliseconds so the work starts immediately.',
+      'Pau Kim, early-career automation engineer. I am starting my career around AI agents: setting them up, supervising them through long sessions, and breaking loops when they get stuck. I build the workspace they start in and the harness they run in.',
+      'I am Pau Kim, early-career and model-agnostic. Most of my work starts with goal-loop, which sets up an agent workspace in milliseconds so the work starts immediately.',
     ],
   },
   {
     id: 'what',
     keywords: ['what do you do', 'what you do', 'work', 'job', 'role', 'automation', 'engineer'],
     replies: [
-      'Automation engineering. I build agent workspaces and harnesses: the setup an agent needs before it can do useful work.',
-      'I design the environment agents run in. That means project rules, docs, a spec, and a task loop, generated in the right shape before any work begins.',
+      'Early-career agent automation. I build agent workspaces and harnesses, supervise agents through sustained sessions, and test models on real tasks. No loyalty to any provider or model.',
+      'I design the environment agents run in: project rules, docs, a spec, and a task loop generated in the right shape before work begins. Then I supervise the run and break loops when the agent gets stuck.',
     ],
   },
   {
@@ -48,9 +48,44 @@ export const intents: Intent[] = [
   },
   {
     id: 'projects',
-    keywords: ['project', 'built', 'portfolio', 'case study', 'show me', 'examples'],
+    keywords: ['project', 'built', 'portfolio', 'case study', 'show me', 'examples', 'model lab', 'lab'],
     replies: [
-      'The finished project so far is goal-loop: a workspace generator for agents. Unfinished projects are left out on purpose. The Work page lists what is done.',
+      'Three things so far: goal-loop, a workspace generator for agents; Model Lab, self-directed sustained multi-model testing and loop-breaking field notes, not client work; and this site, a static Astro portfolio with a local Prompt bar and no backend. The Work page lists them.',
+    ],
+  },
+  {
+    id: 'model-testing',
+    keywords: [
+      'model testing', 'testing models', 'test a model', 'evaluate', 'evaluation',
+      'early access', 'early-access', 'stealth', 'stealth model', 'access',
+      'test', 'testing', 'tried models', 'benchmark',
+    ],
+    replies: [
+      'Yes. I am open to authorized early-access model testing, including stealth models under agreed terms. I run the same real tasks across models and measure task success, retries and interventions, instruction following, tool use and error recovery, time, and cost per successful task.',
+      'I do sustained high-volume model testing within an agreed budget: authorized access only, provider terms and confidentiality respected, budget caps and stopping rules set before a run. Verdicts are by role, not a universal winner.',
+    ],
+  },
+  {
+    id: 'model-choice',
+    keywords: [
+      'choose models', 'how do you choose', 'which model', 'model choice',
+      'choose', 'models', 'model', 'cost', 'expensive', 'cheap', 'fast',
+      'routing', 'route', '24/7', 'frontier', 'budget', 'tier', 'tiers',
+    ],
+    replies: [
+      'Script first, then cheap and fast as the default. A strong model is bounded to planning, review, and ambiguous work. Expensive frontier models are not the default for continuous 24/7 automation; budget and step caps with a fallback keep cost per successful task in bounds.',
+      'I choose by task role and cost, with no loyalty to any provider or model: a script where a script works, a cheap fast model for routine steps, and a strong model only where judgment matters, always with caps and a fallback.',
+    ],
+  },
+  {
+    id: 'lucid-loop',
+    keywords: [
+      'lucid loop', 'lucid', 'loop', 'loops', 'looping', 'stuck',
+      'repeats', 'repeating', 'keeps failing',
+    ],
+    replies: [
+      'A lucid loop is when the agent knows it is stuck, can describe the problem and the fix perfectly, and still repeats the failed action. I break it by stopping, inspecting actual state (logs, diffs, tests), shrinking the task, changing the tool, model, or context, then handing off or resetting and verifying against real state.',
+      'The lucid loop: correct words, repeated failure. The agent could describe the exit perfectly and still could not take it. Stop, inspect logs, diffs, and tests, shrink the task, change something real, then verify — asking again does not break it.',
     ],
   },
   {
@@ -61,7 +96,7 @@ export const intents: Intent[] = [
       'help me',
     ],
     replies: [
-      'Yes, I am open to job and client opportunities. Send me a note with what you have in mind and I will reply personally.',
+      'Yes. I am early-career and open to a junior automation role, small pilot projects, and authorized early-access model testing. Send me a note with the task and budget and I will reply personally.',
     ],
   },
   {
@@ -75,7 +110,7 @@ export const intents: Intent[] = [
     id: 'skills',
     keywords: ['skill', 'stack', 'language', 'tech', 'tools', 'know', 'experience'],
     replies: [
-      'I work on automation around agents: TypeScript and Astro on the web side, agent CLIs and workspace tooling on the harness side. The About page has my resume in progress.',
+      'Early-career, with sustained hands-on agent work: supervising and correcting agents through long sessions, breaking loops, building goal-loop and this site in TypeScript and Astro, and testing many models on real tasks by task success, retries, tool use, time, and cost per successful task.',
     ],
   },
   {
