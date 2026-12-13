@@ -1,9 +1,15 @@
+/* Theme floors, both modes (see tests/theme.test.ts):
+   ink on paper >= 7:1; gray (muted text) >= 4.5:1 on paper and surfaces;
+   rule-strong (structural borders) >= 3:1 on paper; rule (hairlines)
+   >= 2:1 so section structure survives without shouting. */
 :root {
   --paper: #fafaf7;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
   --ink: #161616;
-  --gray: #6f6f6f;
-  --rule: #e5e5df;
-  --rule-strong: #d6d6cd;
+  --gray: #555550;
+  --rule: #a09d92;
+  --rule-strong: #83837a;
   --selection: #e7e7df;
   --measure: 40rem;
   /* Prompt session area: tuned for reading, not decoration.
@@ -18,10 +24,12 @@
 
 :root[data-theme="dark"] {
   --paper: #131312;
+  --surface: #1e1d1b;
+  --surface-2: #26231f;
   --ink: #eceae4;
-  --gray: #9c9a92;
-  --rule: #2c2b28;
-  --rule-strong: #3d3c36;
+  --gray: #a9a59c;
+  --rule: #555149;
+  --rule-strong: #716c64;
   --selection: #33322d;
   color-scheme: dark;
   --prompt-surface: #1e1d1b;
@@ -271,7 +279,7 @@ h1 {
 .field-note {
   margin-top: 1.75rem;
   padding: 1.25rem;
-  background: var(--selection);
+  background: var(--surface-2);
   border: 1px solid var(--rule-strong);
 }
 
@@ -366,7 +374,7 @@ p {
 .pull-quote {
   margin: 0.5rem 0 1rem;
   padding-left: 1rem;
-  border-left: 1px solid var(--rule);
+  border-left: 2px solid var(--rule-strong);
 }
 
 .pull-quote p {
@@ -490,10 +498,12 @@ p {
   :root,
   :root[data-theme="dark"] {
     --paper: #fff;
+    --surface: #fff;
+    --surface-2: #f1efe9;
     --ink: #000;
     --gray: #444;
-    --rule: #c8c8c8;
-    --rule-strong: #a8a8a8;
+    --rule: #a8a39a;
+    --rule-strong: #76766d;
     --selection: #e7e7df;
     --prompt-surface: #fff;
     --prompt-surface-2: #f1efe9;
