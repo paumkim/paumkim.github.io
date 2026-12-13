@@ -140,6 +140,21 @@
       "submittedAt": "2026-12-13T08:36:55Z",
       "mergedAt": "2026-12-13T08:37:16Z",
       "mergedInto": "dev"
+    },
+    "light-dark-theme": {
+      "agent": "muse-ember",
+      "paths": "src/shared/styles/global.css,tests/**,src/shared/layout/PromptBar.astro",
+      "branch": "wt/light-dark-theme",
+      "worktree": "worktree/wt-light-dark-theme",
+      "status": "done",
+      "createdAt": "2026-12-13T08:41:22Z",
+      "activityAt": "2026-12-13T08:42:14Z",
+      "activity": "submitted light-dark-theme — awaiting merge",
+      "session": "ses_d91756613ffeFH4wPifupaIiZW",
+      "sessionAt": "2026-12-13T08:41:22Z",
+      "submittedAt": "2026-12-13T08:42:14Z",
+      "mergedAt": "2026-12-13T08:42:22Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
