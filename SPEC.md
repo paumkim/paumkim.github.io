@@ -1,8 +1,9 @@
 # SPEC
 
 ## Purpose
-Personal portfolio for **Pau Kim**, Automation Engineering. Targets job and client
-opportunities. Static site hosted on GitHub Pages. Quiet, text-first, easy to update.
+Personal portfolio for **Pau Kim**, early-career automation engineer. Targets junior
+automation roles, small pilot projects, and authorized early-access model testing.
+Static site hosted on GitHub Pages. Quiet, text-first, easy to update.
 
 ## Audience
 A hiring manager or a potential client. They should understand who Pau is, what he does,
@@ -12,30 +13,41 @@ and how to reach him without scrolling or guessing.
 
 ### Identity
 - Name: Pau Kim
-- Role line: "Automation engineer. I build the systems that let agents work: the workspace
-  they start in, the harness they run in."
+- Role line: "Early-career automation engineer. I build model-agnostic agent systems:
+  the workspace agents start in, the harness they run in, and the judgment to stop
+  them when they get stuck."
 - Email: paukim.portfolio@gmail.com (mailto link)
 - GitHub: https://github.com/paumkim
 
-### Projects (finished only)
+### Projects (finished work and labeled practice)
 Unfinished projects are excluded on purpose: they cost more to explain than they return.
+Self-directed practice is listed only when labeled as practice, not client work or a product.
 
 | Slug | Title | Status | One line |
 | --- | --- | --- | --- |
 | `goal-loop` | goal-loop | live | Generates a ready workspace for an agent in milliseconds. Open your CLI and everything is set up. |
+| `model-lab` | Model Lab | live | Sustained multi-model testing and loop-breaking field notes. Self-directed practice, not client work or a software product. |
+| `this-site` | This site | live | Static Astro portfolio whose Prompt bar answers locally, with no model and no backend. |
 
 Each project is one markdown file in `content/projects/` with frontmatter:
 `title, year, status, summary, link` and a body of a few short paragraphs.
 Adding a project = adding a file. No layout edits.
 
 ### Pages
-- `/` one screen: role line, selected work, contact links.
-- `/work` all finished projects, newest first.
-- `/work/<slug>` project detail.
-- `/about` short bio.
-- `/faq` short answers and a prefilled email link.
+- `/` complete shell: early-career lead, availability line (junior roles / pilot
+  projects / authorized early-access model testing), "How I work" principles,
+  selected work (first 3), a Model Lab section (lucid loop, sustained sessions,
+  measures), starter-work offers each ending in the email link, and a short
+  about snapshot linking to `/about`.
+- `/work` all listed projects and practice notes, newest first.
+- `/work/<slug>` project detail. `model-lab` is labeled self-directed practice.
+- `/about` early-career builder page: what Pau has actually done, how he chooses
+  models, the lucid loop, current status, contact.
+- `/faq` short answers: who/what, experience, open to work, model-testing
+  access, cost and model choice, contact. Plus a prefilled email link.
 
-Global footer: a Prompt bar (a prompt field that opens a prefilled email), GitHub, email.
+Global footer: a Prompt bar (with suggested prompts that fill the field but do
+not submit), GitHub, email.
   Colophon line optional ("Built with Astro").
 
 ## Design
@@ -49,9 +61,17 @@ Global footer: a Prompt bar (a prompt field that opens a prefilled email), GitHu
 - The Prompt bar is progressive enhancement: without JavaScript it is a mailto form. With
   JavaScript it runs a small scripted session: the Responder answers from what this site says
   about Pau, and anything it does not know falls back to a prefilled email. Enter sends,
-  Shift+Enter adds a line, and the field grows with the text.
+  Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
+  field (`type="button"`, accessible labels) and never auto-submit.
 - The Responder is deterministic and local: no network, no model, no API key, no backend.
-- The email address is the only call to action.
+  Intents cover identity, work, projects, availability, contact, skills, goal-loop, this
+  site, model testing / early access, model choice and cost, and the lucid loop.
+- The email address is the only call to action. Starter-work offers on the home page each
+  end in the same email link.
+- Social card: `public/social-card.svg` (1200x630, paper/ink document style), referenced by
+  `og:image` and `twitter:card` in the Base layout. JSON-LD Person carries `knowsAbout`
+  (agent reproducibility and automation, model evaluation, model routing); `sameAs` is
+  GitHub only.
 
 ## Structure
 - Astro, static output, content collections.
@@ -61,25 +81,34 @@ Global footer: a Prompt bar (a prompt field that opens a prefilled email), GitHu
 - No JavaScript required to read any page.
 
 ## Acceptance criteria
-- [x] Home page answers who / what / how to reach in one screen (single column, responsive).
+- [x] Home page answers who / what / how to reach (single column, responsive), states
+  early-career positioning and availability, and offers starter work via email.
 - [x] Every internal link resolves; the contact address is a `mailto:` link.
-- [x] Adding a markdown file to `content/projects/` adds a project with no layout change.
+- [x] Adding a markdown file to `content/projects/` adds a build/practice page with no
+  layout change (goal-loop, Model Lab, and this site are listed).
+- [x] About, FAQ, and Responder copy match the early-career positioning; no placeholders,
+  old jobs, education skeleton, or fake senior styling remain.
 - [x] Zero blocking overlays; no content hidden behind interaction.
 - [ ] Lighthouse: accessibility and SEO at 100 on the deployed site (not run yet).
 - [x] Deployed and reachable on GitHub Pages: https://paumkim.github.io
 
 ## Verification
-- [x] `npm run build` succeeds: 5 static pages built (`/`, `/about/`, `/work/`, `/work/goal-loop/`, `/404.html`).
+Run in the early-career / Model Lab worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints.
-- [x] Internal link check over `dist/`: all internal links resolve.
-- [x] Base-path build (`BASE_PATH=/pau`): links are prefixed with `/pau/`.
-- [x] Project list matches `content/projects/` (only `goal-loop.md`).
-- [x] Deployed: `/`, `/work/`, `/work/goal-loop/`, `/about/` return HTTP 200; unknown paths return 404.
-- [ ] Manual check of the deployed URL at mobile and desktop widths.
-- [ ] Lighthouse run on the deployed site.
+- [x] `npm run build` succeeds: 8 static pages built (`/`, `/about/`, `/faq/`, `/work/`,
+  `/work/goal-loop/`, `/work/model-lab/`, `/work/this-site/`, `/404.html`).
+- [x] `npm test` passes: 9 tests, 0 failures (includes model-testing, model-choice, and
+  lucid-loop Responder intents).
+- [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
+  prints the wiring step; no real boundary tool is wired yet.
+- [x] Built output spot-checked: `dist/social-card.svg` present, `og:image` and `knowsAbout`
+  in the home page head, and the four suggested-prompt buttons present.
+- [ ] Manual check at mobile and desktop widths (not run for this revision).
+- [ ] Lighthouse run on the deployed site (not run for this revision).
 
 ## Open decisions
-- About page: short bio only, or also a resume PDF link? (bio text not yet written)
+- About page is written (early-career builder page). A resume PDF link was not added:
+  there is no resume history to put in one yet.
 - Custom domain later? Not needed for v1.
 
 ## Notes

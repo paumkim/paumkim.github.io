@@ -245,6 +245,37 @@ p {
   font-size: 0.9375rem;
 }
 
+.availability {
+  margin-top: 1.25rem;
+  color: var(--gray);
+}
+
+.principles,
+.offers {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.principles li {
+  margin-bottom: 0.35rem;
+}
+
+.offers li {
+  margin-bottom: 0.5rem;
+}
+
+.pull-quote {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+
+.pull-quote p {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
 .back {
   margin-bottom: 2rem;
   font-size: 0.9375rem;
@@ -418,7 +449,10 @@ p {
   .projects li,
   .prose h2,
   .resume h2,
-  .resume h3 {
+  .resume h3,
+  .principles li,
+  .offers li,
+  .pull-quote {
     break-inside: avoid;
   }
 

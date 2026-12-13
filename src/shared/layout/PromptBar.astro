@@ -21,6 +21,40 @@ const subject = 'Prompt from paumkim.github.io';
     aria-live="polite"
     data-prompt-transcript
   ></div>
+  <div class="prompt-suggestions" data-prompt-suggestions hidden>
+    <button
+      class="prompt-suggestion"
+      type="button"
+      data-prompt-suggestion="Are you open to work?"
+      aria-label="Ask: Are you open to work?"
+    >
+      Are you open to work?
+    </button>
+    <button
+      class="prompt-suggestion"
+      type="button"
+      data-prompt-suggestion="How do you choose models?"
+      aria-label="Ask: How do you choose models?"
+    >
+      How do you choose models?
+    </button>
+    <button
+      class="prompt-suggestion"
+      type="button"
+      data-prompt-suggestion="Tell me about the lucid loop"
+      aria-label="Ask: Tell me about the lucid loop"
+    >
+      Tell me about the lucid loop
+    </button>
+    <button
+      class="prompt-suggestion"
+      type="button"
+      data-prompt-suggestion="What have you built?"
+      aria-label="Ask: What have you built?"
+    >
+      What have you built?
+    </button>
+  </div>
   <div class="prompt-session">
     <span class="prompt-glyph" aria-hidden="true">❯</span>
     <label class="sr-only" for="prompt-input">Prompt</label>
@@ -59,6 +93,21 @@ const subject = 'Prompt from paumkim.github.io';
     const transcript = form.querySelector<HTMLElement>('[data-prompt-transcript]');
     const email = form.getAttribute('data-prompt-email');
     if (!input || !send || !status || !transcript || !email) return;
+
+    // Suggested prompts only fill the field; sending stays a deliberate act.
+    const suggestions = form.querySelector<HTMLElement>('[data-prompt-suggestions]');
+    if (suggestions) {
+      suggestions.hidden = false;
+      suggestions
+        .querySelectorAll<HTMLButtonElement>('[data-prompt-suggestion]')
+        .forEach((button) => {
+          button.addEventListener('click', () => {
+            input.value = button.getAttribute('data-prompt-suggestion') ?? '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.focus();
+          });
+        });
+    }
 
     const MAX_ENTRIES = 4;
 
@@ -189,6 +238,33 @@ const subject = 'Prompt from paumkim.github.io';
     align-self: flex-start;
     color: var(--gray);
     font-size: 0.8125rem;
+  }
+
+  .prompt-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .prompt-suggestions[hidden] {
+    display: none;
+  }
+
+  .prompt-suggestion {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--rule);
+    background: none;
+    color: var(--gray);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .prompt-suggestion:hover {
+    border-color: var(--ink);
+    color: var(--ink);
   }
 
   .prompt-session {
