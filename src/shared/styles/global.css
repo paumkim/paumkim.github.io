@@ -188,6 +188,87 @@ h1 {
   letter-spacing: -0.01em;
 }
 
+.hero-status {
+  margin: 0 0 1.25rem;
+  color: var(--gray);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+
+.hero-status span {
+  color: var(--ink);
+}
+
+.hero-title {
+  max-width: 34rem;
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.hero-actions {
+  margin: 1.5rem 0 0;
+}
+
+.hero-actions a {
+  margin-right: 1.25rem;
+}
+
+.hero-actions a:first-child {
+  font-weight: 600;
+}
+
+.proof-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem 1.5rem;
+  margin: 2rem 0 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  list-style: none;
+}
+
+.proof-strip strong {
+  display: block;
+}
+
+.proof-strip span {
+  color: var(--gray);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 36rem) {
+  .proof-strip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.field-note {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--rule);
+}
+
+.field-note-label {
+  margin: 0 0 0.75rem;
+  color: var(--gray);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field-note > p:last-child {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
 .label {
   margin: 2.75rem 0 0.25rem;
   color: var(--gray);
@@ -243,11 +324,6 @@ p {
 .more {
   margin-top: 1.25rem;
   font-size: 0.9375rem;
-}
-
-.availability {
-  margin-top: 1.25rem;
-  color: var(--gray);
 }
 
 .principles,
@@ -427,7 +503,8 @@ p {
     text-decoration: none;
   }
 
-  h1 {
+  h1,
+  .hero-title {
     font-size: 18pt;
   }
 
@@ -452,7 +529,9 @@ p {
   .resume h3,
   .principles li,
   .offers li,
-  .pull-quote {
+  .pull-quote,
+  .field-note,
+  .proof-strip {
     break-inside: avoid;
   }
 
