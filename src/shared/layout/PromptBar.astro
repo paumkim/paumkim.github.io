@@ -64,7 +64,7 @@ const subject = 'Prompt from paumkim.github.io';
       class="prompt-input"
       name="prompt"
       rows="1"
-      placeholder="Ask about my work, or describe what you want to automate…"
+      placeholder="Ask about my work…"
       autocomplete="off"
       enterkeyhint="send"
       data-prompt-input></textarea>
@@ -234,6 +234,7 @@ const subject = 'Prompt from paumkim.github.io';
         entries = trimEntries([...entries, entry]);
         saveEntries(entries);
       }
+      form.setAttribute('data-active', '');
       if (toggle) toggle.hidden = false;
     };
 
@@ -327,11 +328,23 @@ const subject = 'Prompt from paumkim.github.io';
 </script>
 
 <style>
+  /* A viewport dock, not a block in the footer: the transcript grows upward
+     over the page instead of pushing what the reader is looking at. */
   .prompt-bar {
-    margin: 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    /* Match the shell's content column at every viewport. */
+    width: calc(
+      min(100%, var(--measure)) - 2 * clamp(1.25rem, 4vw, 1.5rem)
+    );
+    margin: 0 auto;
     border: 1px solid var(--prompt-line);
     border-radius: var(--radius-lg);
     background: var(--prompt-surface);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
     overflow: hidden;
   }
 
@@ -415,6 +428,12 @@ const subject = 'Prompt from paumkim.github.io';
   }
 
   .prompt-suggestions[hidden] {
+    display: none;
+  }
+
+  /* Idle dock stays a single row; prompts appear when the reader engages,
+     then stay once a conversation exists. */
+  .prompt-bar:not(:focus-within):not([data-active]) .prompt-suggestions {
     display: none;
   }
 
@@ -582,6 +601,10 @@ const subject = 'Prompt from paumkim.github.io';
   }
 
   @media (max-width: 40rem) {
+    .prompt-bar {
+      bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    }
+
     .prompt-transcript {
       max-height: min(20rem, 55vh);
       padding: 1rem 1rem 0.5rem;

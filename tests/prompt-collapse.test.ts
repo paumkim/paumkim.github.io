@@ -10,6 +10,10 @@ const bar = readFileSync(
   new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
   'utf8',
 );
+const css = readFileSync(
+  new URL('../src/shared/styles/global.css', import.meta.url),
+  'utf8',
+);
 
 test('the toggle controls the transcript and starts hidden', () => {
   assert.match(bar, /id="prompt-transcript"/);
@@ -44,4 +48,20 @@ test('a stored conversation is restored and folded', () => {
   assert.match(bar, /addEntry\(entry, \{ persist: false, scroll: false \}\)/);
   assert.match(bar, /if \(entries\.length > 0\) setCollapsed\(true\)/);
   assert.match(bar, /saveEntries\(entries\)/);
+});
+
+test('the bar docks over the page without reflowing it', () => {
+  assert.match(bar, /position: fixed/);
+  assert.match(bar, /z-index: 20/);
+  assert.match(bar, /min\(100%, var\(--measure\)\)/);
+  assert.match(bar, /2 \* clamp\(1\.25rem, 4vw, 1\.5rem\)/);
+  assert.match(css, /padding-bottom: 8rem/);
+});
+
+test('an idle dock stays one row until the reader engages', () => {
+  assert.match(bar, /data-active/);
+  assert.match(
+    bar,
+    /\.prompt-bar:not\(:focus-within\):not\(\[data-active\]\) \.prompt-suggestions/,
+  );
 });
