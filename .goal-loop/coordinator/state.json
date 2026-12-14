@@ -200,6 +200,21 @@
       "submittedAt": "2026-12-14T08:31:10Z",
       "mergedAt": "2026-12-14T08:31:34Z",
       "mergedInto": "dev"
+    },
+    "prompt-overlay": {
+      "agent": "opencode-build",
+      "paths": "src/shared/layout/PromptBar.astro,src/shared/styles/global.css,tests",
+      "branch": "wt/prompt-overlay",
+      "worktree": "worktree/wt-prompt-overlay",
+      "status": "done",
+      "createdAt": "2026-12-14T08:32:53Z",
+      "activityAt": "2026-12-14T08:42:27Z",
+      "activity": "submitted prompt-overlay — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T08:32:53Z",
+      "submittedAt": "2026-12-14T08:42:27Z",
+      "mergedAt": "2026-12-14T08:47:28Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
