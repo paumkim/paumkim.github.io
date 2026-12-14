@@ -245,6 +245,21 @@
       "submittedAt": "2026-12-14T22:33:08Z",
       "mergedAt": "2026-12-14T22:33:12Z",
       "mergedInto": "dev"
+    },
+    "prompt-conversation-memory": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,src/shared/layout,tests,GLOSSARY.md,SPEC.md,package.json,package-lock.json,astro.config.mjs,content/projects/this-site.md",
+      "branch": "wt/prompt-conversation-memory",
+      "worktree": "worktree/wt-prompt-conversation-memory",
+      "status": "done",
+      "createdAt": "2026-12-14T23:17:55Z",
+      "activityAt": "2026-12-14T23:34:25Z",
+      "activity": "submitted prompt-conversation-memory — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T23:17:55Z",
+      "submittedAt": "2026-12-14T23:34:25Z",
+      "mergedAt": "2026-12-14T23:34:32Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
