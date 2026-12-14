@@ -260,6 +260,21 @@
       "submittedAt": "2026-12-14T23:34:25Z",
       "mergedAt": "2026-12-14T23:34:32Z",
       "mergedInto": "dev"
+    },
+    "prompt-knowledge-generation": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,script,tests,package.json,.github/workflows,SPEC.md,GLOSSARY.md,src/shared/layout/PromptBar.astro",
+      "branch": "wt/prompt-knowledge-generation",
+      "worktree": "worktree/wt-prompt-knowledge-generation",
+      "status": "done",
+      "createdAt": "2026-12-14T23:43:49Z",
+      "activityAt": "2026-12-14T23:53:19Z",
+      "activity": "submitted prompt-knowledge-generation — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T23:43:49Z",
+      "submittedAt": "2026-12-14T23:53:19Z",
+      "mergedAt": "2026-12-14T23:53:26Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
