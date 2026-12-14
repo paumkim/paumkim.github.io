@@ -230,6 +230,21 @@
       "submittedAt": "2026-12-14T10:11:48Z",
       "mergedAt": "2026-12-14T10:12:11Z",
       "mergedInto": "dev"
+    },
+    "theme-fade": {
+      "agent": "savant",
+      "paths": "src/shared,src/pages,src/features,content,tests,script",
+      "branch": "wt/theme-fade",
+      "worktree": "worktree/wt-theme-fade",
+      "status": "done",
+      "createdAt": "2026-12-14T10:31:45Z",
+      "activityAt": "2026-12-14T22:33:08Z",
+      "activity": "submitted theme-fade — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T10:31:45Z",
+      "submittedAt": "2026-12-14T22:33:08Z",
+      "mergedAt": "2026-12-14T22:33:12Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
