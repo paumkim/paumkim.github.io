@@ -215,6 +215,21 @@
       "submittedAt": "2026-12-14T08:42:27Z",
       "mergedAt": "2026-12-14T08:47:28Z",
       "mergedInto": "dev"
+    },
+    "external-links": {
+      "agent": "savant",
+      "paths": "src/shared,src/pages,src/features,content,tests,script,astro.config.mjs",
+      "branch": "wt/external-links",
+      "worktree": "worktree/wt-external-links",
+      "status": "done",
+      "createdAt": "2026-12-14T09:58:14Z",
+      "activityAt": "2026-12-14T10:11:48Z",
+      "activity": "submitted external-links — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T09:58:14Z",
+      "submittedAt": "2026-12-14T10:11:48Z",
+      "mergedAt": "2026-12-14T10:12:11Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
