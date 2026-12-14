@@ -60,12 +60,16 @@ not submit), GitHub, email.
 - No motion, no hero image, no modal, no screenshots required.
 - The Prompt bar is progressive enhancement: without JavaScript it is a mailto form. With
   JavaScript it runs a small scripted session: the Responder answers from what this site says
-  about Pau, and anything it does not know falls back to a prefilled email. Enter sends,
-  Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
+  about Pau, the conversation is replayed turn by turn so it can recall what was asked before,
+  repeat the last exchange, resolve "that link" to a real link, and expand a bare follow-up
+  onto the previous topic. Anything it does not know falls back to a prefilled email. Enter
+  sends, Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
   field (`type="button"`, accessible labels) and never auto-submit.
 - The Responder is deterministic and local: no network, no model, no API key, no backend.
   Intents cover identity, work, projects, availability, contact, skills, goal-loop, this
   site, model testing / early access, model choice and cost, and the lucid loop.
+- The Prompt bar's links are built at render time from the projects' frontmatter `link` and
+  their detail pages, so a new project is linkable by name without editing the responder.
 - The email address is the only call to action. Starter-work offers on the home page each
   end in the same email link.
 - Social card: `public/social-card.svg` (1200x630, paper/ink document style), referenced by
@@ -97,8 +101,8 @@ Run in the early-career / Model Lab worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints.
 - [x] `npm run build` succeeds: 8 static pages built (`/`, `/about/`, `/faq/`, `/work/`,
   `/work/goal-loop/`, `/work/model-lab/`, `/work/this-site/`, `/404.html`).
-- [x] `npm test` passes: 9 tests, 0 failures (includes model-testing, model-choice, and
-  lucid-loop Responder intents).
+- [x] `npm test` passes: 61 tests, 0 failures (includes the conversation memory,
+  link catalog, and turn grouping tests alongside the Responder intents).
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
 - [x] Built output spot-checked: `dist/social-card.svg` present, `og:image` and `knowsAbout`
