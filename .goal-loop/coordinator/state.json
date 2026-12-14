@@ -170,6 +170,21 @@
       "submittedAt": "2026-12-13T08:46:46Z",
       "mergedAt": "2026-12-13T08:46:53Z",
       "mergedInto": "dev"
+    },
+    "homepage-breathing-room": {
+      "agent": "opencode-build",
+      "paths": "src,tests,design,DESIGN.md,package.json,package-lock.json,astro.config.mjs,.github/workflows,public,PORTFOLIO_STYLE.md,AGENTS.md,content",
+      "branch": "wt/homepage-breathing-room",
+      "worktree": "worktree/wt-homepage-breathing-room",
+      "status": "done",
+      "createdAt": "2026-12-14T07:38:05Z",
+      "activityAt": "2026-12-14T07:57:57Z",
+      "activity": "submitted homepage-breathing-room — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T07:38:05Z",
+      "submittedAt": "2026-12-14T07:57:57Z",
+      "mergedAt": "2026-12-14T08:01:22Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
