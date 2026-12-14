@@ -52,6 +52,8 @@
 html {
   background: var(--paper);
   color-scheme: light;
+  /* Keep focused or anchored content clear of the fixed Prompt bar. */
+  scroll-padding-bottom: 8rem;
 }
 
 body {
@@ -93,6 +95,8 @@ a:hover {
   max-width: var(--measure);
   margin: 0 auto;
   padding: clamp(1.25rem, 4vw, 4rem) clamp(1.25rem, 4vw, 1.5rem) 1rem;
+  /* Clearance for the fixed Prompt bar at the end of the page. */
+  padding-bottom: 8rem;
 }
 
 .site-header {
@@ -184,9 +188,9 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 footer p {
