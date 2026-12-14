@@ -159,7 +159,15 @@ const person = {
         update();
         toggle.addEventListener('click', () => {
           const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          // Cross-fade the palettes for a moment instead of swapping in one
+          // frame; dark-to-light is a flash that hurts. The class only covers
+          // the switch, so ordinary hover and focus stay instant.
+          const calm = !matchMedia('(prefers-reduced-motion: reduce)').matches;
           root.dataset.theme = next;
+          if (calm) {
+            root.classList.add('theme-fade');
+            setTimeout(() => root.classList.remove('theme-fade'), 400);
+          }
           try {
             localStorage.setItem('theme', next);
           } catch {

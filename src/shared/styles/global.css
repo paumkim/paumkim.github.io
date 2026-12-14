@@ -52,6 +52,26 @@
   box-sizing: border-box;
 }
 
+/* Theme switches ease instead of flashing: the toggle adds .theme-fade for
+   one short moment, so colors cross-fade between palettes and hover/focus
+   feedback stays instant the rest of the time. Nothing moves here, and
+   prefers-reduced-motion gets the instant swap. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-fade,
+  .theme-fade *,
+  .theme-fade *::before,
+  .theme-fade *::after {
+    transition:
+      background-color 400ms ease,
+      color 400ms ease,
+      border-color 400ms ease,
+      box-shadow 400ms ease,
+      fill 400ms ease,
+      stroke 400ms ease,
+      outline-color 400ms ease !important;
+  }
+}
+
 html {
   background: var(--paper);
   color-scheme: light;
