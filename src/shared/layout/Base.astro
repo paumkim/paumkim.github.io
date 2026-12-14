@@ -13,7 +13,11 @@ const {
   description = 'Pau Kim is an early-career automation engineer building model-agnostic agent systems, with sustained model testing and cost-aware routing.',
 } = Astro.props;
 
-const pageTitle = title === 'Pau Kim' ? title : `${title} · Pau Kim`;
+const defaultTitle = 'Pau Kim — Automation Engineer & Agent Systems';
+const pageTitle = title === 'Pau Kim' ? defaultTitle : `${title} · Pau Kim`;
+const origin = Astro.site ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const asset = (path: string) => new URL(href(path), origin).href;
 const path = Astro.url.pathname;
 const isWork = path.includes('/work');
 const isAbout = path.includes('/about');
@@ -23,7 +27,7 @@ const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Pau Kim',
-  url: Astro.site?.toString() ?? 'https://paumkim.github.io',
+  url: new URL(href('/'), origin).href,
   jobTitle: 'Early-career Automation Engineer',
   knowsAbout: ['Agent reproducibility and automation', 'Model evaluation', 'Model routing'],
   sameAs: ['https://github.com/paumkim'],
@@ -51,17 +55,20 @@ const person = {
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Pau Kim" />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={href('/social-card.svg')} />
+    <meta property="og:image" content={asset('/social-card.svg')} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Pau Kim — early-career automation engineer" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={href('/social-card.svg')} />
+    <meta name="twitter:image" content={asset('/social-card.svg')} />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>

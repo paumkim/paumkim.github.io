@@ -13,13 +13,14 @@ const { projects } = Astro.props;
   {
     projects.map((project) => (
       <li>
-        <a class="project-title" href={href(`/work/${project.id}/`)}>
-          {project.data.title}
-        </a>
-        <span class="project-meta">
-          {project.data.year} · {project.data.status}
-        </span>
+        <div class="project-head">
+          <a class="project-title" href={href(`/work/${project.id}/`)}>
+            {project.data.title}
+          </a>
+          <span class="project-meta">{project.data.year}</span>
+        </div>
         <p class="project-summary">{project.data.summary}</p>
+        <span class="project-arrow" aria-hidden="true">→</span>
       </li>
     ))
   }

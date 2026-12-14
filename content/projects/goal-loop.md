@@ -2,7 +2,7 @@
 title: goal-loop
 year: 2026
 status: live
-summary: Generates a ready workspace for an agent in milliseconds. Open your CLI and everything is set up.
+summary: Workspace generator that creates project rules, a spec, and a task loop in milliseconds.
 link: https://github.com/paumkim/goal-loop
 ---
 

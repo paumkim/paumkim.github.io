@@ -2,7 +2,7 @@
 title: This site
 year: 2026
 status: live
-summary: Static Astro portfolio whose Prompt bar answers locally, with no model and no backend.
+summary: Zero-backend static Astro portfolio with a local deterministic prompt bar.
 ---
 
 ## Problem

@@ -2,7 +2,7 @@
 title: Model Lab
 year: 2026
 status: live
-summary: Sustained multi-model testing and loop-breaking field notes from long back-to-back agent sessions.
+summary: Multi-model testing and loop-breaking field notes from long agent sessions.
 ---
 
 This is self-directed practice. It is not client work and not a software product. It is what I do to learn how models actually behave on real tasks: run them, watch them fail, and write down what happened.

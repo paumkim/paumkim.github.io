@@ -7,3 +7,7 @@ Read these before changing behavior:
 - `docs/adr/` — architecture decisions; start with `0001-vertical-slice-boundaries.md`.
 - Check command: `node script/check-boundaries.mjs`.
 <!-- goal-loop:maintenance:end -->
+
+## Copy
+
+When editing copy in `src/pages/` or `content/`, follow `PORTFOLIO_STYLE.md`.
