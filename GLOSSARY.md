@@ -34,3 +34,11 @@ Do NOT call it: token racking, wasting
 ### A model available before general release, tested only with authorization (map "stealth model" here)
 Canonical: Early-access model
 Do NOT call it: stealth model
+
+### The Prompt bar replayed as turns, so answers can recall and resolve against what came before
+Canonical: Conversation memory
+Do NOT call it: chat history, context window, LLM memory
+
+### A real link the Prompt bar hands back by name (project repo, project page, GitHub, email)
+Canonical: Prompt link
+Do NOT call it: citation, source, URL list

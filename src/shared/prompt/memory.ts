@@ -1,0 +1,123 @@
+/**
+ * Conversation memory for the Prompt bar: reads the replayed turns and
+ * decides when a prompt is really about the conversation itself.
+ *
+ * Pure functions over Turn[]: recall ("what have I asked before"), ordinal
+ * recall ("the first question", "last one"), repeat ("what did you say"),
+ * link requests ("give me that link"), and follow-ups ("why?", "tell me more")
+ * that only make sense on top of the previous turn.
+ */
+
+import type { Turn } from './session.ts';
+
+const RECALL =
+  /\b(?:asked?|asking)\b.*\b(?:before|earlier|previously|so far|already)\b|\b(?:recall|remember|recap|history|previous questions?|earlier questions?|conversation so far)\b|\bwhat (?:have|did) (?:i|you) (?:ask|asked|say|said)\b/;
+
+const REPEAT =
+  /\b(?:repeat|say (?:that|it) again|what did you (?:mean|say)|come again|one more time)\b/;
+
+const LINK = /\b(?:link|links|url|href|where (?:is|can i find)|open the)\b/;
+
+const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+)\b/;
+
+const QUESTIONISH = /\b(?:question|one|ask|asked|prompt)s?\b/;
+
+/** Words that carry no topic on their own; a prompt made only of these is a follow-up. */
+const FILLER = new Set([
+  'a', 'about', 'again', 'an', 'and', 'also', 'are', 'but', 'can', 'could', 'did',
+  'do', 'does', 'explain', 'go', 'how', 'i', 'in', 'is', 'it', 'mean', 'me', 'more',
+  'no', 'of', 'ok', 'okay', 'on', 'please', 'really', 'should', 'so', 'tell', 'than',
+  'that', 'the', 'then', 'these', 'this', 'those', 'to', 'was', 'we', 'were', 'what',
+  'why', 'with', 'would', 'yes', 'you', 'your',
+]);
+
+export function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function isRecall(prompt: string): boolean {
+  return RECALL.test(normalize(prompt));
+}
+
+export function isRepeat(prompt: string): boolean {
+  return REPEAT.test(normalize(prompt));
+}
+
+export function isLinkRequest(prompt: string): boolean {
+  return LINK.test(normalize(prompt));
+}
+
+/** True when the prompt is a bare follow-up: only filler words, or a connective plus filler. */
+export function isFollowUp(prompt: string): boolean {
+  const tokens = normalize(prompt).split(' ').filter(Boolean);
+  if (tokens.length === 0) return false;
+  const content = tokens.filter((token) => !FILLER.has(token));
+  if (content.length === 0) return true;
+  return /^(?:and|so|but|then|also)\b/.test(normalize(prompt)) && content.length <= 1;
+}
+
+export function lastTurn(turns: Turn[]): Turn | null {
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    if (turns[index].reply) return turns[index];
+  }
+  return null;
+}
+
+/** Pick an earlier turn by ordinal: "first", "second", "3", "last". */
+export function pickTurn(turns: Turn[], prompt: string): Turn | null {
+  if (turns.length === 0) return null;
+  const normalized = normalize(prompt);
+  if (!isRecall(prompt) && !QUESTIONISH.test(normalized)) return null;
+  const match = normalized.match(ORDINAL);
+  if (!match) return null;
+
+  const word = match[1];
+  const named: Record<string, number> = { first: 0, second: 1, third: 2, fourth: 3, fifth: 4 };
+  let index: number;
+  if (word in named) index = named[word];
+  else if (word === 'last' || word === 'latest') index = turns.length - 1;
+  else index = Number(word) - 1;
+
+  if (!Number.isInteger(index) || index < 0 || index >= turns.length) return null;
+  return turns[index];
+}
+
+/** A short numbered recap of what was asked, oldest first. */
+export function recallAnswer(turns: Turn[]): string {
+  const asked = turns.filter((turn) => turn.prompt);
+  if (asked.length === 0) {
+    return 'This is the first thing you have asked me, so there is nothing earlier to recall yet.';
+  }
+  if (asked.length === 1) {
+    return `So far you have asked one thing: “${asked[0].prompt}”.`;
+  }
+
+  const shown = asked.slice(-6);
+  const hidden = asked.length - shown.length;
+  const lines = shown.map((turn, index) => `${hidden + index + 1}. ${turn.prompt}`);
+  return [
+    hidden > 0
+      ? `You have asked ${asked.length} things; the last ${shown.length}:`
+      : `You have asked ${asked.length} things so far:`,
+    ...lines,
+    'Say “the first one” or “question 2” and I will pick one back up.',
+  ].join('\n');
+}
+
+/** Repeat the latest exchange. */
+export function repeatAnswer(turns: Turn[]): string | null {
+  const turn = lastTurn(turns);
+  if (!turn) return null;
+  return `You asked: “${turn.prompt}”\n\nI answered: ${turn.reply}`;
+}
+
+/** Turn a bare follow-up into a full prompt by borrowing the last topic. */
+export function expandFollowUp(prompt: string, turns: Turn[]): string | null {
+  const turn = lastTurn(turns);
+  if (!turn || !isFollowUp(prompt)) return null;
+  return `${turn.prompt} ${prompt}`;
+}

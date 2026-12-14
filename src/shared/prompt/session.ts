@@ -3,6 +3,10 @@
  * collapsed entries survive clicks and, through sessionStorage, page
  * navigations. Entries are plain data so restoring them needs no DOM.
  *
+ * Every entry also carries the turn it belongs to, so the conversation can be
+ * replayed as back-to-back exchanges: a prompt and its reply are one turn, and
+ * the responder reads the earlier turns to recall what was already asked.
+ *
  * Nothing leaves the browser; storage is best-effort because private modes
  * can throw on access.
  */
@@ -14,6 +18,8 @@ export interface PromptEntry {
   text: string;
   /** Only for mail entries: the prefilled mailto URL. */
   href?: string;
+  /** The exchange this entry belongs to; a prompt and its answer share one. */
+  turn?: number;
 }
 
 export interface EntryStore {
@@ -24,7 +30,7 @@ export interface EntryStore {
 export const SESSION_KEY = 'pau-prompt-session';
 
 /** Oldest entries fall off once a conversation gets this long. */
-export const MAX_ENTRIES = 20;
+export const MAX_ENTRIES = 40;
 
 const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail']);
 
@@ -32,6 +38,9 @@ function isEntry(value: unknown): value is PromptEntry {
   if (!value || typeof value !== 'object') return false;
   const entry = value as Record<string, unknown>;
   if (typeof entry.text !== 'string' || !roles.has(entry.role as PromptRole)) {
+    return false;
+  }
+  if (entry.turn !== undefined && (typeof entry.turn !== 'number' || !Number.isInteger(entry.turn))) {
     return false;
   }
   if (entry.role === 'mail') {
@@ -85,4 +94,47 @@ export function saveEntries(
   } catch {
     // Storage can be full or blocked; the conversation still lives on the page.
   }
+}
+
+/** One exchange: what the reader asked, and what came back. */
+export interface Turn {
+  index: number;
+  prompt: string;
+  reply: string;
+  /** True when the reply was a fallback rather than an answer from the site. */
+  fallback: boolean;
+}
+
+/** Group a transcript into turns, oldest first. Prompts without a reply yet are kept with an empty reply. */
+export function toTurns(entries: PromptEntry[]): Turn[] {
+  const turns = new Map<number, Turn>();
+  let pending: Turn | null = null;
+
+  for (const entry of entries) {
+    if (entry.role === 'prompt') {
+      pending = {
+        index: entry.turn ?? (turns.size > 0 ? Math.max(...turns.keys()) + 1 : 0),
+        prompt: entry.text,
+        reply: '',
+        fallback: false,
+      };
+      turns.set(pending.index, pending);
+      continue;
+    }
+    if (!pending || entry.role === 'mail') continue;
+    pending.reply = entry.text;
+    pending.fallback = entry.role === 'fallback';
+    pending = null;
+  }
+
+  return [...turns.values()].sort((a, b) => a.index - b.index);
+}
+
+/** The next turn number for an existing transcript. */
+export function nextTurn(entries: PromptEntry[]): number {
+  let last = -1;
+  for (const entry of entries) {
+    if (typeof entry.turn === 'number' && entry.turn > last) last = entry.turn;
+  }
+  return last + 1;
 }

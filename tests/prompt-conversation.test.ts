@@ -1,0 +1,133 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { converse } from '../src/shared/prompt/conversation.ts';
+import { linkCatalog, findLink } from '../src/shared/prompt/links.ts';
+import { nextTurn, toTurns } from '../src/shared/prompt/session.ts';
+import type { PromptEntry, Turn } from '../src/shared/prompt/session.ts';
+
+// Back-to-back conversation: each answer sees the turns before it, so a
+// follow-up, a recall, or a link request resolves against the transcript.
+
+const projects = [
+  {
+    title: 'goal-loop',
+    slug: 'goal-loop',
+    link: 'https://github.com/paumkim/goal-loop',
+    path: '/work/goal-loop/',
+  },
+  {
+    title: 'Model Lab',
+    slug: 'model-lab',
+    path: '/work/model-lab/',
+  },
+];
+const links = linkCatalog(projects);
+
+function transcript(...pairs: [string, string][]): Turn[] {
+  return pairs.map(([prompt, reply], index) => ({ index, prompt, reply, fallback: false }));
+}
+
+test('the catalog lists a project repo, its page, and the personal links', () => {
+  const labels = links.map((link) => link.label);
+  assert.ok(labels.includes('goal-loop source'));
+  assert.ok(labels.includes('goal-loop'));
+  assert.ok(labels.includes('GitHub'));
+  assert.ok(labels.includes('Email'));
+});
+
+test('a project without a repo still gets its page', () => {
+  const modelLab = links.filter((link) => link.names.includes('model lab'));
+  assert.equal(modelLab.length, 1);
+  assert.equal(modelLab[0].url, '/work/model-lab/');
+});
+
+test('links are found by name, most specific first', () => {
+  assert.equal(findLink('link to the goal-loop repo', links)?.url, 'https://github.com/paumkim/goal-loop');
+  assert.equal(findLink('where is your github', links)?.url, 'https://github.com/paumkim');
+  assert.equal(findLink('email please', links)?.url, 'mailto:paukim.portfolio@gmail.com');
+});
+
+test('a bare link request borrows the previous turn topic', () => {
+  assert.equal(findLink('give me that link', links, 'Tell me about Model Lab')?.url, '/work/model-lab/');
+  assert.equal(findLink('give me that link', links, 'nothing relevant'), null);
+});
+
+test('a first prompt is answered as before', () => {
+  const result = converse('Who are you?', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /Pau Kim/);
+});
+
+test('a follow-up is answered in the context of the previous turn', () => {
+  const history = transcript(['How do you choose models?', 'Script first, then cheap.']);
+  const result = converse('tell me more', history, { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /cheap|script first/i);
+});
+
+test('recall answers from the transcript', () => {
+  const history = transcript(
+    ['Who are you?', 'Pau Kim.'],
+    ['What is goal-loop?', 'A workspace generator.'],
+  );
+  const recap = converse('What have I asked you before?', history, { links });
+  assert.match(recap.text, /2 things/);
+  assert.match(recap.text, /Who are you\?/);
+
+  const second = converse('what was my second question?', history, { links });
+  assert.match(second.text, /What is goal-loop\?/);
+});
+
+test('repeat replays the last exchange', () => {
+  const history = transcript(['Who are you?', 'Pau Kim.']);
+  const result = converse('say that again', history, { links });
+  assert.match(result.text, /Who are you\?/);
+  assert.match(result.text, /Pau Kim\./);
+});
+
+test('a link request returns the link it names', () => {
+  const page = converse('give me the goal-loop link', [], { links });
+  assert.equal(page.href, '/work/goal-loop/');
+  assert.match(page.text, /goal-loop \(the project page here\)/);
+
+  const repo = converse('where is the goal-loop repo?', [], { links });
+  assert.equal(repo.href, 'https://github.com/paumkim/goal-loop');
+  assert.match(repo.text, /goal-loop source/);
+});
+
+test('a link request with nothing to point at falls back to email', () => {
+  const result = converse('give me that link', [], { links });
+  assert.equal(result.fallback, true);
+  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+});
+
+test('turns group a prompt with its answer and number the next one', () => {
+  const entries: PromptEntry[] = [
+    { role: 'prompt', text: 'one', turn: 0 },
+    { role: 'reply', text: 'answer one', turn: 0 },
+    { role: 'prompt', text: 'two', turn: 1 },
+    { role: 'fallback', text: 'no match', turn: 1 },
+    { role: 'mail', text: 'Email this prompt →', href: 'mailto:x@example.com', turn: 1 },
+  ];
+
+  const turns = toTurns(entries);
+  assert.equal(turns.length, 2);
+  assert.deepEqual(turns[1], {
+    index: 1,
+    prompt: 'two',
+    reply: 'no match',
+    fallback: true,
+  });
+  assert.equal(nextTurn(entries), 2);
+});
+
+test('old transcripts without turn numbers still group', () => {
+  const entries: PromptEntry[] = [
+    { role: 'prompt', text: 'one' },
+    { role: 'reply', text: 'answer one' },
+    { role: 'prompt', text: 'two' },
+  ];
+  const turns = toTurns(entries);
+  assert.deepEqual(turns.map((turn) => turn.prompt), ['one', 'two']);
+  assert.equal(turns[1].reply, '');
+});
