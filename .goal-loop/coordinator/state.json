@@ -185,6 +185,21 @@
       "submittedAt": "2026-12-14T07:57:57Z",
       "mergedAt": "2026-12-14T08:01:22Z",
       "mergedInto": "dev"
+    },
+    "prompt-chat-panel": {
+      "agent": "opencode-build",
+      "paths": "src/shared/layout/PromptBar.astro,src/shared/styles/global.css,tests,src/shared/prompt",
+      "branch": "wt/prompt-chat-panel",
+      "worktree": "worktree/wt-prompt-chat-panel",
+      "status": "done",
+      "createdAt": "2026-12-14T08:19:28Z",
+      "activityAt": "2026-12-14T08:31:10Z",
+      "activity": "submitted prompt-chat-panel — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-14T08:19:28Z",
+      "submittedAt": "2026-12-14T08:31:10Z",
+      "mergedAt": "2026-12-14T08:31:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
