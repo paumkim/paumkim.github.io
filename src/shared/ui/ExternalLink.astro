@@ -1,0 +1,21 @@
+---
+import { isExternalLink } from '../links';
+
+interface Props {
+  href: string;
+  [attribute: string]: unknown;
+}
+
+const { href, ...attributes } = Astro.props;
+const external = isExternalLink(href);
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  {...attributes}
+>
+  <slot />
+  {external && <span class="sr-only"> (opens in a new tab)</span>}
+</a>

@@ -16,6 +16,9 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;
+  /* Outward arrow for links that leave the site (drawn as a mask so it
+     inherits the link's color in both themes). */
+  --external-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 7.5 7.5 2.5M3.5 2.5h4v4' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   /* Prompt session area: tuned for reading, not decoration.
      muted >= 4.5:1 on paper/surface/surface-2; line >= 3:1 on paper/surface;
      line-strong >= 4.5:1 on paper/surface (hover/focus boundaries). */
@@ -423,11 +426,18 @@ p {
   font-size: 0.875rem;
 }
 
-.external-icon {
+/* Every link that leaves the site opens in a new tab and shows the same
+   outward icon, whether it comes from a component or rendered markdown. */
+a[target="_blank"]::after {
+  content: "";
+  display: inline-block;
   width: 0.6em;
   height: 0.6em;
   margin-left: 0.25em;
   vertical-align: 0.08em;
+  background-color: currentColor;
+  -webkit-mask: var(--external-mask) center / contain no-repeat;
+  mask: var(--external-mask) center / contain no-repeat;
 }
 
 .sr-only {
@@ -582,9 +592,22 @@ p {
   .site-nav,
   .back,
   .internal,
-  .external-icon,
   footer p:last-child {
     display: none;
+  }
+
+  /* Print where a link goes instead of the outward icon. */
+  a[target="_blank"]::after {
+    content: " (" attr(href) ")";
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    color: var(--gray);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
   }
 
   main {
@@ -643,14 +666,6 @@ p {
   p {
     orphans: 2;
     widows: 2;
-  }
-
-  main a[href^="http"]::after,
-  footer a[href^="http"]::after {
-    content: " (" attr(href) ")";
-    color: var(--gray);
-    font-size: 0.85em;
-    overflow-wrap: anywhere;
   }
 
   .resume h2 {

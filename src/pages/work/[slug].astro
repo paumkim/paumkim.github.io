@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../shared/layout/Base.astro';
+import ExternalLink from '../../shared/ui/ExternalLink.astro';
 import { href } from '../../shared/url';
 
 export async function getStaticPaths() {
@@ -23,29 +24,7 @@ const { Content } = await render(project);
     {project.data.link && (
       <span>
         {' · '}
-        <a
-          href={project.data.link}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Repository
-          <svg
-            class="external-icon"
-            viewBox="0 0 10 10"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span class="sr-only"> (opens in a new tab)</span>
-        </a>
+        <ExternalLink href={project.data.link}>Repository</ExternalLink>
       </span>
     )}
   </p>
