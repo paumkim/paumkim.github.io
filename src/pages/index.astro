@@ -1,5 +1,6 @@
 ---
 import Base from '../shared/layout/Base.astro';
+import ExternalLink from '../shared/ui/ExternalLink.astro';
 import { href } from '../shared/url';
 import { getProjects, ProjectList } from '../features/work/index';
 
@@ -24,7 +25,7 @@ const mailto = (subject: string) =>
 
   <p class="hero-actions">
     <a href={mailto('Hello Pau')}>Email me →</a>
-    <a href="https://github.com/paumkim">GitHub</a>
+    <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
   </p>
 
   <section aria-labelledby="selected-work">
