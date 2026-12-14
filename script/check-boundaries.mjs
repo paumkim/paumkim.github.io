@@ -13,7 +13,11 @@ import { join } from "node:path";
 const root = process.cwd();
 const has = (name) => { try { statSync(join(root, name)); return true; } catch (error) { return error?.code !== "ENOENT" && error?.code !== "ENOTDIR"; } }; // looped manifest (ELOOP) counts present
 
+// No source root and only content markers means a static/content site: no module graph to guard.
+const isContentSite = () => !["src", "app", "lib", "features", "packages", "index.js", "index.ts", "main.js", "main.ts"].some(has) && ["index.html", "content", "_posts", "public", "assets"].some(has);
+
 function detectStack() {
+  if (isContentSite()) return "content";
   if (["package.json", "tsconfig.json", "deno.json"].some(has)) return "js";
   if (["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt"].some(has)) return "python";
   if (["build.gradle", "build.gradle.kts", "pom.xml"].some(has)) return "jvm";
@@ -23,6 +27,7 @@ function detectStack() {
 }
 
 const guidance = {
+  content: "Content/static site detected: no application source graph, so the app -> features -> shared boundary rule is not applicable; this check stays a no-op (wire a code boundary tool if real modules appear).\n",
   js: "TypeScript/JavaScript detected.\n" +
     "  Wire one of:\n" +
     "  - dependency-cruiser: npm i -D dependency-cruiser && npx depcruise --init\n" +
@@ -47,8 +52,10 @@ const guidance = {
 const stack = detectStack();
 process.stdout.write("check-boundaries: detected stack: " + stack + "\n");
 process.stdout.write(guidance[stack] + "\n");
-process.stdout.write("Boundary rule: app -> features -> shared; cross-feature imports only through index.ts.\n");
-process.stdout.write("This is a starter: wire the real tool above, then replace this no-op.\n");
+if (stack !== "content") {
+  process.stdout.write("Boundary rule: app -> features -> shared; cross-feature imports only through index.ts.\n");
+  process.stdout.write("This is a starter: wire the real tool above, then replace this no-op.\n");
+}
 
 // TODO: run the real boundary check and exit non-zero on a violation.
 process.exit(0);

@@ -15,3 +15,12 @@ worktrees/
 node_modules/
 dist/
 .astro/
+.goal-loop/coordinator/state.json
+.goal-loop/coordinator/advancement.jsonl
+.goal-loop/coordinator/advancement.archive.jsonl
+.goal-loop/coordinator/advancement.jsonl.compact.tmp
+.goal-loop/scaffold-manifest.json
+.goal-loop/scaffold-backup/
+.env
+.env.*
+!.env.example

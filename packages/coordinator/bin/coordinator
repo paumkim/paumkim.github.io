@@ -1,0 +1,3681 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Coordinator binary: claim/submit/merge-next flow for wt/<slug> work.
+# Uses plain git (no GitHub). State lives in .goal-loop/coordinator/state.json (main repo).
+#
+# Merge safety invariants (see docs/parallel-work.md):
+#   1. Uncommitted bytes are never destroyed. Any worktree removal first stashes the
+#      non-exempt dirt — gitignored files included — into a named ref
+#      (refs/coordinator/saved/<slug>-<ts>) and prints recovery commands. Only
+#      .goal-loop/coordinator/state.json and the reproducible node_modules tree are exempt.
+#   2. Merge work happens in a dedicated worktree (worktree/wt-merge-check-*), never in
+#      the main checkout. The main checkout must be on dev and tracked-clean at the
+#      start of a merge step and is fast-forwarded onto the verified scratch branch.
+#   3. Submit enforces the lease's claimed paths against the commits on the branch;
+#      override with submit --force (logged to the lease record).
+#   4. Counts are COMPUTED at gate time by script/gate/spec-check.ts; no count is stored in SPEC.md,
+#      so there is no marker to hand-bump or re-count. SPEC.md workstream prose is append-only at
+#      per-slug anchors; changelog notes live in .goal-loop/changelog-pending/<slug>.md and are
+#      folded into docs/changelog.html by merge-next, and a lease's SPEC prose may live in
+#      .goal-loop/spec-pending/<slug>.md, folded into its SPEC anchor by docs-auto — no lease
+#      hand-edits SPEC.md or the changelog.
+#   5. merge-next lands leases FIFO: a non-head lease is refused unless --force, or --wait-for-turn
+#      waits until it reaches the head. `merge-next --wait` auto-rebases a stale target onto the
+#      current dev and the merged-tree gate then validates what lands.
+
+find_root() {
+  git rev-parse --show-toplevel 2>/dev/null || pwd
+}
+
+MAIN_ROOT_GUESSED=0
+find_main_root() {
+  local main
+  # Paths can contain spaces; take the whole line after "worktree ", not just field 2.
+  main=$(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{sub(/^worktree /, ""); print; exit}')
+  if [ -n "${main:-}" ] && [ -d "$main" ]; then
+    MAIN_ROOT="$main"
+  else
+    MAIN_ROOT=$(find_root)
+    # A failed or empty worktree list is unknown. Outside any repo, find_root's $PWD
+    # fallback is the designed state-dir root (read-only sweeps run over plain .goal-loop dirs).
+    # Inside a repo it is unsafe: this toplevel may be a linked worktree, and the state
+    # root is the MAIN tree the failed list could not name. Record that guess so
+    # ensure_state refuses instead of initializing/reading .goal-loop/coordinator here.
+    if git rev-parse --show-toplevel >/dev/null 2>&1; then
+      MAIN_ROOT_GUESSED=1
+    fi
+  fi
+}
+
+# Presence probe for merge gates: only "absent" when neither -e nor -L matches. `-e`/`-f`/`-d`
+# follow symlinks, so a looped (ELOOP) or dangling link reads absent although a path
+# demonstrably exists — a gate keyed on those probes alone is silently skipped for such a
+# path. Unknown presence must reach the gate and fail there, never skip it.
+present_or_unknown() { [ -e "$1" ] || [ -L "$1" ]; }
+
+# Presence probe for a path in a committed tree, tri-state: 0 = present, 1 = absent,
+# 2 = unknown (the probe itself failed). Merge phases use this to tell a branch that
+# DELETED a load-bearing script/manifest (present at the dev tip, absent in the merged
+# tree: fail closed) from a repo that never had one (a non-repo fixture: skip with a
+# notice). A working-tree probe alone cannot distinguish the two. `ls-tree` is the
+# probe because `cat-file -e` cannot: its absent and bad-ref/corrupt failures both
+# exit 128, so an unreadable dev tip read as "never carried" and its guards skipped.
+# ls-tree answers rc 0 with an empty listing for proved absent, rc 0 with the entry
+# for present, and non-zero for unknown. Callers fail closed on 2.
+committed_tree_has() {
+  local listing
+  if ! listing=$(git -C "$MAIN_ROOT" ls-tree "$1" -- "$2" 2>/dev/null); then
+    return 2
+  fi
+  [ -n "$listing" ]
+}
+
+MAIN_ROOT=""
+find_main_root
+ROOT=$(find_root)
+DATA_DIR="$MAIN_ROOT/.goal-loop/coordinator"
+# One-time migration of the legacy .term/coordinator state dir (the plugin side mirrors this
+# in migrateLegacyTermDir, src/core/foundation/workflow.ts). The new location wins: entries
+# that already exist there are never overwritten, legacy-only entries move. Skipped while a
+# merge lock sits in the legacy dir (moving lock state mid-merge would break the holder) and
+# when the main root was guessed (that root may be a linked worktree whose .term/coordinator
+# is only a committed snapshot); in those cases the legacy dir is read in place instead of
+# initializing a fresh registry beside it. COORDINATOR_SKIP_TERM_MIGRATION=1 defers the move
+# (legacy read below); merge-next uses it to land the tracked-file move itself.
+LEGACY_DATA_DIR="$MAIN_ROOT/.term/coordinator"
+if [ -d "$LEGACY_DATA_DIR" ]; then
+  if [ -z "${COORDINATOR_SKIP_TERM_MIGRATION:-}" ] && [ "$MAIN_ROOT_GUESSED" -eq 0 ] && [ ! -e "$LEGACY_DATA_DIR/.merge-lock" ] && [ ! -L "$LEGACY_DATA_DIR/.merge-lock" ]; then
+    if [ ! -e "$DATA_DIR" ] && [ ! -L "$DATA_DIR" ]; then
+      mkdir -p "$MAIN_ROOT/.goal-loop" 2>/dev/null || true
+      mv "$LEGACY_DATA_DIR" "$DATA_DIR" 2>/dev/null || true
+      if [ -d "$DATA_DIR" ] && [ ! -d "$LEGACY_DATA_DIR" ]; then
+        printf 'warning: migrated coordinator state from .term/coordinator to .goal-loop/coordinator\n' >&2
+      fi
+    else
+      _legacy_migrated=""
+      for _legacy_entry in "$LEGACY_DATA_DIR"/* "$LEGACY_DATA_DIR"/.[!.]*; do
+        [ -e "$_legacy_entry" ] || [ -L "$_legacy_entry" ] || continue
+        _legacy_name="${_legacy_entry##*/}"
+        if [ ! -e "$DATA_DIR/$_legacy_name" ] && [ ! -L "$DATA_DIR/$_legacy_name" ]; then
+          mv "$_legacy_entry" "$DATA_DIR/$_legacy_name" 2>/dev/null && _legacy_migrated=1
+        fi
+      done
+      if [ -n "$_legacy_migrated" ]; then
+        printf 'warning: migrated missing coordinator state entries from .term/coordinator to .goal-loop/coordinator\n' >&2
+      fi
+      rmdir "$LEGACY_DATA_DIR" 2>/dev/null || true
+    fi
+  fi
+  # Migration deferred or failed above: read the legacy dir in place while the new one has
+  # no registry yet, never seed a second empty state beside the live legacy one.
+  if [ "$DATA_DIR" = "$MAIN_ROOT/.goal-loop/coordinator" ] && [ ! -e "$DATA_DIR/state.json" ] && [ ! -L "$DATA_DIR/state.json" ] && [ -d "$LEGACY_DATA_DIR" ]; then
+    DATA_DIR="$LEGACY_DATA_DIR"
+  fi
+fi
+CONFIG_FILE="$DATA_DIR/config.json"
+STATE_FILE="$DATA_DIR/state.json"
+ADVANCEMENT_LEDGER="$DATA_DIR/advancement.jsonl"
+COORDINATOR_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+ADVANCEMENT_BIN="$COORDINATOR_BIN_DIR/advancement-checklist"
+# shellcheck source=opencode-sessions.sh
+. "$COORDINATOR_BIN_DIR/opencode-sessions.sh"
+# shellcheck source=merge-next.sh
+. "$COORDINATOR_BIN_DIR/merge-next.sh"
+
+DEV_BRANCH="dev"
+WORKTREE_DIR="worktree"
+# The CHECK_COMMAND env alias must be captured before the internal variable
+# below (and read_config) resets it to the config checkCommand value.
+CHECK_COMMAND_ENV="${CHECK_COMMAND:-}"
+CHECK_COMMAND=""
+# The legacy .term/changelog-pending entry stays shared during the migration window so a
+# pre-migration branch's note still passes submit scope; merge-next folds both locations.
+SHARED_PATHS_DEFAULT=".goal-loop/coordinator/state.json,docs/changelog.html,.goal-loop/changelog-pending,.goal-loop/spec-pending,.term/changelog-pending"
+# Single stale-lease window: every lock-reclaim and scratch-prune check uses this bound.
+STALE_SECONDS=3600
+# A claimed lease with no claim/heartbeat/submit activity for this long is probably a dead
+# session holding a worktree. Doctor only WARNS past it and never releases the lease: the
+# session could still be live, so the decision stays with the agent or the operator.
+LEASE_IDLE_WARN_SECONDS=86400
+# Set by check_overlap when --force overrides a path overlap; do_claim persists it on the new lease.
+FORCED_OVERLAP_WITH=""
+
+read_config() {
+  DEV_BRANCH="dev"
+  WORKTREE_DIR="worktree"
+  CHECK_COMMAND=""
+  SHARED_PATHS="$SHARED_PATHS_DEFAULT"
+  # A present-but-unreadable config (looped/dangling link) fails `[ -f ]` and would
+  # silently select every default — name it, so the defaults are never mistaken for config.
+  if present_or_unknown "$CONFIG_FILE" && [ ! -f "$CONFIG_FILE" ]; then
+    printf 'warning: coordinator config %s is present but unreadable (looped or dangling link); using defaults (devBranch=%s, worktreeDir=%s, sharedPaths=%s)\n' "$CONFIG_FILE" "$DEV_BRANCH" "$WORKTREE_DIR" "$SHARED_PATHS" >&2
+  fi
+  if [ -f "$CONFIG_FILE" ]; then
+    if command -v jq >/dev/null 2>&1; then
+      # A malformed config must not silently select every default (same rule as the
+      # present-but-unreadable warning above): name it, or the defaults pass as config.
+      if ! jq -e 'type == "object"' "$CONFIG_FILE" >/dev/null 2>&1; then
+        printf 'warning: coordinator config %s is malformed (expected a JSON object); using defaults (devBranch=%s, worktreeDir=%s, sharedPaths=%s)\n' "$CONFIG_FILE" "$DEV_BRANCH" "$WORKTREE_DIR" "$SHARED_PATHS" >&2
+      fi
+      # Present-but-wrong-shaped fields are not "unset": jq -r would render `devBranch: 42` as the
+      # branch "42" and an object checkCommand as executable JSON text. Name them (absent stays
+      # silent) and fall back to defaults for those fields only; valid siblings still apply.
+      local invalid_fields
+      invalid_fields=$(jq -r '[to_entries[] | select(.key == "devBranch" or .key == "worktreeDir" or .key == "sharedPaths") | select(if (.value | type) == "string" then (.value | test("^\\s*$")) else true end) | .key] + [to_entries[] | select(.key == "checkCommand") | select((.value | type) != "string") | .key] | join(", ")' "$CONFIG_FILE" 2>/dev/null || true)
+      if [ -n "$invalid_fields" ]; then
+        printf 'warning: coordinator config %s has invalid shape: %s must be a string; using defaults for those fields\n' "$CONFIG_FILE" "$invalid_fields" >&2
+      fi
+      DEV_BRANCH=$(jq -r 'if (.devBranch | type) == "string" then (if (.devBranch | test("^\\s*$")) then "dev" else .devBranch end) else "dev" end' "$CONFIG_FILE" 2>/dev/null || printf 'dev')
+      WORKTREE_DIR=$(jq -r 'if (.worktreeDir | type) == "string" then (if (.worktreeDir | test("^\\s*$")) then "worktree" else .worktreeDir end) else "worktree" end' "$CONFIG_FILE" 2>/dev/null || printf 'worktree')
+      CHECK_COMMAND=$(jq -r 'if (.checkCommand | type) == "string" then .checkCommand else "" end' "$CONFIG_FILE" 2>/dev/null || printf '')
+      SHARED_PATHS=$(jq -r 'if (.sharedPaths | type) == "string" then (if (.sharedPaths | test("^\\s*$")) then ".goal-loop/coordinator/state.json,docs/changelog.html,.goal-loop/changelog-pending,.goal-loop/spec-pending,.term/changelog-pending" else .sharedPaths end) else ".goal-loop/coordinator/state.json,docs/changelog.html,.goal-loop/changelog-pending,.goal-loop/spec-pending,.term/changelog-pending" end' "$CONFIG_FILE" 2>/dev/null || printf '%s' "$SHARED_PATHS_DEFAULT")
+    else
+      local fv invalid_fields=""
+      for field in devBranch worktreeDir checkCommand sharedPaths; do
+        grep -q "\"$field\"[[:space:]]*:" "$CONFIG_FILE" 2>/dev/null || continue
+        fv=$(grep -o "\"$field\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" "$CONFIG_FILE" 2>/dev/null | sed -E "s/.*\"$field\"[[:space:]]*:[[:space:]]*\"([^\"]*)\".*/\1/" | head -1)
+        # A present key with no string value at all is wrong-shaped, not unset.
+        if ! grep -qo "\"$field\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" "$CONFIG_FILE" 2>/dev/null; then
+          invalid_fields="${invalid_fields:+$invalid_fields, }$field"
+          continue
+        fi
+        case "$fv" in
+          *[![:space:]]*) ;;
+          *)
+            # Blank counts as invalid except checkCommand "", which is the no-check default.
+            if [ "$field" != "checkCommand" ] || [ -n "$fv" ]; then
+              invalid_fields="${invalid_fields:+$invalid_fields, }$field"
+            fi
+            continue ;;
+        esac
+        case "$field" in
+          devBranch) DEV_BRANCH="$fv" ;;
+          worktreeDir) WORKTREE_DIR="$fv" ;;
+          checkCommand) CHECK_COMMAND="$fv" ;;
+          sharedPaths) SHARED_PATHS="$fv" ;;
+        esac
+      done
+      if [ -n "$invalid_fields" ]; then
+        printf 'warning: coordinator config %s has invalid shape: %s must be a string; using defaults for those fields\n' "$CONFIG_FILE" "$invalid_fields" >&2
+      fi
+    fi
+    [ -z "$DEV_BRANCH" ] && DEV_BRANCH="dev"
+    [ -z "$WORKTREE_DIR" ] && WORKTREE_DIR="worktree"
+    [ -z "$SHARED_PATHS" ] && SHARED_PATHS="$SHARED_PATHS_DEFAULT"
+  fi
+  # worktreeDir is joined onto MAIN_ROOT for every claim/merge worktree. A shared config can be
+  # committed by an agent, so reject absolute paths and `..` before it becomes a filesystem sink.
+  case "$WORKTREE_DIR" in
+    ''|/*|*..*|*' '*|*$'\t'*|*$'\n'*)
+      printf 'warning: invalid worktreeDir %s; using worktree\n' "$WORKTREE_DIR" >&2
+      WORKTREE_DIR="worktree" ;;
+  esac
+  # Legacy fallback: an old config (or an old lease path) still selects "worktrees".
+  # Honour it — old leases must stay valid — but warn once per repo about the migration.
+  warn_legacy_worktree_dir
+}
+
+LEGACY_WORKTREE_DIR="worktrees"
+LEGACY_WARN_FILE="$DATA_DIR/.legacy-worktree-warned"
+
+warn_legacy_worktree_dir() {
+  [ "${WORKTREE_DIR:-}" != "$LEGACY_WORKTREE_DIR" ] && return 0
+  [ -f "$LEGACY_WARN_FILE" ] && return 0
+  printf 'warning: config uses legacy worktree dir "%s"; it still works, but run "coordinator migrate-worktree-dir" to move to "worktree"\n' "$LEGACY_WORKTREE_DIR" >&2
+  printf '%s\n' "$(now_iso)" > "$LEGACY_WARN_FILE" 2>/dev/null || true
+}
+
+warn_legacy_lease_path() {
+  case "${1:-}" in
+    worktrees/*) warn_legacy_worktree_dir ;;
+    *) return 0 ;;
+  esac
+}
+
+# Resolve the check command for the merged tree. Precedence: the explicit
+# COORDINATOR_CHECK_CMD env override, its CHECK_COMMAND env alias, the repo's
+# config.checkCommand, then the target repo's own package.json scripts.check.
+# An empty result means the repo declares no check at all; callers skip the
+# gate with a notice rather than failing every merge on a missing `check` script.
+resolve_check_cmd() {
+  local repo="$1"
+  if [ -n "${COORDINATOR_CHECK_CMD:-}" ]; then
+    printf '%s\n' "$COORDINATOR_CHECK_CMD"
+    return 0
+  fi
+  if [ -n "${CHECK_COMMAND_ENV:-}" ]; then
+    printf '%s\n' "$CHECK_COMMAND_ENV"
+    return 0
+  fi
+  if [ -n "${CHECK_COMMAND:-}" ]; then
+    printf '%s\n' "$CHECK_COMMAND"
+    return 0
+  fi
+  # `bun run check` is the default only when bun exists and the target repo
+  # actually declares a check script in its manifest.
+  command -v bun >/dev/null 2>&1 || return 0
+  present_or_unknown "$repo/package.json" || return 0
+  if command -v jq >/dev/null 2>&1; then
+    [ -n "$(jq -r '.scripts.check // empty' "$repo/package.json" 2>/dev/null)" ] && printf 'bun run check\n'
+  else
+    grep -q '"check"[[:space:]]*:' "$repo/package.json" 2>/dev/null && printf 'bun run check\n'
+  fi
+  return 0
+}
+
+# The check command as recovery advice for a repo: its resolved command, or a generic phrase
+# when the repo declares none. Advice must never name `bun run check` for a repo that does not
+# run bun — the resolved command is this repo's, not goal-loop's own gate.
+check_advice_cmd() {
+  local resolved
+  resolved=$(resolve_check_cmd "$1")
+  if [ -n "$resolved" ]; then printf '%s' "$resolved"; else printf '%s' "the repo check command"; fi
+}
+
+need_jq() {
+  if ! command -v jq >/dev/null 2>&1; then
+    printf 'error: jq is required for coordinator state\n' >&2
+    exit 1
+  fi
+}
+
+# Fail closed on a corrupt registry. Every later jq read falls back to an empty
+# value, a default, or "clear", so a malformed state file would report zero
+# leases and no merge in progress while claim still created worktrees that
+# could not be recorded. The initialized registry always carries a leases
+# object, so anything else is corruption, not a field to default.
+require_valid_state_json() {
+  if ! jq -e 'type == "object" and (.leases | type == "object")' "$STATE_FILE" >/dev/null 2>&1; then
+    printf 'error: coordinator state %s is malformed (expected a JSON object with a leases object); refusing to continue\n' "$STATE_FILE" >&2
+    exit 1
+  fi
+}
+
+ensure_state() {
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    exit 1
+  fi
+  mkdir -p "$DATA_DIR"
+  # `-e`/`-f` follow symlinks and miss a looped (ELOOP) or dangling state link, reading it as
+  # absent; pair with `-L` or the install below mv-replaces an existing registry entry.
+  if [ ! -e "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
+    # The existence check and the install must be one critical section: two first-time callers otherwise
+    # both observe a missing file and the second mv clobbers a lease written between the two checks.
+    state_lock
+    if [ ! -e "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
+      local tmp
+      tmp=$(mktemp "$DATA_DIR/.state.XXXXXX") || { state_unlock; printf 'error: mktemp failed\n' >&2; exit 1; }
+      printf '{"version":1,"leases":{},"mergeLock":null}\n' > "$tmp" || {
+        rm -f "$tmp"; state_unlock
+        printf 'error: could not initialize %s (write failed)\n' "$STATE_FILE" >&2
+        exit 1
+      }
+      chmod 644 "$tmp" 2>/dev/null || true
+      # Test hook: widen the first-initialization window so a concurrent initializer can be reproduced deterministically.
+      if [ -n "${COORDINATOR_TEST_STATE_INIT_SLEEP:-}" ]; then sleep "$COORDINATOR_TEST_STATE_INIT_SLEEP"; fi
+      mv "$tmp" "$STATE_FILE" || {
+        rm -f "$tmp"; state_unlock
+        printf 'error: could not initialize %s (rename failed)\n' "$STATE_FILE" >&2
+        exit 1
+      }
+    fi
+    state_unlock
+  fi
+  require_valid_state_json
+}
+
+# One mutex for every state write/read-modify-write: $DATA_DIR/.state.lock.
+# Callers that need to read, decide, and write atomically hold the lock across
+# the whole critical section and re-read $STATE_FILE while holding it.
+state_lock() {
+  mkdir -p "$DATA_DIR"
+  exec 8<>"$DATA_DIR/.state.lock" || { printf 'error: cannot open state lock\n' >&2; exit 1; }
+  if command -v flock >/dev/null 2>&1; then flock 8 || { printf 'error: cannot lock state\n' >&2; exit 1; }; fi
+}
+
+state_unlock() {
+  if command -v flock >/dev/null 2>&1; then flock -u 8 2>/dev/null || true; fi
+  { exec 8>&-; } 2>/dev/null || true
+}
+
+# Write while the caller already holds the state lock. Re-reads $STATE_FILE.
+state_write_filter() {
+  local tmp
+  tmp=$(mktemp "$DATA_DIR/.state.XXXXXX") || { printf 'error: mktemp failed\n' >&2; exit 1; }
+  if ! jq "$@" "$STATE_FILE" > "$tmp"; then
+    rm -f "$tmp"
+    printf 'error: failed to update coordinator state\n' >&2
+    exit 1
+  fi
+  chmod 644 "$tmp" 2>/dev/null || true
+  # Test hook: widen the critical section to exercise concurrency deterministically.
+  if [ -n "${COORDINATOR_TEST_STATE_WRITE_SLEEP:-}" ]; then
+    sleep "$COORDINATOR_TEST_STATE_WRITE_SLEEP"
+  fi
+  mv -f "$tmp" "$STATE_FILE" || {
+    rm -f "$tmp"
+    printf 'error: failed to move coordinator state into place\n' >&2
+    exit 1
+  }
+}
+
+# Atomic state write: acquires the state mutex, re-reads, applies jq filter, mv -f.
+# Route all mutations through this helper (or state_write_filter under an already-held lock).
+state_jq() {
+  state_lock
+  state_write_filter "$@"
+  state_unlock
+}
+
+slugify() {
+  local s
+  s=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | tr '\n\r\t' '   ' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//; s/-{2,}/-/g')
+  if [ -z "$s" ]; then s="task"; fi
+  printf '%s' "$s"
+}
+
+now_iso() {
+  date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || printf '1970-01-01T00:00:00Z'
+}
+
+now_epoch() {
+  date -u +%s 2>/dev/null || printf '0'
+}
+
+# Strip terminal control bytes (C0, DEL, C1) from a self-declared string before printing it.
+# Agent names, activity notes and path scopes are chosen by peers; emitting them raw lets one
+# agent forge roster lines or drive the reader's terminal (OSC 52 clipboard writes, cursor moves).
+plain_text() {
+  jq -jrn --arg s "$1" 'def p: explode | map(select(. >= 32 and . != 127 and (. < 128 or . > 159))) | implode; $s | p'
+}
+
+# A lease name is slugify() output: lowercase letters, digits and dashes only. Every command that
+# takes --slug/--target uses it in git refs and worktree paths, so an arbitrary string is refused.
+valid_slug() {
+  case "${1:-}" in ''|*[!a-z0-9-]*) return 1 ;; esac
+  return 0
+}
+
+# Resolve a lease's worktree path with containment. state.json is a shared, submit-exempt file any
+# agent can commit, so its `worktree` field is not a trust boundary: a `../` value once sent
+# `release --force` into an unrelated repository and stashed away that repo's uncommitted work.
+# Only the canonical path is allowed, and no component may be a symlink ([ -d ] and git -C follow it).
+contained_worktree_rel() {
+  local slug="$1" recorded="${2:-}" output_var="${3:-}" rel part p
+  valid_slug "$slug" || return 1
+  [ -z "$recorded" ] && recorded="$WORKTREE_DIR/wt-$slug"
+  case "$recorded" in
+    "$WORKTREE_DIR/wt-$slug") rel="$recorded" ;;
+    *) return 1 ;;
+  esac
+  p="$MAIN_ROOT"
+  local IFS=/
+  read -ra parts <<<"$rel"
+  for part in "${parts[@]}"; do
+    [ -z "$part" ] && continue
+    p="$p/$part"
+    [ -L "$p" ] && return 1
+  done
+  if [ -n "$output_var" ]; then
+    printf -v "$output_var" '%s' "$rel"
+  else
+    printf '%s' "$rel"
+  fi
+}
+
+iso_to_epoch() {
+  # GNU date parses with -d; BSD date has no -d and parses with -j -f in the exact
+  # now_iso() shape. Unknown (0) is guarded by every safety consumer (epoch > 0).
+  date -u -d "$1" +%s 2>/dev/null || date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "$1" +%s 2>/dev/null || printf '0'
+}
+
+path_mtime_epoch() {
+  # GNU stat -c %Y, BSD stat -f %m. Validate numeric: a stray word (e.g. a mount
+  # point from a foreign stat dialect) must fold to unknown 0, never into an age.
+  local mtime
+  mtime=$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || printf '0')
+  case "${mtime:-0}" in
+    ''|*[!0-9]*) printf '0' ;;
+    *) printf '%s' "$mtime" ;;
+  esac
+}
+
+# Normalize .mergeLock, which may be a legacy string slug or the current object.
+merge_lock_slug() {
+  # Proved absent is a proved empty answer, not an unreadable one: a repo whose
+  # state file was never created has no recorded merge slug. A present file
+  # (looped/dangling link included) still goes through jq below, so malformed
+  # state fails the read and callers refuse instead of reporting clear.
+  if ! present_or_unknown "$STATE_FILE"; then
+    return 0
+  fi
+  jq -r 'if (.mergeLock|type) == "object" then .mergeLock.slug // "" elif .mergeLock then .mergeLock else "" end' "$STATE_FILE" 2>/dev/null
+}
+
+# --- merge lock observability (read-only) -----------------------------------
+# do_merge_next records the holder under the existing flock as one line:
+#   slug=<slug> branch=<branch> pid=<pid> started=<ISO8601>
+# These helpers only READ that record and the state mirror. They never take the
+# exclusive lock, never write state, and never clear a lock — merge-status is safe
+# to call at any time, including from another agent's worktree while a merge runs.
+merge_holder_line() {
+  # rc is the failure channel: 0 with the record (or empty when neither record
+  # exists — proved absent), non-zero when a present record cannot be read
+  # (unknown, never "no holder"). Callers that decide on the answer must
+  # consume it; the await-merge pid shortcut deliberately does not (see
+  # do_await_merge: a missed shortcut only waits, never clears early).
+  if present_or_unknown "$DATA_DIR/.merge-lock/holder"; then
+    cat "$DATA_DIR/.merge-lock/holder" 2>/dev/null
+    return $?
+  fi
+  if present_or_unknown "$DATA_DIR/.merge-lock-file"; then
+    cat "$DATA_DIR/.merge-lock-file" 2>/dev/null
+    return $?
+  fi
+  return 0
+}
+
+merge_holder_field() {
+  # Match the key literally (prefix before '='): a sed expression would treat regex
+  # metacharacters or slashes in the key as syntax, over-matching or erroring.
+  printf '%s\n' "$1" | tr ' ' '\n' | MERGE_HOLDER_KEY="$2" awk '
+    { key = ENVIRON["MERGE_HOLDER_KEY"]
+      if (substr($0, 1, length(key) + 1) == key "=") { print substr($0, length(key) + 2); exit } }
+  '
+}
+
+merge_holder_alive() {
+  case "${1:-}" in
+    ''|*[!0-9]*) return 1 ;;
+  esac
+  kill -0 "$1" 2>/dev/null
+}
+
+# One staleness predicate for every consumer: a holder is reclaimable when its pid is dead or its
+# recorded start is past the same STALE_SECONDS window merge-status and await-merge use.
+merge_holder_stale() {
+  local lock_dir="$1"
+  local line pid started epoch age
+  # Only the lock dir's holder is written by a merge under the flock. The lock-file record is a
+  # legacy fallback for readers; treating it as proof of a crashed merge would reclaim a lock that
+  # was never owned by a live merge process.
+  line=$(cat "$lock_dir/holder" 2>/dev/null || true); line=${line%$'\n'}
+  pid=$(merge_holder_field "$line" pid)
+  started=$(merge_holder_field "$line" started)
+  if [ -n "$pid" ] && ! merge_holder_alive "$pid"; then return 0; fi
+  if [ -n "$started" ]; then
+    epoch=$(iso_to_epoch "$started")
+    if [ "${epoch:-0}" -gt 0 ]; then
+      age=$(( $(now_epoch) - epoch ))
+      [ "$age" -gt "$STALE_SECONDS" ] && return 0
+    fi
+  fi
+  return 1
+}
+
+# True when the existing merge-lock flock can be acquired non-blockingly.
+merge_lock_free() {
+  local lock_file="$DATA_DIR/.merge-lock-file"
+  exec 9<>"$lock_file" 2>/dev/null || return 1
+  if command -v flock >/dev/null 2>&1; then
+    if ! flock -n 9; then { exec 9>&-; } 2>/dev/null || true; return 1; fi
+    flock -u 9 2>/dev/null || true
+  else
+    # No flock: acquisition serialises on the mkdir lock dir, so fall back to holder
+    # liveness. A live, non-stale holder (or a fresh dir whose holder is not yet
+    # published) means held; a dead/stale holder or a dir past the reclaim window
+    # means free. Reporting free here would advertise a live merge as clear.
+    local lock_dir="$DATA_DIR/.merge-lock"
+    if [ -d "$lock_dir" ] && ! merge_holder_stale "$lock_dir"; then
+      local dir_mtime
+      dir_mtime=$(path_mtime_epoch "$lock_dir")
+      # Unknown mtime (0) cannot prove the dir past the reclaim window: stay held.
+      # Folding it to an age of ~now would advertise a fresh lock as free.
+      if [ "$dir_mtime" -le 0 ] || [ $(( $(now_epoch) - dir_mtime )) -le "$STALE_SECONDS" ]; then
+        { exec 9>&-; } 2>/dev/null || true
+        return 1
+      fi
+    fi
+  fi
+  { exec 9>&-; } 2>/dev/null || true
+  return 0
+}
+
+# Emit the read-only merge-status JSON: mergeInProgress, holder, ageSeconds,
+# recommendation. A live holder means "wait"; a dead pid or a lock past the
+# 60-minute reclaim window means "stale, merge-next will reclaim it".
+merge_status_json() {
+  need_jq
+  local line slug pid started age=0 state_slug holder_unknown=0 state_slug_unknown=0
+  if ! line=$(merge_holder_line); then line=""; holder_unknown=1; fi
+  line=${line%$'\n'}
+  slug=$(merge_holder_field "$line" slug)
+  pid=$(merge_holder_field "$line" pid)
+  started=$(merge_holder_field "$line" started)
+  if ! state_slug=$(merge_lock_slug); then state_slug=""; state_slug_unknown=1; fi
+  [ -z "$slug" ] && slug="$state_slug"
+  # "Clear" must be proved. An unreadable holder record or an unreadable state
+  # slug leaves the holder unknown when nothing else names one: refuse instead
+  # of printing the definitive clear JSON await-merge would act on. A proved
+  # slug from either source still decides held/stale below (pid-unknown branch,
+  # free-flock leg), so those paths keep their existing answers.
+  if [ -z "$slug" ] && [ "$holder_unknown" -eq 1 ]; then
+    printf 'error: could not read the merge lock holder (holder record present but unreadable); refusing to report the lock clear\n' >&2
+    return 1
+  fi
+  if [ -z "$slug" ] && [ "$state_slug_unknown" -eq 1 ]; then
+    printf 'error: could not read the merge lock slug from coordinator state (state read failed); refusing to report the lock clear\n' >&2
+    return 1
+  fi
+  if [ -z "$started" ] && [ -n "$state_slug" ]; then
+    started=$(jq -r --arg s "$state_slug" '.mergeLock.startedAt // empty' "$STATE_FILE" 2>/dev/null || true)
+  fi
+  if [ -n "$started" ]; then
+    local epoch
+    epoch=$(iso_to_epoch "$started")
+    if [ "${epoch:-0}" -gt 0 ]; then
+      age=$(( $(now_epoch) - epoch ))
+      [ "$age" -lt 0 ] && age=0
+    fi
+  fi
+  if [ "$age" -eq 0 ] && [ -d "$DATA_DIR/.merge-lock" ]; then
+    local mtime
+    mtime=$(path_mtime_epoch "$DATA_DIR/.merge-lock")
+    if [ "${mtime:-0}" -gt 0 ]; then
+      age=$(( $(now_epoch) - mtime ))
+      [ "$age" -lt 0 ] && age=0
+    fi
+  fi
+
+  local rec held=false holder_json=null
+  if [ -n "$slug" ] && [ -z "$pid" ] && merge_lock_free; then
+    # A state-only `.mergeLock` with no live holder (crashed before writing a holder file) is not
+    # a real merge: the flock is free, so advertising it as held forever strands await-merge.
+    rec="clear — stale state-only merge lock with no live holder; safe to retry"
+  elif [ -n "$slug" ]; then
+    held=true
+    holder_json=$(jq -nc --arg s "$slug" '$s')
+    if [ -z "$pid" ]; then
+      rec="merge lock held by $slug (holder pid unknown, age ${age}s) — verify the merge is alive; await-merge can wait it out"
+    elif merge_holder_alive "$pid"; then
+      if [ "$age" -gt "$STALE_SECONDS" ]; then
+        rec="stale merge lock held by $slug (pid $pid alive, age ${age}s > ${STALE_SECONDS}s) — merge-next will reclaim it; proceed with care"
+      else
+        rec="merge in progress by $slug (pid $pid, age ${age}s) — claim and submit queue safely during the merge; await-merge waits it out and merge-next --wait takes its turn after it"
+      fi
+    else
+      rec="stale lock held by dead pid $pid ($slug, age ${age}s) — merge-next will reclaim it; safe to retry"
+    fi
+  else
+    rec="clear — no merge in progress; you may claim, submit, or merge-next"
+  fi
+  jq -nc --argjson mip "$held" --argjson holder "$holder_json" --argjson age "$age" --arg rec "$rec" \
+    '{mergeInProgress:$mip, holder:$holder, ageSeconds:$age, recommendation:$rec}'
+}
+
+# Automated replacement for the documented "run merge-status before claim/submit" step.
+# The commands that do not own the merge lock now report its state themselves; an agent can no
+# longer act blind because it forgot the manual check. This is a read-only advisory: claim is
+# deliberately still allowed during a merge, because a concurrent claim made in the stash window
+# is a supported race (test/coordinator-merge-safety.test.ts pins it).
+report_merge_status() {
+  local status
+  status=$(merge_status_json) || return 1
+  printf 'merge-status: %s\n' "$(printf '%s' "$status" | jq -r '.recommendation')"
+}
+
+do_merge_status() {
+  need_jq
+  # Read-only promise (help text below): no state is written and no lock is
+  # taken. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it: merge_status_json reads a proved-absent
+  # state as no recorded slug (see merge_lock_slug) and reports clear. A
+  # present file keeps ensure_state's validation (corrupt state still fails
+  # closed), and the guessed-root refusal is preserved either way.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+  fi
+  read_config
+  local _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator merge-status\n\n  Read-only view of the existing merge lock as JSON: mergeInProgress, holder, ageSeconds, recommendation.\n'
+        return 0 ;;
+      '') printf 'error: empty argument\n' >&2; return 1 ;;
+      *) printf 'unknown merge-status option: %s\n' "$1" >&2; return 1 ;;
+    esac
+  done
+  merge_status_json
+}
+
+# Poll the existing merge lock (no new lock system) until no live merge holds it.
+# Prints a final merge-status JSON; exit 0 when clear, 1 on timeout/error.
+do_await_merge() {
+  need_jq
+  # Observe-only promise (docs/parallel-work.md: "merge-status and await-merge
+  # only observe and wait on the lock"): no state is written and no lock is
+  # taken. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it: merge_status_json reads a proved-absent
+  # state as no recorded slug (see merge_lock_slug) and reports clear. A
+  # present file keeps ensure_state's validation (corrupt state still fails
+  # closed), and the guessed-root refusal is preserved either way. This is
+  # the same guard do_merge_status carries, for the command that polls it.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+  fi
+  read_config
+  local timeout=300 deadline _argc=$# _timeout_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --timeout)
+        [ $# -ge 2 ] || { printf 'error: --timeout requires a value\n' >&2; exit 1; }
+        [ "$_timeout_seen" -eq 0 ] || { printf 'error: --timeout given twice\n' >&2; exit 1; }
+        _timeout_seen=1
+        timeout="${2:-}"; shift 2 ;;
+      --timeout=*)
+        [ "$_timeout_seen" -eq 0 ] || { printf 'error: --timeout given twice\n' >&2; exit 1; }
+        _timeout_seen=1
+        timeout="${1#*=}"; shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; exit 1; fi
+        printf 'usage: coordinator await-merge [--timeout SECONDS]\n\n  Poll the existing merge lock until it is free, then print merge-status JSON. Exit 1 on timeout.\n'
+        return 0 ;;
+      '') printf 'error: empty argument\n' >&2; return 1 ;;
+      *) printf 'unknown await-merge option: %s\n' "$1" >&2; return 1 ;;
+    esac
+  done
+  case "$timeout" in ''|*[!0-9]*) printf 'error: --timeout must be a non-negative integer\n' >&2; return 1 ;; esac
+  # Cap digit length so a huge value cannot wrap bash int64 arithmetic into a past deadline.
+  if [ "${#timeout}" -gt 10 ]; then printf 'error: --timeout must be a non-negative integer\n' >&2; return 1; fi
+  deadline=$(( $(now_epoch) + timeout ))
+  while :; do
+    local status mip line pid
+    status=$(merge_status_json) || return 1
+    mip=$(printf '%s' "$status" | jq -r '.mergeInProgress')
+    if [ "$mip" = "false" ]; then printf '%s\n' "$status"; return 0; fi
+    # A stale/dead holder does not block: when the underlying flock is also free,
+    # the lock is safe to reclaim and await-merge returns immediately.
+    line=$(merge_holder_line); line=${line%$'\n'}
+    pid=$(merge_holder_field "$line" pid)
+    if [ -n "$pid" ] && ! merge_holder_alive "$pid" && merge_lock_free; then
+      printf '%s\n' "$status"
+      return 0
+    fi
+    if [ "$(now_epoch)" -ge "$deadline" ]; then
+      printf '%s\n' "$status"
+      printf 'error: timed out after %ss waiting for merge lock\n' "$timeout" >&2
+      return 1
+    fi
+    sleep 1
+  done
+}
+
+# Trim leading/trailing whitespace.
+trim() {
+  printf '%s' "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+}
+
+# One repo-relative scope form. A `./` prefix, a `.` segment, duplicate slashes and a trailing
+# `/` all name the same path, so they are stripped before a scope is stored or compared. Without
+# this, `./docs/x` neither overlapped `docs` at claim nor matched the committed path `docs/x` at
+# submit. Absolute paths and `..` segments are refused by the caller: they never name a file in
+# a git diff, which is always repo-relative.
+normalize_path() {
+  local out="" seg
+  local -a segs=()
+  IFS=/ read -r -a segs <<<"$1"
+  for seg in "${segs[@]}"; do
+    case "$seg" in ''|.) continue ;; esac
+    out="${out:+$out/}$seg"
+  done
+  printf '%s' "${out:-.}"
+}
+
+# path_in_scopes <file> <comma-separated-scopes> — segment-boundary prefix match plus shell globs.
+#   "packages/coordinator/**"   matches packages/coordinator and everything below it
+#   "src/core/types.ts"        matches exactly that file
+#   "test"                     matches test and everything below it
+#   "test/coordinator-*.test.ts" matches every coordinator test at that level
+#   "."                        matches everything
+# A scope's trailing "/**" or "/*" is stripped before comparing. Mid-path globs are matched as
+# shell patterns, so a claim scoped to `test/coordinator-*.test.ts` actually covers its files
+# instead of being treated as a literal path and forcing a submit --force override.
+path_in_scopes() {
+  local f="$1" raw s
+  local IFS=$', \t\n'
+  read -ra scopes <<<"$2"
+  for raw in "${scopes[@]}"; do
+    raw=$(trim "$raw")
+    [ -z "$raw" ] && continue
+    s=$(normalize_path "$raw")
+    s="${s%/}"
+    s="${s%/\*\*}"
+    s="${s%/\*}"
+    s="${s%/}"
+    [ -z "$s" ] && continue
+    if [ "$s" = "." ]; then return 0; fi
+    if [ "$f" = "$s" ]; then return 0; fi
+    # Only a scope that actually uses `*` is a glob. Every other comparison quotes the
+    # RHS so brackets and '?' in a claimed path stay literal instead of becoming patterns.
+    case "$s" in
+      *'*'*)
+        if [[ $f == $s ]]; then return 0; fi
+        ;;
+      *)
+        if [[ $f == "$s" ]]; then return 0; fi
+        ;;
+    esac
+    case "$f" in
+      "$s"/*) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+# dirty_count <abs-worktree-path> — porcelain count, excluding the sanctioned
+# state.json dirt. Prints a number, or "x" when the path is not a worktree or
+# its status cannot be read (unknown is never reported as clean).
+dirty_count() {
+  local wt="$1" out
+  [ -d "$wt" ] || { printf 'x\n'; return; }
+  git -C "$wt" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { printf 'x\n'; return; }
+  out=$(git -C "$wt" status --porcelain -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' 2>/dev/null) || { printf 'x\n'; return; }
+  printf '%s\n' "$out" | grep -c . || true
+}
+
+# Stash the non-exempt dirt of a worktree into a named ref so the bytes survive
+# worktree removal. `include_ignored=1` also saves gitignored files (node_modules is
+# excluded: it is a reproducible dependency tree, not user work). Returns 0 when the
+# worktree is (now) clean of non-exempt dirt.
+preserve_dirt() {
+  local wt="$1" slug="$2" include_ignored="${3:-0}" ts ref sha before after artifact
+  ts=$(now_epoch)
+  ref="refs/coordinator/saved/${slug}-${ts}"
+  local -a stash_flags=(-u) pathspec=(-- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json') artifacts=()
+  # docs-watch's state cache and log are re-derived on the next run, not user work:
+  # preserving them buried real saved work under noise (most saved refs held nothing
+  # else). A project that tracks either file keeps it: an exclude pathspec would drop
+  # a tracked modification from the saved ref.
+  for artifact in .docs-watch-state.json .docs-watch.log; do
+    git -C "$wt" ls-files --error-unmatch -- "$artifact" >/dev/null 2>&1 || artifacts+=("$artifact")
+  done
+  if [ "$include_ignored" = "1" ]; then
+    stash_flags=(-a)
+    pathspec+=( ':(exclude)node_modules' )
+    for artifact in "${artifacts[@]}"; do pathspec+=(":(exclude)$artifact"); done
+  else
+    # `stash push -u` refuses when any ignored file lies under an include pathspec, even
+    # one an exclude pathspec covers ("The following paths are ignored ... hint: Use -f").
+    # Ignored files are reproducible in this mode by contract, so name the dirt to save
+    # explicitly: tracked changes plus untracked non-ignored files.
+    local tracked untracked p skip_artifact
+    tracked=$(git -C "$wt" diff --name-only --no-renames HEAD 2>/dev/null) || {
+      printf 'error: could not list tracked changes in %s; leaving the worktree in place\n' "$wt" >&2
+      return 1
+    }
+    untracked=$(git -C "$wt" ls-files --others --exclude-standard 2>/dev/null) || {
+      printf 'error: could not list untracked files in %s; leaving the worktree in place\n' "$wt" >&2
+      return 1
+    }
+    local -a targets=()
+    while IFS= read -r p; do
+      case "$p" in
+        ''|.goal-loop/coordinator/state.json|.term/coordinator/state.json) continue ;;
+      esac
+      skip_artifact=0
+      for artifact in "${artifacts[@]}"; do
+        if [ "$p" = "$artifact" ]; then skip_artifact=1; break; fi
+      done
+      [ "$skip_artifact" = 1 ] && continue
+      targets+=(":(literal)$p")
+    done <<< "$tracked
+$untracked"
+    if [ "${#targets[@]}" -eq 0 ]; then return 0; fi
+    pathspec=(-- "${targets[@]}")
+  fi
+  before=$(git -C "$wt" rev-parse -q --verify refs/stash 2>/dev/null || true)
+  (cd "$wt" && git stash push -q "${stash_flags[@]}" -m "coordinator: uncommitted work for lease ${slug} at ${ts}" "${pathspec[@]}") || {
+    printf 'error: could not stash uncommitted work in %s; leaving the worktree in place\n' "$wt" >&2
+    return 1
+  }
+  after=$(git -C "$wt" rev-parse -q --verify refs/stash 2>/dev/null || true)
+  # A push with nothing left to save leaves refs/stash untouched, and refs/stash is
+  # shared across worktrees: pinning it would file another checkout's stash under this
+  # lease's name. Everything the exclusions skipped is reproducible, so removal is safe.
+  if [ -z "${after:-}" ] || [ "$after" = "$before" ]; then
+    return 0
+  fi
+  sha=$after
+  git -C "$wt" update-ref "$ref" "$sha" || {
+    printf 'error: could not pin %s; leaving the worktree in place\n' "$ref" >&2
+    return 1
+  }
+  printf 'warning: preserved uncommitted work from %s\n' "$wt" >&2
+  [ "$include_ignored" = "1" ] && printf '  (gitignored files included; node_modules excluded)\n' >&2
+  printf '  ref: %s (%s)\n' "$ref" "$sha" >&2
+  printf '  recover: git stash apply %s\n' "$ref" >&2
+  printf '       or: git branch recover-%s-%s %s && git stash apply recover-%s-%s\n' "$slug" "$ts" "$ref" "$slug" "$ts" >&2
+  return 0
+}
+
+# Remove a linked worktree without ever destroying uncommitted bytes. Only the
+# sanctioned .goal-loop/coordinator/state.json dirt and reproducible node_modules may be lost.
+# `preserve_ignored=1` (lease worktrees) also saves gitignored files; coordinator scratch
+# worktrees pass 0 because their ignored files are runner artifacts, not user work.
+safe_remove_worktree() {
+  local wt="$1" slug="$2" reason="${3:-cleanup}" preserve_ignored="${4:-0}"
+  # Present-but-not-a-directory (looped/dangling link) is not absent: reporting
+  # success here would claim a path was cleaned up while it was never inspected.
+  if [ ! -d "$wt" ]; then
+    if present_or_unknown "$wt"; then
+      printf 'error: worktree %s is present but not a directory (looped or dangling link); leaving it in place\n' "$wt" >&2
+      return 1
+    fi
+    return 0
+  fi
+  local dirty include_ignored=0 ignored=0
+  # A failed status is not a clean worktree: reading it as "no dirt" here would
+  # force-remove uncommitted bytes with no saved ref. Refuse and leave it in place.
+  dirty=$(git -C "$wt" status --porcelain -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' 2>/dev/null) || {
+    printf 'error: could not inspect uncommitted work in %s (git status failed); leaving the worktree in place\n' "$wt" >&2
+    return 1
+  }
+  if [ "$preserve_ignored" = "1" ]; then
+    # Plain status hides gitignored files that `worktree remove --force` would delete.
+    # Count them (excluding node_modules), so a worktree whose only dirt is ignored is
+    # still stashed before removal.
+    local ignored_raw
+    ignored_raw=$(git -C "$wt" status --porcelain --ignored -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' ':(exclude)node_modules' 2>/dev/null) || {
+      printf 'error: could not inspect uncommitted work in %s (git status failed); leaving the worktree in place\n' "$wt" >&2
+      return 1
+    }
+    ignored=$(printf '%s\n' "$ignored_raw" | grep -c '^!!' || true)
+    [ "${ignored:-0}" -gt 0 ] && include_ignored=1
+  fi
+  if [ -n "$dirty" ] || [ "$include_ignored" = "1" ]; then
+    preserve_dirt "$wt" "$slug" "$include_ignored" || return 1
+  fi
+  # Remaining dirt (if any) is the exempt state.json record and node_modules; plain
+  # remove first, force only as a last resort — bytes are already safe by now.
+  git -C "$MAIN_ROOT" worktree remove "$wt" >/dev/null 2>&1 || git -C "$MAIN_ROOT" worktree remove --force "$wt" >/dev/null 2>&1 || {
+    printf 'warning: could not remove worktree %s; left in place\n' "$wt" >&2
+    return 1
+  }
+  return 0
+}
+
+# Give a worktree a usable node_modules: its own install if present, else a
+# checked symlink to the main checkout's. Dangling symlinks are replaced, never
+# left silently. Best-effort: warns, never fails the caller.
+ensure_node_modules() {
+  local wt="$1"
+  [ -d "$wt" ] || return 0
+  if [ -e "$wt/node_modules" ] && [ ! -L "$wt/node_modules" ]; then
+    return 0 # a real directory (its own install); leave it alone
+  fi
+  if [ -L "$wt/node_modules" ]; then
+    if [ -d "$wt/node_modules" ]; then
+      return 0 # healthy symlink
+    fi
+    rm -f "$wt/node_modules" # dangling — remove it here, never mid-merge
+  fi
+  if [ -d "$MAIN_ROOT/node_modules" ]; then
+    ln -s "$MAIN_ROOT/node_modules" "$wt/node_modules" 2>/dev/null && return 0
+    printf 'warning: could not symlink node_modules into %s\n' "$wt" >&2
+    return 0
+  fi
+  # A repo without a manifest has nothing to install. Skip silently — bun install
+  # there always fails and the warning is pure noise for manifest-free repos. A
+  # present-but-unreadable manifest (looped/dangling link) is not manifest-free:
+  # attempt the install so its failure warns instead of handing over a bare worktree.
+  if present_or_unknown "$wt/package.json" && command -v bun >/dev/null 2>&1; then
+    (cd "$wt" && bun install --frozen-lockfile >/dev/null 2>&1) || (cd "$wt" && bun install >/dev/null 2>&1) || \
+      printf 'warning: bun install failed in %s; run it before merging\n' "$wt" >&2
+  fi
+}
+
+paths_overlap() {
+  [ -z "$1" ] && return 1
+  [ -z "$2" ] && return 1
+  local aa bb
+  aa=$(normalize_path "$1")
+  bb=$(normalize_path "$2")
+  # Claim scopes match exactly as submit scopes do (path_in_scopes): a trailing
+  # "/**" covers the subtree, "." covers everything, and a "*" scope is a glob.
+  # Two scopes overlap when either one matches the other as a path, so a glob
+  # or "." claim blocks a claim underneath it in either claim order.
+  if path_in_scopes "$aa" "$2"; then return 0; fi
+  if path_in_scopes "$bb" "$1"; then return 0; fi
+  return 1
+}
+
+check_overlap() {
+  need_jq
+  local new_paths="$1"
+  local cur_slug="${2:-}"
+  local force="${3:-0}"
+  FORCED_OVERLAP_WITH=""
+  [ -z "$new_paths" ] && return 0
+  local others other other_paths
+  if ! others=$(jq -r '.leases | keys[] // empty' "$STATE_FILE" 2>/dev/null); then
+    printf 'error: could not read existing leases from coordinator state; refusing to claim without the overlap check\n' >&2
+    return 1
+  fi
+  local other
+  for other in $others; do
+    [ "$other" = "$cur_slug" ] && continue
+    if ! other_paths=$(jq -r --arg o "$other" '.leases[$o].paths // empty' "$STATE_FILE" 2>/dev/null); then
+      printf 'error: could not read the claimed paths of lease %s; refusing to claim without the overlap check\n' "$other" >&2
+      return 1
+    fi
+    [ -z "$other_paths" ] && continue
+    # overlap is only advisory against *live* leases; done leases never block a claim
+    local other_status
+    other_status=$(jq -r --arg o "$other" '.leases[$o].status // "claimed"' "$STATE_FILE" 2>/dev/null || printf 'claimed')
+    [ "$other_status" = "done" ] && continue
+    local -a n_arr o_arr raw
+    local p q tok
+    n_arr=()
+    IFS=$', \t\n' read -r -a raw <<<"$new_paths"
+    for tok in "${raw[@]}"; do tok="$(trim "$tok")"; [ -n "$tok" ] && n_arr+=("$tok"); done
+    o_arr=()
+    IFS=$', \t\n' read -r -a raw <<<"$other_paths"
+    for tok in "${raw[@]}"; do tok="$(trim "$tok")"; [ -n "$tok" ] && o_arr+=("$tok"); done
+    for p in "${n_arr[@]}"; do
+      for q in "${o_arr[@]}"; do
+        if paths_overlap "$p" "$q"; then
+          if [ "$force" = "1" ]; then
+            FORCED_OVERLAP_WITH="$other"
+            printf 'warning: path overlap with %s (forced)\n' "$other" >&2
+            return 0
+          fi
+          printf 'error: path overlap with %s; use --force to claim anyway\n' "$other" >&2
+          return 1
+        fi
+      done
+    done
+  done
+  return 0
+}
+
+# Coarse semantic module for a repo-relative path. Two leases that touch different files of the same module share an
+# API/test surface even when no declared path literally overlaps — surface that as a warning, never a blocker.
+module_of() {
+  local p
+  p=$(normalize_path "$1")
+  case "$p" in
+    src/core/*) printf 'src/core' ;;
+    src/runtime/*) printf 'src/runtime' ;;
+    src/tui*|tui.ts|dist/tui.js) printf 'src/tui' ;;
+    src/*) printf 'src/other' ;;
+    script/*) printf 'scripts' ;;
+    packages/coordinator/*) printf 'packages/coordinator' ;;
+    packages/*) printf 'packages/other' ;;
+    bin/*) printf 'bin' ;;
+    test/*) printf 'test' ;;
+    docs/*) printf 'docs' ;;
+    .term/*|.goal-loop/*) printf '.goal-loop' ;;
+    *.md|*.json|*.html|LICENSE) printf 'root-docs' ;;
+    *) printf 'root-other' ;;
+  esac
+}
+
+# One read of a lease field with an explicit default. The default is emitted only when
+# the read proves the field absent (jq rc 0: no such lease/field, or a null value).
+# A failed read (rc non-zero: unreadable/corrupt state, or a lease record that is not
+# an object) propagates rc instead — unknown is never the default, because callers key
+# ownership, branch, and worktree decisions off these values and a defaulted branch
+# ("wt/<slug>") or an empty status would read as a proved answer. Every caller checks
+# rc and refuses on failure. The optional fourth argument overrides the state file
+# read (submit reads the merge's pre-merge snapshot while the live file is reset to
+# HEAD; see merge_state_snapshot).
+lease_field() {
+  local slug="$1" field="$2" default="${3-}" source="${4:-$STATE_FILE}"
+  jq -r --arg s "$slug" --arg f "$field" --arg d "$default" \
+    '.leases[$s][$f] // (if $d == "" then empty else $d end)' "$source" 2>/dev/null
+}
+
+# While a merge runs, the live state file is reset to the committed copy and the
+# pre-merge snapshot sits in a stash file whose path merge-next publishes at
+# $DATA_DIR/.merge-lock/state-stash. Submit reads leases from that snapshot and
+# replays its full record over the reset copy, so it can queue during a peer's
+# gate instead of waiting the lock out. The published path is trusted only
+# inside $DATA_DIR with the stash's own name shape; anything else (no merge, or
+# the snapshot already restored away) falls back to the live state file.
+merge_state_snapshot() {
+  local ref=""
+  ref=$(cat "$DATA_DIR/.merge-lock/state-stash" 2>/dev/null || true)
+  case "$ref" in
+    "$DATA_DIR"/.state-stash.*) [ -f "$ref" ] && { printf '%s\n' "$ref"; return 0; } ;;
+  esac
+  printf '%s\n' "$STATE_FILE"
+}
+
+# One read of a lease's claimed-path scope. Submit enforcement and any reporting use this
+# instead of repeating the jq expression.
+lease_claimed_paths() {
+  lease_field "$1" paths "" "${2:-$STATE_FILE}"
+}
+
+# Combine the doctor's JSON-lines check log into one array. Each line is already a
+# complete object, so tabs and newlines inside a message survive framing intact.
+doctor_checks_json() {
+  printf '%s' "$1" | jq -s '.'
+}
+
+# Normalize a comma/whitespace separated scope list to the comma-joined form stored on a
+# lease. Refuses absolute and `..` entries, which can never match a committed path; $2 names
+# the flag in the refusal so --paths and --add-paths errors say which flag carried the entry.
+normalized_scope_list() {
+  local input="$1" label="${2:---paths}"
+  local -a toks=() out=()
+  local tok entry joined=""
+  IFS=$', \t\n' read -r -a toks <<<"$input"
+  for tok in "${toks[@]}"; do
+    [ -n "$tok" ] || continue
+    case "$tok" in
+      /*)
+        printf 'error: %s entries are repo-relative; %s is absolute\n' "$label" "$tok" >&2
+        return 1 ;;
+    esac
+    case "/$tok/" in
+      */../*)
+        printf 'error: %s entries must not contain a .. segment; %s is not a repo scope\n' "$label" "$tok" >&2
+        return 1 ;;
+    esac
+    out+=("$(normalize_path "$tok")")
+  done
+  for entry in "${out[@]}"; do joined="${joined:+$joined,}$entry"; done
+  printf '%s' "$joined"
+}
+
+# Comma-joined union of two comma/space separated scope lists, existing entries first and
+# duplicates dropped: the widened path set a lease carries after --add-paths, and the set
+# submit's scope refusal prints in its re-claim command.
+union_scope_lists() {
+  local combined="${1:+$1,}$2"
+  local -a toks=() out=()
+  local tok entry found
+  IFS=$', \t\n' read -r -a toks <<<"$combined"
+  for tok in "${toks[@]}"; do
+    tok="$(trim "$tok")"
+    [ -n "$tok" ] || continue
+    found=0
+    for entry in "${out[@]}"; do
+      if [ "$entry" = "$tok" ]; then found=1; break; fi
+    done
+    [ "$found" -eq 0 ] || continue
+    out+=("$tok")
+  done
+  local joined="" entry2
+  for entry2 in "${out[@]}"; do joined="${joined:+$joined,}$entry2"; done
+  printf '%s' "$joined"
+}
+
+# De-duplicated, space-separated module list for a comma/space separated path scope.
+modules_of_paths() {
+  local paths="$1" out="" tok m
+  local -a raw
+  IFS=$', \t\n' read -r -a raw <<<"$paths"
+  for tok in "${raw[@]}"; do
+    tok="$(trim "$tok")"
+    [ -z "$tok" ] && continue
+    m=$(module_of "$tok")
+    case " $out " in *" $m "*) ;; *) out="${out:+$out }$m" ;; esac
+  done
+  printf '%s' "$out"
+}
+
+do_claim() {
+  need_jq
+  ensure_state
+  read_config
+  local task="" agent="" paths="" add_paths="" force=0 _argc=$# _agent_seen=0 _paths_seen=0 _add_paths_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; exit 1; fi
+        printf 'usage: coordinator claim <task> --agent <you> --paths <scope> [--force]\n'
+        printf '  widen a claimed lease: coordinator claim <task> [--agent <you>] --add-paths <extra scope> [--force]\n'
+        return 0 ;;
+      --force)
+        force=1; shift ;;
+      --agent)
+        [ $# -ge 2 ] || { printf 'error: --agent requires a value\n' >&2; exit 1; }
+        case "${2:-}" in ''|--*) printf 'error: --agent requires a value\n' >&2; exit 1 ;; esac
+        [ "$_agent_seen" -eq 0 ] || { printf 'error: --agent given twice\n' >&2; exit 1; }
+        _agent_seen=1
+        agent="${2:-}"; shift 2 ;;
+      --agent=*)
+        [ "$_agent_seen" -eq 0 ] || { printf 'error: --agent given twice\n' >&2; exit 1; }
+        _agent_seen=1
+        agent="${1#--agent=}"
+        [ -n "$agent" ] || { printf 'error: --agent requires a value\n' >&2; exit 1; }
+        shift ;;
+      --paths)
+        [ $# -ge 2 ] || { printf 'error: --paths requires a value\n' >&2; exit 1; }
+        case "${2:-}" in ''|--*) printf 'error: --paths requires a value\n' >&2; exit 1 ;; esac
+        [ "$_paths_seen" -eq 0 ] || { printf 'error: --paths given twice\n' >&2; exit 1; }
+        _paths_seen=1
+        paths="${2:-}"; shift 2 ;;
+      --paths=*)
+        [ "$_paths_seen" -eq 0 ] || { printf 'error: --paths given twice\n' >&2; exit 1; }
+        _paths_seen=1
+        paths="${1#--paths=}"
+        [ -n "$paths" ] || { printf 'error: --paths requires a value\n' >&2; exit 1; }
+        shift ;;
+      --add-paths)
+        [ $# -ge 2 ] || { printf 'error: --add-paths requires a value\n' >&2; exit 1; }
+        case "${2:-}" in ''|--*) printf 'error: --add-paths requires a value\n' >&2; exit 1 ;; esac
+        [ "$_add_paths_seen" -eq 0 ] || { printf 'error: --add-paths given twice\n' >&2; exit 1; }
+        _add_paths_seen=1
+        add_paths="${2:-}"; shift 2 ;;
+      --add-paths=*)
+        [ "$_add_paths_seen" -eq 0 ] || { printf 'error: --add-paths given twice\n' >&2; exit 1; }
+        _add_paths_seen=1
+        add_paths="${1#--add-paths=}"
+        [ -n "$add_paths" ] || { printf 'error: --add-paths requires a value\n' >&2; exit 1; }
+        shift ;;
+      --)
+        # POSIX end of options: every remaining word is task text, so a task can
+        # start with a dash. Empty words stay refused like any other positional.
+        shift
+        while [ $# -gt 0 ]; do
+          [ -n "$1" ] || { printf 'error: empty argument\n' >&2; exit 1; }
+          if [ -z "$task" ]; then task="$1"; else task="$task $1"; fi
+          shift
+        done ;;
+      -*)
+        printf 'error: unknown flag %s\n' "$1" >&2; exit 1 ;;
+      *)
+        [ -n "$1" ] || { printf 'error: empty argument\n' >&2; exit 1; }
+        if [ -z "$task" ]; then task="$1"; else task="$task $1"; fi; shift ;;
+    esac
+  done
+  # Automatic merge preflight (was a "remember to run merge-status" rule in AGENTS.md). Claim
+  # stays legal while a peer merges; the advisory is printed from the same read-only probe.
+  # Parsed first so -h/--help stays a pure usage print with no merge-status line ahead of it.
+  report_merge_status || exit 1
+  if [ "$_paths_seen" -eq 1 ] && [ "$_add_paths_seen" -eq 1 ]; then
+    printf 'error: --paths and --add-paths cannot be used together; --add-paths keeps the claimed paths and adds to them\n' >&2
+    exit 1
+  fi
+  # canonicalize the scope list: accept comma- and/or whitespace-separated input and store
+  # comma-joined. Paths in this repo never contain spaces; a space in --paths used to
+  # silently become one bogus scope token, disabling the overlap check for it.
+  # Each entry is normalized to one repo-relative form, and a form that can never match a
+  # committed path is refused here rather than stored un-checkable (see normalize_path).
+  if [ -n "$paths" ]; then
+    paths=$(normalized_scope_list "$paths" --paths) || exit 1
+  fi
+  if [ -n "$add_paths" ]; then
+    add_paths=$(normalized_scope_list "$add_paths" --add-paths) || exit 1
+  fi
+
+  if [ -z "$task" ]; then
+    printf 'usage: coordinator claim <task> --agent <you> --paths <scope> [--force]\n' >&2
+    exit 1
+  fi
+  # empty-slug guard: task must contain at least one alphanumeric character
+  if ! printf '%s' "$task" | grep -q '[A-Za-z0-9]'; then
+    printf 'error: task must contain at least one alphanumeric character (empty slug)\n' >&2
+    exit 1
+  fi
+  local slug branch worktree
+  slug=$(slugify "$task")
+  if [ -z "$slug" ]; then
+    printf 'error: empty slug for task\n' >&2
+    exit 1
+  fi
+  branch="wt/$slug"
+  worktree="$WORKTREE_DIR/wt-$slug"
+
+  # One mutex for the whole claim: re-read state inside the lock, check, create
+  # branch/worktree, and write the lease. This prevents lost updates.
+  state_lock
+  release_claim_lock() { state_unlock; trap - EXIT; }
+  trap 'release_claim_lock' EXIT
+
+  # guard overwrite: re-checked inside the state lock
+  local exists existing_status
+  if ! exists=$(jq -r --arg s "$slug" 'if .leases[$s] then "yes" else "no" end' "$STATE_FILE" 2>/dev/null); then
+    printf 'error: could not read lease %s from coordinator state; refusing to claim over unread state\n' "$slug" >&2
+    release_claim_lock
+    exit 1
+  fi
+  if ! existing_status=$(jq -r --arg s "$slug" '.leases[$s].status // empty' "$STATE_FILE" 2>/dev/null); then
+    printf 'error: could not read the status of lease %s; refusing to claim over unread state\n' "$slug" >&2
+    release_claim_lock
+    exit 1
+  fi
+  local existing_paths="" recorded_branch="" recorded_worktree=""
+  if [ -n "$add_paths" ]; then
+    # --add-paths widens a CLAIMED lease in place: the recorded paths stay, the new scope
+    # is unioned onto them, and the overlap check below still runs against live neighbors.
+    # Without --force that check refuses an overlap instead of logging a forced one, which
+    # is the whole point: a harmless extra file must not read as a conflict. Only claimed
+    # leases widen; a submitted lease is merge-ready and a done lease has landed.
+    if [ "$exists" != "yes" ]; then
+      printf 'error: no lease for %s to widen (claim it first with --paths)\n' "$slug" >&2
+      release_claim_lock
+      exit 1
+    fi
+    if [ "$existing_status" != "claimed" ]; then
+      printf 'error: lease %s is %s; --add-paths only widens a claimed lease\n' "$slug" "$existing_status" >&2
+      release_claim_lock
+      exit 1
+    fi
+    if ! existing_paths=$(lease_claimed_paths "$slug"); then
+      printf 'error: could not read the claimed paths of lease %s; refusing to widen over unread state\n' "$slug" >&2
+      release_claim_lock
+      exit 1
+    fi
+    if [ -z "$agent" ]; then
+      if ! agent=$(lease_field "$slug" agent ""); then
+        printf 'error: could not read the agent of lease %s; refusing to widen over unread state\n' "$slug" >&2
+        release_claim_lock
+        exit 1
+      fi
+    fi
+    if ! recorded_branch=$(lease_field "$slug" branch ""); then
+      printf 'error: could not read the branch of lease %s; refusing to widen over unread state\n' "$slug" >&2
+      release_claim_lock
+      exit 1
+    fi
+    if ! recorded_worktree=$(lease_field "$slug" worktree ""); then
+      printf 'error: could not read the worktree of lease %s; refusing to widen over unread state\n' "$slug" >&2
+      release_claim_lock
+      exit 1
+    fi
+    # The recorded branch/worktree are kept only in their canonical shapes: state.json is
+    # a shared, submit-exempt file, so an arbitrary recorded value must not steer branch
+    # creation or worktree creation outside this lease's own paths.
+    case "$recorded_branch" in
+      "wt/$slug") branch="$recorded_branch" ;;
+      '') ;;
+      *)
+        printf 'error: lease %s records branch %s, refusing to widen over a non-canonical branch\n' "$slug" "$recorded_branch" >&2
+        release_claim_lock
+        exit 1 ;;
+    esac
+    case "$recorded_worktree" in
+      "$WORKTREE_DIR/wt-$slug"|"$LEGACY_WORKTREE_DIR/wt-$slug") worktree="$recorded_worktree" ;;
+      '') ;;
+      *)
+        printf 'error: lease %s records worktree %s, refusing to widen over a non-canonical worktree\n' "$slug" "$recorded_worktree" >&2
+        release_claim_lock
+        exit 1 ;;
+    esac
+    paths=$(union_scope_lists "$existing_paths" "$add_paths")
+  elif [ "$force" -eq 0 ]; then
+    if [ "$exists" = "yes" ]; then
+      printf 'error: lease for %s already exists; use --force to overwrite\n' "$slug" >&2
+      release_claim_lock
+      exit 1
+    fi
+  elif [ "$exists" = "yes" ] && { [ "$existing_status" = "submitted" ] || [ "$existing_status" = "done" ]; }; then
+    # --force is for reclaiming a stale CLAIMED lease, never for clobbering work that is
+    # merge-ready or already landed: its branch/worktree may be mid-merge or gone.
+    printf 'error: lease %s is %s; --force cannot overwrite a submitted or done lease\n' "$slug" "$existing_status" >&2
+    release_claim_lock
+    exit 1
+  fi
+
+  # overlap is a hard error unless --force is given (against live leases only), re-read inside lock
+  if ! check_overlap "$paths" "$slug" "$force"; then
+    release_claim_lock
+    exit 1
+  fi
+
+  # create branch wt/<slug> from dev (or HEAD); idempotent but fail hard on error
+  if ! git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$branch"; then
+    local base="$DEV_BRANCH"
+    if ! git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$base"; then
+      base="HEAD"
+    fi
+    if ! git -C "$MAIN_ROOT" branch "$branch" "$base" >/dev/null 2>&1; then
+      printf 'error: failed to create branch %s from %s\n' "$branch" "$base" >&2
+      release_claim_lock
+      exit 1
+    fi
+  fi
+  if ! git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$branch"; then
+    printf 'error: branch %s was not created\n' "$branch" >&2
+    release_claim_lock
+    exit 1
+  fi
+
+  # create worktree worktree/wt-<slug>; idempotent but fail hard on error
+  mkdir -p "$MAIN_ROOT/$WORKTREE_DIR"
+  local wt_path="$MAIN_ROOT/$worktree"
+  if [ ! -d "$wt_path" ]; then
+    if ! git -C "$MAIN_ROOT" worktree add "$wt_path" "$branch" >/dev/null 2>&1; then
+      printf 'error: failed to create worktree %s for branch %s\n' "$wt_path" "$branch" >&2
+      release_claim_lock
+      exit 1
+    fi
+  fi
+  if [ ! -d "$wt_path" ]; then
+    printf 'error: worktree %s was not created\n' "$wt_path" >&2
+    release_claim_lock
+    exit 1
+  fi
+  ensure_node_modules "$wt_path"
+
+  local ts note
+  ts=$(now_iso)
+  # Automatic room heartbeat: peers can see a live claimant even when the agent never runs
+  # `coordinator heartbeat --note`. A later explicit heartbeat still overrides the note.
+  if [ -n "$add_paths" ]; then
+    # Widen in place: merge over the live record so createdAt and any recorded fields
+    # (session, prior forced-overlap history) survive; only scope and activity move.
+    note="widened $slug — claimed paths extended via --add-paths"
+    state_write_filter --arg slug "$slug" --arg agent "$agent" --arg paths "$paths" --arg branch "$branch" --arg worktree "$worktree" --arg ts "$ts" --arg note "$note" --arg forced_overlap_with "$FORCED_OVERLAP_WITH" '.leases[$slug] = ((.leases[$slug] // {}) + {agent: $agent, paths: $paths, branch: $branch, worktree: $worktree, status: "claimed", activityAt: $ts, activity: $note} + (if $forced_overlap_with == "" then {} else {forcedOverlap: true, forcedOverlapAt: $ts, forcedOverlapWith: [$forced_overlap_with]} end))'
+  else
+    note="claimed $slug — ready for work"
+    state_write_filter --arg slug "$slug" --arg agent "$agent" --arg paths "$paths" --arg branch "$branch" --arg worktree "$worktree" --arg ts "$ts" --arg note "$note" --arg forced_overlap_with "$FORCED_OVERLAP_WITH" '.leases[$slug] = ({agent: $agent, paths: $paths, branch: $branch, worktree: $worktree, status: "claimed", createdAt: $ts, activityAt: $ts, activity: $note} + (if $forced_overlap_with == "" then {} else {forcedOverlap: true, forcedOverlapAt: $ts, forcedOverlapWith: [$forced_overlap_with]} end))'
+  fi
+  release_claim_lock
+  if [ -n "$add_paths" ]; then
+    printf 'widened %s worktree %s\n' "$branch" "$worktree"
+    printf 'paths: %s\n' "$paths"
+  else
+    printf 'claimed %s worktree %s\n' "$branch" "$worktree"
+  fi
+}
+
+
+# One-step takeover of a stale CLAIMED lease: re-claims with the recorded paths so a
+# fresh session/agent can resume a dead session's worktree without retyping scope.
+# Submitted/done leases stay refused (do_claim --force guards them); worktree bytes
+# and commits are untouched because claim reuses the existing branch/worktree.
+do_pickup() {
+  need_jq
+  ensure_state
+  read_config
+  local slug="" agent="" _argc=$# _agent_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --agent)
+        [ $# -ge 2 ] || { printf 'error: --agent requires a value\n' >&2; return 2; }
+        case "${2:-}" in ''|--*) printf 'error: --agent requires a value\n' >&2; return 2 ;; esac
+        [ "$_agent_seen" -eq 0 ] || { printf 'error: --agent given twice\n' >&2; return 2; }
+        _agent_seen=1
+        agent="$2"; shift 2 ;;
+      --agent=*)
+        [ "$_agent_seen" -eq 0 ] || { printf 'error: --agent given twice\n' >&2; return 2; }
+        _agent_seen=1
+        agent="${1#--agent=}"
+        [ -n "$agent" ] || { printf 'error: --agent requires a value\n' >&2; return 2; }
+        shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator pickup <slug> --agent <you>\n'
+        printf '\n  Reclaim a stale CLAIMED lease with its recorded paths (claim --force under the hood).\n'
+        printf '  Submitted or done leases are refused. Prints the resume steps for the worktree.\n'
+        return 0 ;;
+      --*)
+        printf 'error: unknown flag %s\n' "$1" >&2; return 2 ;;
+      *)
+        [ -n "$1" ] || { printf 'error: empty argument\n' >&2; return 2; }
+        if [ -n "$slug" ]; then printf 'error: unexpected argument %s\n' "$1" >&2; return 2; fi
+        slug="$1"; shift ;;
+    esac
+  done
+  if [ -z "$slug" ] || [ -z "$agent" ]; then
+    printf 'usage: coordinator pickup <slug> --agent <you>\n' >&2
+    return 2
+  fi
+  local status paths
+  if ! status=$(lease_field "$slug" status ""); then
+    printf 'error: could not read lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    return 1
+  fi
+  if [ -z "$status" ]; then
+    printf 'error: no lease for %s (see coordinator peers/status)\n' "$slug" >&2
+    return 1
+  fi
+  if ! paths=$(lease_claimed_paths "$slug"); then
+    printf 'error: could not read the claimed paths of lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    return 1
+  fi
+  if [ -z "$paths" ]; then
+    printf 'error: lease %s records no paths; reclaim manually: coordinator claim %s --agent %s --paths <scope> --force\n' "$slug" "$slug" "$agent" >&2
+    return 1
+  fi
+  # do_claim --force refuses submitted/done leases; don't announce a reclaim that cannot happen.
+  if [ "$status" = "claimed" ]; then
+    printf 'pickup: reclaiming %s lease %s (recorded paths: %s)\n' "$status" "$slug" "$paths"
+  fi
+  do_claim "$slug" --agent "$agent" --paths "$paths" --force || return $?
+  printf 'resume: cd %s/%s/wt-%s\n' "$MAIN_ROOT" "$WORKTREE_DIR" "$slug"
+  printf '  inspect uncommitted work (git status), run the clean-code hygiene script (default .agents/skills/clean-code-habits/scripts/code-hygiene.sh; cleancode config in .goal-loop/coordinator/config.json) on touched paths, and %s before submit\n' "$(check_advice_cmd "$MAIN_ROOT")"
+}
+
+do_heartbeat() {
+  need_jq
+  ensure_state
+  read_config
+  local note="" slug="" _argc=$# _note_seen=0 _slug_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --note)
+        [ $# -ge 2 ] || { printf 'error: --note requires a value\n' >&2; exit 1; }
+        case "${2:-}" in --*) printf 'error: --note requires a value\n' >&2; exit 1 ;; esac
+        [ "$_note_seen" -eq 0 ] || { printf 'error: --note given twice\n' >&2; return 2; }
+        _note_seen=1
+        note="${2:-}"; shift 2 ;;
+      --note=*)
+        [ "$_note_seen" -eq 0 ] || { printf 'error: --note given twice\n' >&2; return 2; }
+        _note_seen=1
+        note="${1#--note=}"; shift ;;
+      --slug)
+        [ $# -ge 2 ] || { printf 'error: --slug requires a value\n' >&2; exit 1; }
+        case "${2:-}" in ''|--*) printf 'error: --slug requires a value\n' >&2; exit 1 ;; esac
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 2; }
+        _slug_seen=1
+        slug="${2:-}"; shift 2 ;;
+      --slug=*)
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 2; }
+        _slug_seen=1
+        slug="${1#--slug=}"
+        [ -n "$slug" ] || { printf 'error: --slug requires a value\n' >&2; exit 1; }
+        shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator heartbeat [--note "<text>"] [--slug <lease>]\n'
+        printf '\n  Stamp the current time (and optionally what you are working on) on your live lease so\n'
+        printf '  coordinator peers can show active vs idle agents. Defaults to the wt/<slug> branch\n'
+        printf '  of the current directory; from the main checkout pass --slug <lease>.\n'
+        return 0 ;;
+      -*)
+        printf 'error: unknown heartbeat option: %s\n' "$1" >&2; return 2 ;;
+      '')
+        printf 'error: empty argument\n' >&2; return 2 ;;
+      *)
+        printf 'error: unexpected argument %s\n' "$1" >&2; return 2 ;;
+    esac
+  done
+  if [ -z "$slug" ]; then
+    local cur_branch
+    cur_branch=$(git -C "$ROOT" branch --show-current 2>/dev/null || printf '')
+    case "$cur_branch" in
+      wt/*) slug="${cur_branch#wt/}" ;;
+    esac
+  fi
+  case "$slug" in
+    wt/*) slug="${slug#wt/}" ;;
+  esac
+  if [ -z "$slug" ]; then
+    printf 'error: heartbeat needs --slug when the current directory is not a wt/<slug> worktree\n' >&2
+    return 1
+  fi
+  valid_slug "$slug" || {
+    printf 'error: invalid lease name %s (expected slugify output)\n' "$slug" >&2
+    return 1
+  }
+  case "$note" in
+    *$'\n'*|*$'\t'*)
+      printf 'error: activity note may not contain newlines or tabs\n' >&2; return 1 ;;
+  esac
+  if [ "${#note}" -gt 200 ]; then
+    printf 'error: activity note is longer than 200 characters\n' >&2; return 1
+  fi
+
+  # Re-read under the state mutex: the lease may have been submitted or merged between parsing
+  # and the stamp. A done lease is no longer a room participant.
+  state_lock
+  release_heartbeat_lock() { state_unlock; trap - EXIT; }
+  trap 'release_heartbeat_lock' EXIT
+  local status
+  if ! status=$(lease_field "$slug" status); then
+    printf 'error: could not read lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    release_heartbeat_lock
+    return 1
+  fi
+  if [ -z "$status" ]; then
+    printf 'error: no lease for %s\n' "$slug" >&2
+    release_heartbeat_lock
+    return 1
+  fi
+  if [ "$status" = "done" ]; then
+    printf 'error: lease %s is done; nothing to heartbeat\n' "$slug" >&2
+    release_heartbeat_lock
+    return 1
+  fi
+  local ts
+  ts=$(now_iso)
+  state_write_filter --arg s "$slug" --arg note "$note" --arg ts "$ts" '
+    .leases[$s].activityAt = $ts
+    | if $note == "" then . else .leases[$s].activity = $note end
+  '
+  release_heartbeat_lock
+  printf 'heartbeat ok for %s\n' "$slug"
+}
+
+# Clean-code preflight for submit: resolve the hygiene script exactly like the merge
+# checklist (env override, then cleancode config, then the shipped default) and run it
+# over the lease's changed source files. Findings stop the submit in the worktree where
+# the fix is cheap; the merge checklist still judges the merged tree.
+is_source_file() {
+  case "$1" in
+    *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.py|*.go|*.rs|*.java|*.kt|*.rb|*.php|*.cs|*.c|*.h|*.cpp|*.swift|*.sh|*.sql) return 0 ;;
+  esac
+  # Extensionless files are source only when they carry a shebang: the coordinator
+  # and advancement-checklist are bash scripts without an extension.
+  case "${1##*/}" in *.*) return 1 ;; esac
+  head -n1 "$ROOT/$1" 2>/dev/null | grep -q '^#!'
+}
+
+hygiene_script_path() {
+  local script="${GOAL_LOOP_HYGIENE_SCRIPT:-}" skill="clean-code-habits"
+  if [ -n "$script" ]; then
+    case "$script" in /*) printf '%s' "$script" ;; *) printf '%s/%s' "$ROOT" "$script" ;; esac
+    return 0
+  fi
+  if [ -f "$CONFIG_FILE" ] && command -v jq >/dev/null 2>&1; then
+    skill=$(jq -r 'try (.cleancode.skill | if type == "string" and length > 0 then . else empty end) catch empty' "$CONFIG_FILE" 2>/dev/null || true)
+    script=$(jq -r 'try (.cleancode.hygieneScript | if type == "string" and length > 0 then . else empty end) catch empty' "$CONFIG_FILE" 2>/dev/null || true)
+    [ -n "$skill" ] || skill="clean-code-habits"
+  fi
+  case "$script" in
+    '') printf '%s/.agents/skills/%s/scripts/code-hygiene.sh' "$ROOT" "$skill" ;;
+    /*) printf '%s' "$script" ;;
+    *) printf '%s/.agents/skills/%s/%s' "$ROOT" "$skill" "$script" ;;
+  esac
+}
+
+do_submit() {
+  need_jq
+  ensure_state
+  read_config
+  local force=0 hygiene=1 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; exit 1; fi
+        printf 'usage: coordinator submit [--force] [--no-hygiene]\n'
+        printf '  submit refuses uncommitted worktree files; commit first or pass --force to leave them behind (saved to a ref, never merged)\n'
+        printf '  submit runs the clean-code hygiene script on the changed source files; --no-hygiene skips it (the merge checklist still gates the merged tree)\n'
+        return 0 ;;
+      --force)
+        force=1; shift ;;
+      --no-hygiene)
+        hygiene=0; shift ;;
+      -*)
+        printf 'error: unknown flag %s\n' "$1" >&2; exit 1 ;;
+      '')
+        printf 'error: empty argument\n' >&2; exit 1 ;;
+      *)
+        printf 'error: unexpected argument %s\n' "$1" >&2; exit 1 ;;
+    esac
+  done
+  # Automatic merge preflight (was a "remember to run merge-status" rule in AGENTS.md). A live
+  # merge no longer blocks submit: this lease's record is read from the merge's pre-merge
+  # state snapshot (merge_state_snapshot) and replayed in full over the reset copy, so the
+  # peer's restore union keeps it submitted. Waiting out a peer's gate here only idled the
+  # submitting session for minutes; merge-next --wait owns the actual turn-taking.
+  local merge_json merge_held
+  merge_json=$(merge_status_json) || exit 1
+  merge_held=$(printf '%s' "$merge_json" | jq -r '.mergeInProgress')
+  printf 'merge-status: %s\n' "$(printf '%s' "$merge_json" | jq -r '.recommendation')"
+  if [ "$merge_held" = "true" ]; then
+    printf 'submit: merge in progress; submitting without waiting (merge-next --wait will take its turn)\n' >&2
+  fi
+  local lease_source
+  lease_source=$(merge_state_snapshot)
+
+  local cur slug=""
+  cur=$(git branch --show-current 2>/dev/null || printf '')
+  if [ -n "$cur" ]; then
+    case "$cur" in
+      wt/*) slug="${cur#wt/}" ;;
+    esac
+  fi
+  # strict: no wt/<slug> branch, no submit. No fallback lease, no fake lease.
+  if [ -z "$slug" ]; then
+    printf 'error: submit requires current branch wt/<slug> (claim first, then work in its worktree)\n' >&2
+    exit 1
+  fi
+
+  local branch expected_worktree cur_worktree_rel
+  branch="wt/$slug"
+  expected_worktree="$WORKTREE_DIR/wt-$slug"
+  cur_worktree_rel="${ROOT#$MAIN_ROOT/}"
+  [ "$cur_worktree_rel" = "$ROOT" ] && cur_worktree_rel=""
+
+  # Re-read lease state inside the lock before deciding; refuse stale/wrong ownership.
+  state_lock
+  release_submit_lock() { state_unlock; trap - EXIT; }
+  trap 'release_submit_lock' EXIT
+  local status lease_branch lease_worktree lease_agent claimed_paths
+  # Re-discover the snapshot: a peer merge may have started (and reset the live
+  # file) between the preflight above and this lock. If the snapshot is already
+  # restored away, fall back to the live file, which then carries this lease.
+  [ "$lease_source" = "$STATE_FILE" ] && lease_source=$(merge_state_snapshot)
+  if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+    # Snapshot read failed (restored away mid-submit, or unreadable): the live file is
+    # the fallback, but only a proved answer there counts — unread everywhere refuses.
+    if [ "$lease_source" != "$STATE_FILE" ]; then
+      lease_source="$STATE_FILE"
+      if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+        printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+        release_submit_lock
+        exit 1
+      fi
+    else
+      printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+      release_submit_lock
+      exit 1
+    fi
+  elif [ -z "$status" ] && [ "$lease_source" != "$STATE_FILE" ]; then
+    lease_source="$STATE_FILE"
+    if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+      printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+      release_submit_lock
+      exit 1
+    fi
+  fi
+  if ! lease_branch=$(lease_field "$slug" branch "" "$lease_source"); then
+    printf 'error: could not read the branch of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if ! lease_worktree=$(lease_field "$slug" worktree "" "$lease_source"); then
+    printf 'error: could not read the worktree of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  warn_legacy_lease_path "$lease_worktree"
+  if ! lease_agent=$(lease_field "$slug" agent "" "$lease_source"); then
+    printf 'error: could not read the agent of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if ! claimed_paths=$(lease_claimed_paths "$slug" "$lease_source"); then
+    printf 'error: could not read the claimed paths of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if [ -z "$status" ]; then
+    printf 'error: no claimed lease for %s (run claim first)\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if [ "$status" != "claimed" ]; then
+    printf 'error: lease for %s is %s, expected claimed\n' "$slug" "$status" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if [ "$lease_branch" != "$branch" ] || { [ -n "$lease_worktree" ] && [ "$lease_worktree" != "$cur_worktree_rel" ] && [ "$lease_worktree" != "$expected_worktree" ]; }; then
+    printf 'error: lease %s does not match the current worktree/branch (lease branch=%s worktree=%s agent=%s; current branch=%s worktree=%s)\n' \
+      "$slug" "${lease_branch:-<empty>}" "${lease_worktree:-<empty>}" "${lease_agent:-<empty>}" "$branch" "${cur_worktree_rel:-<main>}" >&2
+    release_submit_lock
+    exit 1
+  fi
+  release_submit_lock
+
+  # Enforce the lease's claimed paths against the commits on this branch.
+  # A failed base/diff inspection is not an empty diff: refuse rather than submit
+  # as in-scope, exactly like the git-status gate below (unknown is never clean).
+  local base
+  base=$(git merge-base "$DEV_BRANCH" HEAD 2>/dev/null | head -n1 || true)
+  if [ -z "$base" ]; then
+    base=$(git rev-list --max-parents=0 HEAD 2>/dev/null | head -n1 || true)
+  fi
+  local files="" f violations=() scope_ok=1
+  if [ -n "$base" ]; then
+    files=$(git diff --name-only "$base"...HEAD 2>/dev/null) || scope_ok=0
+  else
+    scope_ok=0
+  fi
+  if [ "$scope_ok" -ne 1 ]; then
+    if [ "$force" -ne 1 ]; then
+      printf 'error: could not inspect committed files on %s (git base/diff failed); refusing to submit as in-scope\n' "$branch" >&2
+      printf '  fix git, or re-run with submit --force to submit without verifying the claimed paths\n' >&2
+      exit 1
+    fi
+    printf 'warning: submit --force: could not inspect committed files on %s (git base/diff failed); claimed paths were NOT verified\n' "$branch" >&2
+  fi
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    if path_in_scopes "$f" "$claimed_paths"; then continue; fi
+    if path_in_scopes "$f" "$SHARED_PATHS"; then continue; fi
+    violations+=("$f")
+  done <<<"$files"
+
+  local ts files_json="[]"
+  ts=$(now_iso)
+  if [ "${#violations[@]}" -gt 0 ]; then
+    printf 'error: commits on %s touch files outside the claimed paths:\n' "$branch" >&2
+    for f in "${violations[@]}"; do printf '  - %s\n' "$f" >&2; done
+    printf 'claimed paths: %s\n' "${claimed_paths:-<empty>}" >&2
+    printf 'shared paths (always allowed): %s\n' "$SHARED_PATHS" >&2
+    if [ "$force" -ne 1 ]; then
+      # Print the exact widening commands so recovery is copy-paste, not a re-derivation
+      # of the union under pressure: --add-paths keeps the claimed paths and stays
+      # overlap-checked (no forced-overlap record for a harmless extra file), while the
+      # re-claim line spells out the full widened set for a lease that must be re-claimed.
+      local widen_paths="" widened_union="" _violation
+      for _violation in "${violations[@]}"; do widen_paths="${widen_paths:+$widen_paths,}$_violation"; done
+      widened_union=$(union_scope_lists "$claimed_paths" "$widen_paths")
+      printf 'to widen this lease without --force (still overlap-checked against live leases):\n' >&2
+      printf '  coordinator claim %s --agent %s --add-paths %s\n' "$slug" "${lease_agent:-<you>}" "$widen_paths" >&2
+      printf 'or re-claim with the widened path set:\n' >&2
+      printf '  coordinator claim %s --agent %s --paths %s --force\n' "$slug" "${lease_agent:-<you>}" "$widened_union" >&2
+      printf 're-run with submit --force to override (the override is logged to the lease record)\n' >&2
+      exit 1
+    fi
+    files_json=$(printf '%s\n' "${violations[@]}" | jq -R . | jq -s .)
+    printf 'warning: submit --force: scope override logged to the lease record for %s\n' "$slug" >&2
+  fi
+
+  # Uncommitted files never travel in the merge: merge-next preserves them in refs/coordinator/saved/<slug>-<ts>
+  # but never merges them. A clean "submitted" would hide work the agent believes landed. Fail loudly and tell
+  # the agent to commit; --force is the explicit acknowledgement the loose work is intentionally left behind.
+  local uncommitted="" uncommitted_raw=""
+  # ROOT is the worktree top level even when invoked from a nested directory. Scoping the
+  # pathspec to the caller's cwd would miss uncommitted work elsewhere in the worktree.
+  # A failed status is not a clean tree: refuse rather than submit as if nothing were loose.
+  if ! uncommitted_raw=$(git -C "$ROOT" status --porcelain -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' 2>/dev/null); then
+    if [ "$force" -ne 1 ]; then
+      printf 'error: could not inspect uncommitted work in %s (git status failed); refusing to submit as clean\n' "$ROOT" >&2
+      printf '  fix git status, or re-run with submit --force to submit committed work without inspecting loose files\n' >&2
+      exit 1
+    fi
+    printf 'warning: submit --force: could not inspect uncommitted work in %s (git status failed); loose files, if any, will NOT be merged\n' "$ROOT" >&2
+  else
+    uncommitted=$(printf '%s\n' "$uncommitted_raw" | grep -c . || true)
+  fi
+  if [ "${uncommitted:-0}" != "0" ]; then
+    if [ "$force" -ne 1 ]; then
+      printf 'error: worktree has %s uncommitted file(s); they will NOT be merged\n' "$uncommitted" >&2
+      printf '  commit them before submit, or re-run with submit --force to leave them behind deliberately (merge-next preserves them in refs/coordinator/saved/%s-<ts>, never merged)\n' "$slug" >&2
+      exit 1
+    fi
+    printf 'warning: submit --force: %s uncommitted file(s) will NOT be merged; merge-next preserves them in refs/coordinator/saved/%s-<ts>\n' "$uncommitted" "$slug" >&2
+  fi
+
+  # Clean-code preflight: the merge checklist would report these findings only after a
+  # full merge gate, so fail here while the worktree is still at hand. Only source files
+  # that exist in the worktree are checked; deleted paths have nothing to read.
+  if [ "$hygiene" -eq 1 ]; then
+    local -a touched_source=()
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      [ -f "$ROOT/$f" ] || continue
+      is_source_file "$f" && touched_source+=("$f")
+    done <<<"$files"
+    if [ "${#touched_source[@]}" -gt 0 ]; then
+      local hygiene_script hygiene_out
+      hygiene_script=$(hygiene_script_path)
+      if [ ! -f "$hygiene_script" ]; then
+        printf 'hygiene: skipped — no hygiene script at %s (the merge checklist still gates the merged tree)\n' "$hygiene_script" >&2
+      elif hygiene_out=$( (cd "$ROOT" && bash "$hygiene_script" "${touched_source[@]}") 2>&1 ); then
+        printf 'hygiene: ok — %s changed source file(s) clean\n' "${#touched_source[@]}"
+      else
+        printf 'error: code-hygiene findings in changed source files:\n' >&2
+        printf '%s\n' "$hygiene_out" | tail -n 20 >&2
+        printf '  fix them, or re-run with submit --no-hygiene (the merge checklist still gates the merged tree)\n' >&2
+        exit 1
+      fi
+    fi
+  fi
+
+  # Keep the worktree path the lease actually lives at. When the default dir moved to
+  # "worktree", an old lease still checked out under "worktrees/" must not be rewritten
+  # to a path that does not exist — the legacy fallback keeps old lease paths valid.
+  local record_worktree="${cur_worktree_rel:-$expected_worktree}"
+
+  # Final transition is atomic and re-validated under the lock. The lock's EXIT trap is installed
+  # above; redefining release_submit_lock here only shadowed the identical function.
+  state_lock
+  trap 'release_submit_lock' EXIT
+  [ "$lease_source" = "$STATE_FILE" ] && lease_source=$(merge_state_snapshot)
+  if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+    if [ "$lease_source" != "$STATE_FILE" ]; then
+      lease_source="$STATE_FILE"
+      if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+        printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+        release_submit_lock
+        exit 1
+      fi
+    else
+      printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+      release_submit_lock
+      exit 1
+    fi
+  elif [ -z "$status" ] && [ "$lease_source" != "$STATE_FILE" ]; then
+    # Snapshot already restored away: the live file carries this lease again.
+    lease_source="$STATE_FILE"
+    if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+      printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+      release_submit_lock
+      exit 1
+    fi
+  fi
+  # Private copy of the snapshot for the write below: the merge's restore deletes
+  # the stash outside this lock, so the published path can vanish mid-submit.
+  local snap_copy=""
+  if [ "$lease_source" != "$STATE_FILE" ]; then
+    snap_copy=$(mktemp "$DATA_DIR/.submit-snap.XXXXXX" 2>/dev/null || printf '')
+    if [ -n "$snap_copy" ] && cp "$lease_source" "$snap_copy" 2>/dev/null; then
+      lease_source="$snap_copy"
+    else
+      [ -n "$snap_copy" ] && rm -f "$snap_copy"
+      snap_copy=""
+      lease_source="$STATE_FILE"
+      if ! status=$(lease_field "$slug" status "" "$lease_source"); then
+        printf 'error: could not read lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+        release_submit_lock
+        exit 1
+      fi
+    fi
+  fi
+  if ! lease_branch=$(lease_field "$slug" branch "" "$lease_source"); then
+    printf 'error: could not read the branch of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  if ! lease_worktree=$(lease_field "$slug" worktree "" "$lease_source"); then
+    printf 'error: could not read the worktree of lease %s from coordinator state (state read failed); refusing to submit over unread state\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  warn_legacy_lease_path "$lease_worktree"
+  if [ "$status" != "claimed" ] || [ "$lease_branch" != "$branch" ] || { [ -n "$lease_worktree" ] && [ "$lease_worktree" != "$cur_worktree_rel" ] && [ "$lease_worktree" != "$expected_worktree" ]; }; then
+    printf 'error: lease %s changed or does not match the current worktree; re-run submit\n' "$slug" >&2
+    release_submit_lock
+    exit 1
+  fi
+  # Automatic room heartbeat: the queue entry is visible with a truthful note even if the agent
+  # never ran `coordinator heartbeat`. The note is set here, not left as a stale claim-time value.
+  local note="submitted $slug — awaiting merge"
+  # Write the full record, not just the submitted fields: during a peer merge the
+  # live file is the reset copy, whose entry for this lease may be absent or older.
+  # Snapshot record first, live entry over it, submitted patch last; the peer's
+  # restore union then keeps this lease because the live entry now differs from HEAD.
+  state_write_filter --slurpfile snap "$lease_source" --arg slug "$slug" --arg branch "$branch" --arg worktree "$record_worktree" --arg ts "$ts" --arg note "$note" --argjson files "$files_json" \
+    '.leases[$slug] = ((($snap[0].leases[$slug] // {}) + (.leases[$slug] // {})) + {status: "submitted", submittedAt: $ts, branch: $branch, worktree: $worktree, activityAt: $ts, activity: $note} + (if $files == [] then {} else {forcedScope: true, forcedScopeAt: $ts, forcedScopeFiles: $files} end))
+     | del(.leases[$slug].mergedAt, .leases[$slug].mergedInto)'
+  [ -n "$snap_copy" ] && rm -f "$snap_copy"
+  release_submit_lock
+  printf 'submitted %s\n' "$branch"
+}
+
+# --- land -----------------------------------------------------------------
+
+# One command for the sanctioned landing chain: submit the current lease,
+# merge it from the main repo, then print that lease's record. The merge half
+# runs the MAIN checkout's binary: merge-next documents main-checkout
+# assumptions, and a green merge removes this worktree (and this binary with
+# it) before the status read below. Refusals and exit codes stay the
+# individual commands' own; --force is submit's override, never merge-next's
+# FIFO override. The one exception is a lease this command already submitted
+# (a failed merge gate leaves it submitted): land retries the merge instead of
+# dead-ending on submit's "expected claimed" refusal.
+do_land() {
+  local wait=0 force=0 hygiene=1 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --wait) wait=1; shift ;;
+      --force) force=1; shift ;;
+      --no-hygiene) hygiene=0; shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; exit 1; fi
+        printf 'usage: coordinator land [--wait] [--force] [--no-hygiene]\n'
+        printf '  submit the current wt/<slug> lease, merge it from the main repo, then print its status\n'
+        printf '  --wait       wait for the merge turn (FIFO) and auto-rebase a stale target onto dev; recommended for the sanctioned chain\n'
+        printf '  --force      forwarded to submit (scope/uncommitted override, logged to the lease); merge-next is never forced\n'
+        printf '  --no-hygiene forwarded to submit (skip the clean-code preflight)\n'
+        printf '  an already-submitted lease is not re-submitted: land retries its merge (--force/--no-hygiene apply to submit only)\n'
+        return 0 ;;
+      -*)
+        printf 'error: unknown flag %s\n' "$1" >&2; exit 1 ;;
+      '')
+        printf 'error: empty argument\n' >&2; exit 1 ;;
+      *)
+        printf 'error: unexpected argument %s\n' "$1" >&2; exit 1 ;;
+    esac
+  done
+  # No fallback lease: the current branch names it, exactly like submit.
+  local cur slug=""
+  cur=$(git branch --show-current 2>/dev/null || printf '')
+  case "$cur" in
+    wt/*) slug="${cur#wt/}" ;;
+  esac
+  if [ -z "$slug" ]; then
+    printf 'error: land requires current branch wt/<slug> (claim first, then work in its worktree)\n' >&2
+    exit 1
+  fi
+  # A submitted lease is merge-ready, not claimed: submit refuses it by design
+  # ("a submitted lease cannot be re-submitted"), yet a failed merge gate leaves
+  # exactly that state and merge-next prints "re-run coordinator merge-next" as
+  # the way back. Skip submit for this command's own already-submitted lease and
+  # retry the merge; every other state keeps submit's own refusal.
+  need_jq
+  ensure_state
+  read_config
+  local lease_source lease_status lease_branch
+  lease_source=$(merge_state_snapshot)
+  lease_status=$(lease_field "$slug" status "" "$lease_source" 2>/dev/null || printf '')
+  lease_branch=$(lease_field "$slug" branch "" "$lease_source" 2>/dev/null || printf '')
+  if [ "$lease_status" = "submitted" ] && [ "$lease_branch" = "wt/$slug" ]; then
+    printf 'land: %s is already submitted; retrying the merge (no re-submit)\n' "$slug" >&2
+  else
+    local submit_args=()
+    [ "$force" -eq 1 ] && submit_args+=(--force)
+    [ "$hygiene" -eq 0 ] && submit_args+=(--no-hygiene)
+    if [ "${#submit_args[@]}" -gt 0 ]; then do_submit "${submit_args[@]}" || exit $?; else do_submit || exit $?; fi
+  fi
+  # Prefer the main checkout's binary; a fixture main tree that carries no
+  # coordinator (temp repos in tests) falls back to the invoking one.
+  local stub="$MAIN_ROOT/packages/coordinator/bin/coordinator"
+  [ -x "$stub" ] || stub="$COORDINATOR_BIN_DIR/coordinator"
+  local merge_args=(merge-next --target "$slug")
+  [ "$wait" -eq 1 ] && merge_args+=(--wait)
+  ( cd "$MAIN_ROOT" && "$stub" "${merge_args[@]}" ) || exit $?
+  local status_json
+  if ! status_json=$( cd "$MAIN_ROOT" && "$stub" status --json --all ); then
+    printf 'error: merge finished but the lease status could not be read\n' >&2
+    exit 1
+  fi
+  printf '%s\n' "$status_json" | jq -c --arg slug "$slug" '{summary, lease: .leases[$slug]}' || exit 1
+}
+
+# --- release --------------------------------------------------------------
+
+# Release a claimed lease that will never be submitted (an idle or abandoned
+# claim). The lease flips to done, so it stops blocking overlapping claims and
+# stops warning in merge preflight. Nothing is destroyed: uncommitted bytes are
+# preserved in refs/coordinator/saved/<slug>-<ts> (the same mechanism every
+# worktree removal uses) and a branch with unique commits is kept, never
+# deleted. A submitted lease is refused: merge-next lands it, merge-abort
+# discards it. Without --force a lease that still holds unsubmitted work is
+# refused, because releasing it is a deliberate abandon, not cleanup.
+do_release() {
+  need_jq
+  ensure_state
+  read_config
+  local slug="" force=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; exit 1; fi
+        printf 'usage: coordinator release <slug> [--force]\n'
+        printf '\n  Release a claimed lease that will never be submitted (idle or abandoned claim).\n'
+        printf '  Marks the lease done, removes its worktree, keeps uncommitted bytes in\n'
+        printf '  refs/coordinator/saved/<slug>-<ts>, and keeps a branch that carries unique\n'
+        printf '  commits (prints how to recreate its worktree). Submitted leases leave via\n'
+        printf '  merge-next or merge-abort; done leases are already released.\n'
+        return 0 ;;
+      --force)
+        force=1; shift ;;
+      -*)
+        printf 'error: unknown flag %s\n' "$1" >&2; exit 1 ;;
+      *)
+        [ -n "$1" ] || { printf 'error: empty argument\n' >&2; exit 1; }
+        if [ -z "$slug" ]; then slug="$1"; else
+          printf 'error: unexpected argument %s\n' "$1" >&2; exit 1
+        fi
+        shift ;;
+    esac
+  done
+  if [ -z "$slug" ]; then
+    printf 'usage: coordinator release <slug> [--force]\n' >&2
+    exit 1
+  fi
+  # accept the branch spelling too: release wt/<slug> == release <slug>
+  case "$slug" in
+    wt/*) slug="${slug#wt/}" ;;
+  esac
+  valid_slug "$slug" || {
+    printf 'error: invalid lease name %s (expected slugify output)\n' "$slug" >&2
+    exit 1
+  }
+
+  # Re-read and validate under the state lock; mark done atomically before cleanup.
+  state_lock
+  release_release_lock() { state_unlock; trap - EXIT; }
+  trap 'release_release_lock' EXIT
+  local status branch wt_rel wt_abs recorded
+  if ! status=$(lease_field "$slug" status); then
+    printf 'error: could not read lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    release_release_lock
+    exit 1
+  fi
+  if [ -z "$status" ]; then
+    printf 'error: no lease for %s\n' "$slug" >&2
+    release_release_lock
+    exit 1
+  fi
+  if [ "$status" = "done" ]; then
+    release_release_lock
+    printf 'already done: %s (nothing to release)\n' "$slug"
+    return 0
+  fi
+  if [ "$status" = "submitted" ]; then
+    printf 'error: lease %s is submitted; merge it with merge-next or discard it with merge-abort\n' "$slug" >&2
+    release_release_lock
+    exit 1
+  fi
+
+  if ! branch=$(lease_field "$slug" branch "wt/$slug"); then
+    printf 'error: could not read the branch of lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    release_release_lock
+    exit 1
+  fi
+  if ! recorded=$(lease_field "$slug" worktree); then
+    printf 'error: could not read the worktree of lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    release_release_lock
+    exit 1
+  fi
+  if ! wt_rel=$(contained_worktree_rel "$slug" "$recorded"); then
+    printf 'error: lease %s records a worktree outside %s/; refusing to touch it\n' "$slug" "$WORKTREE_DIR" >&2
+    release_release_lock
+    exit 1
+  fi
+  warn_legacy_lease_path "$wt_rel"
+  wt_abs="$MAIN_ROOT/$wt_rel"
+
+  local ahead=0 against="$DEV_BRANCH"
+  if git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$branch"; then
+    against="$DEV_BRANCH"
+    git -C "$MAIN_ROOT" rev-parse --verify --quiet "$DEV_BRANCH" >/dev/null 2>&1 || against="HEAD"
+    # Unknown ahead count is never a clean 0 (same posture as dirty_count below):
+    # a failed rev-list blocks a non-force release instead of deleting the lease.
+    ahead=$(git -C "$MAIN_ROOT" rev-list --count "$against..$branch" 2>/dev/null | tr -d ' ') || ahead=x
+    [ -z "$ahead" ] && ahead=x
+  fi
+
+  local dirty_n=0 dirty_desc
+  if present_or_unknown "$wt_abs"; then
+    # dirty_count reads a failed git status (or a present-but-not-directory path)
+    # as "x" (unknown), which blocks a non-force release exactly like known dirt
+    # — never as a clean 0. A merely absent worktree still reads clean.
+    dirty_n=$(dirty_count "$wt_abs")
+    [ -z "$dirty_n" ] && dirty_n=x
+  fi
+  if [ "$ahead" = "x" ]; then
+    ahead_desc="ahead count unknown (could not be inspected)"
+  else
+    ahead_desc="$ahead commit(s) ahead of $against"
+  fi
+  if [ "$dirty_n" = "x" ]; then
+    dirty_desc="uncommitted state unknown (worktree could not be inspected)"
+  else
+    dirty_desc="$dirty_n uncommitted file(s)"
+  fi
+
+  if [ "$ahead" != "0" ] || [ "$dirty_n" != "0" ]; then
+    if [ "$force" -ne 1 ]; then
+      printf 'error: lease %s holds unsubmitted work (%s, %s); submit it, or release --force to abandon it deliberately\n' "$slug" "$ahead_desc" "$dirty_desc" >&2
+      printf '  nothing is deleted either way: a branch with commits stays and uncommitted bytes go to refs/coordinator/saved/\n' >&2
+      release_release_lock
+      exit 1
+    fi
+  fi
+
+  local ts
+  ts=$(now_iso)
+  state_write_filter --arg s "$slug" --arg ts "$ts" \
+    '.leases[$s].status = "done" | .leases[$s].releasedAt = $ts | .leases[$s].releaseReason = "released"'
+  release_release_lock
+
+  if present_or_unknown "$wt_abs"; then
+    if ! safe_remove_worktree "$wt_abs" "$slug" "released" "1"; then
+      printf 'warning: could not remove worktree %s; lease %s is marked done\n' "$wt_rel" "$slug" >&2
+    fi
+  fi
+
+  printf 'released %s (status done)\n' "$slug"
+  if [ "$ahead" != "0" ]; then
+    printf 'kept branch %s (%s commit(s) ahead of %s)\n' "$branch" "$ahead" "$against"
+    printf 'recover: git -C %s worktree add %s %s\n' "$MAIN_ROOT" "$wt_rel" "$branch"
+  elif git -C "$MAIN_ROOT" show-ref --verify --quiet "refs/heads/$branch"; then
+    if git -C "$MAIN_ROOT" branch -d "$branch" >/dev/null 2>&1; then
+      printf 'removed branch %s (no unique commits)\n' "$branch"
+    else
+      printf 'kept branch %s (could not delete it safely)\n' "$branch"
+    fi
+  fi
+}
+
+# --- merge ----------------------------------------------------------------
+
+# Module-level state-stash plumbing. The coordinator's own state.json dirt is
+# exempt from cleanliness checks (claim/submit leave it dirty by design); the
+# trial merge must see the committed copy, so the dirt is stashed for the
+# duration and restored afterwards — on success, failure, or review stop.
+STATE_STASH=""
+restore_state_stash() {
+  # Present-or-unknown: a stash swapped for a loop/dangling link mid-merge must attempt the
+  # restore and fail loudly, not read as "nothing stashed" and flip the lease done on HEAD.
+  if [ -n "$STATE_STASH" ] && present_or_unknown "$STATE_STASH"; then
+    state_lock
+    local tmp head_tmp
+    tmp=$(mktemp "$DATA_DIR/.state.XXXXXX") || { state_unlock; printf 'error: mktemp failed\n' >&2; return 1; }
+    head_tmp=$(mktemp "$DATA_DIR/.state-head.XXXXXX") || { rm -f "$tmp"; state_unlock; printf 'error: mktemp failed\n' >&2; return 1; }
+    # Prefer merging pre-merge live snapshot with only concurrent mutations made during merge.
+    # $STATE_FILE was reset to HEAD for the trial merge; keys equal to HEAD are not concurrent writes.
+    # The current file may be absent (an untracked migrated state removed for the merge):
+    # union against an empty registry then, never fail the restore on the missing read.
+    local cur_file="$STATE_FILE" _cur_tmp=""
+    if [ ! -e "$STATE_FILE" ] && [ ! -L "$STATE_FILE" ]; then
+      _cur_tmp=$(mktemp "$DATA_DIR/.state-cur.XXXXXX") || { rm -f "$tmp" "$head_tmp" ${_cur_tmp:+"$_cur_tmp"}; state_unlock; printf 'error: mktemp failed\n' >&2; return 1; }
+      printf '{"version":1,"leases":{},"mergeLock":null}\n' > "$_cur_tmp" || { rm -f "$tmp" "$head_tmp" ${_cur_tmp:+"$_cur_tmp"} "$_cur_tmp"; state_unlock; printf 'error: could not seed empty current state\n' >&2; return 1; }
+      cur_file="$_cur_tmp"
+    fi
+    if git -C "$MAIN_ROOT" show HEAD:.goal-loop/coordinator/state.json > "$head_tmp" 2>/dev/null; then
+      if ! jq -n --slurpfile head "$head_tmp" --slurpfile pre "$STATE_STASH" --slurpfile cur "$cur_file" '
+        def h: $head[0];
+        def p: $pre[0];
+        def c: $cur[0];
+        def l: ((h.leases // {}) as $hl | (p.leases // {}) as $pl | (c.leases // {}) as $cl |
+          reduce (($hl + $pl + $cl) | keys_unsorted[]) as $k ({};
+            if (($cl | has($k)) and (($hl[$k] // null) != ($cl[$k] // null))) then .[$k] = $cl[$k]
+            elif ($pl | has($k)) then .[$k] = $pl[$k]
+            else . end));
+        (p * c) | .version = (c.version // p.version // h.version // 1) | .leases = l | .mergeLock = (if ((h.mergeLock // null) != (c.mergeLock // null)) then c.mergeLock else p.mergeLock end)
+      ' > "$tmp"; then
+        rm -f "$tmp" "$head_tmp" ${_cur_tmp:+"$_cur_tmp"}
+        state_unlock
+        printf 'error: could not merge %s into %s; stashed live state kept at %s\n' "$STATE_STASH" "$STATE_FILE" "$STATE_STASH" >&2
+        return 1
+      fi
+    else
+      # No committed head state; fall back to pre-merge live unioned with current, current wins.
+      if ! jq -n --slurpfile cur "$cur_file" --slurpfile pre "$STATE_STASH" \
+        '$pre[0] * $cur[0] * {version: ($cur[0].version // $pre[0].version // 1), leases: (($pre[0].leases // {}) * ($cur[0].leases // {})), mergeLock: ($cur[0].mergeLock // $pre[0].mergeLock // null)}' > "$tmp"; then
+        rm -f "$tmp" "$head_tmp" ${_cur_tmp:+"$_cur_tmp"}
+        state_unlock
+        printf 'error: could not merge %s into %s; stashed live state kept at %s\n' "$STATE_STASH" "$STATE_FILE" "$STATE_STASH" >&2
+        return 1
+      fi
+    fi
+    chmod 644 "$tmp" 2>/dev/null || true
+    if ! mv -f "$tmp" "$STATE_FILE"; then
+      rm -f "$tmp" "$head_tmp" ${_cur_tmp:+"$_cur_tmp"}
+      state_unlock
+      printf 'error: could not restore %s over %s; stashed live state kept at %s\n' "$STATE_STASH" "$STATE_FILE" "$STATE_STASH" >&2
+      return 1
+    fi
+    rm -f "$head_tmp"
+    [ -n "$_cur_tmp" ] && rm -f "$_cur_tmp"
+    state_unlock
+    rm -f "$STATE_STASH"
+    rm -f "$DATA_DIR/.merge-lock/state-stash"
+  fi
+  STATE_STASH=""
+  return 0
+}
+
+# Verify the main checkout is on dev and tracked-clean (exempt: the coordinator's
+# own state.json dirt). Prints nothing on success; exits 1 with a message otherwise.
+require_main_clean() {
+  local why="${1:-merge}"
+  local cur_main
+  cur_main=$(git -C "$MAIN_ROOT" branch --show-current 2>/dev/null || printf '')
+  if [ "$cur_main" != "$DEV_BRANCH" ]; then
+    printf 'error: main checkout is on %s, expected %s; refusing to %s\n' "${cur_main:-<detached>}" "$DEV_BRANCH" "$why" >&2
+    printf 'recovery: git -C %s checkout %s\n' "$MAIN_ROOT" "$DEV_BRANCH" >&2
+    return 1
+  fi
+  if ! git -C "$MAIN_ROOT" diff --quiet -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' ||
+     ! git -C "$MAIN_ROOT" diff --cached --quiet -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json'; then
+    local dirty_files="" _df
+    # No -u: only tracked changes block the merge, and -u would sweep the untracked
+    # scaffold (including the coordinator install) into the stash as well.
+    dirty_files=$({
+      git -C "$MAIN_ROOT" diff --name-only -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' 2>/dev/null
+      git -C "$MAIN_ROOT" diff --cached --name-only -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' 2>/dev/null
+    } | awk 'NF && !seen[$0]++')
+    printf 'error: uncommitted changes outside .goal-loop/coordinator/state.json in %s; commit or stash them first\n' "$MAIN_ROOT" >&2
+    if [ -n "$dirty_files" ]; then
+      printf 'offending files (tracked, blocking):\n' >&2
+      while IFS= read -r _df; do [ -n "$_df" ] && printf '  - %s\n' "$_df" >&2; done <<<"$dirty_files"
+      printf 'recovery (stash just these files, retry merge-next, then pop):\n' >&2
+      printf '  git -C %s stash push -m "before coordinator merge" --' "$MAIN_ROOT" >&2
+      while IFS= read -r _df; do [ -n "$_df" ] && printf ' %q' "$_df" >&2; done <<<"$dirty_files"
+      printf '\n' >&2
+      printf '  git -C %s stash pop\n' "$MAIN_ROOT" >&2
+    else
+      printf 'recovery: git -C %s stash push -m "before coordinator merge" && coordinator merge-next\n' "$MAIN_ROOT" >&2
+    fi
+    return 1
+  fi
+  return 0
+}
+
+# Acquire the serial merge lock. Every input is an explicit argument; the fd and holder stay
+# owned by merge-next for the whole merge. epoch/started_iso are recorded by the caller.
+# Contention returns 1 (holder evidence printed) so `merge-next --wait` can wait and retry;
+# every other failure still exits. $7=1 selects the waiting wording for the contention line.
+acquire_merge_lock() {
+  local lock_dir="$1" lock_file="$2" slug="$3" branch="$4" epoch="$5" started_iso="$6" waiting="${7:-0}"
+  local held_label="error: merge lock held"
+  [ "$waiting" -eq 1 ] && held_label="merge-next: merge lock held (waiting under --wait)"
+  mkdir -p "$DATA_DIR"
+  exec 9<>"$lock_file" || { printf 'error: cannot open merge lock file\n' >&2; exit 1; }
+  # never overwrite the recorded holder before we own the lock; on contention we only read it
+  if command -v flock >/dev/null 2>&1; then
+    if ! flock -n 9; then
+      local holder
+      holder=$(cat "$lock_dir/holder" 2>/dev/null || cat "$lock_file" 2>/dev/null || printf 'unknown')
+      printf '%s (%s)\n' "$held_label" "${holder%$'\n'}" >&2
+      { exec 9>&-; } 2>/dev/null || true
+      return 1
+    fi
+  fi
+  if ! mkdir "$lock_dir" 2>/dev/null; then
+    # Stale lock handling: an old dir, a dead holder pid, or a holder past the shared reclaim window.
+    # The last two match merge-status/await-merge, which otherwise advertise "safe to retry" while
+    # merge-next refuses the lock for the remaining minutes.
+    if [ -d "$lock_dir" ] && { [ -n "$(find "$lock_dir" -maxdepth 0 -mmin +60 2>/dev/null)" ] || merge_holder_stale "$lock_dir"; }; then
+      local holder reclaimed_age lock_mtime
+      holder=$(cat "$lock_dir/holder" 2>/dev/null || cat "$lock_file" 2>/dev/null || printf 'slug=? (no holder was recorded)')
+      lock_mtime=$(path_mtime_epoch "$lock_dir")
+      if [ "$lock_mtime" -gt 0 ]; then
+        reclaimed_age=$(( ( $(now_epoch) - lock_mtime ) / 60 ))
+        printf 'warning: reclaiming stale merge lock; it held: %s (lock dir age %s min)\n' "${holder%$'\n'}" "$reclaimed_age" >&2
+      else
+        printf 'warning: reclaiming stale merge lock; it held: %s (lock dir age unknown)\n' "${holder%$'\n'}" >&2
+      fi
+      # mv is atomic: exactly one contender renames the stale dir aside; the rest fail and exit.
+      if mv "$lock_dir" "${lock_dir}.stale.$$" 2>/dev/null; then
+        rm -rf "${lock_dir}.stale.$$"
+      else
+        printf '%s\n' "$held_label" >&2
+        { exec 9>&-; } 2>/dev/null || true
+        return 1
+      fi
+      # The stale holder died without releasing: clear its mergeLock under the same state flock used
+      # by every other write, so `doctor` does not keep failing on a lock nobody holds.
+      state_lock
+      state_write_filter '.mergeLock = null'
+      state_unlock
+      if ! mkdir "$lock_dir" 2>/dev/null; then
+        printf '%s\n' "$held_label" >&2
+        { exec 9>&-; } 2>/dev/null || true
+        return 1
+      fi
+    else
+      local holder
+      holder=$(cat "$lock_dir/holder" 2>/dev/null || cat "$lock_file" 2>/dev/null || printf 'unknown')
+      printf '%s (%s)\n' "$held_label" "${holder%$'\n'}" >&2
+      { exec 9>&-; } 2>/dev/null || true
+      return 1
+    fi
+  fi
+  # we own the lock now: record the holder inside the lock file and the lock dir
+  # Publish the holder by atomic rename: merge-status reads this file without a lock, so a truncate
+  # followed by a write would let it observe an empty or partial line.
+  local holder_tmp
+  holder_tmp=$(mktemp "$DATA_DIR/.holder.XXXXXX") || holder_tmp=""
+  if [ -n "$holder_tmp" ]; then
+    printf 'slug=%s branch=%s pid=%s started=%s\n' "$slug" "$branch" "$$" "$started_iso" > "$holder_tmp" 2>/dev/null || true
+    # Test hook: widen the publication window to exercise unlocked readers deterministically.
+    if [ -n "${COORDINATOR_TEST_HOLDER_WRITE_SLEEP:-}" ]; then sleep "$COORDINATOR_TEST_HOLDER_WRITE_SLEEP"; fi
+    mv -f "$holder_tmp" "$lock_dir/holder" 2>/dev/null || rm -f "$holder_tmp"
+  fi
+  # The flock target must keep one inode for its whole lifetime; never unlink it on release.
+  printf 'slug=%s branch=%s pid=%s started=%s\n' "$slug" "$branch" "$$" "$started_iso" > "$lock_file" 2>/dev/null || true
+}
+
+# Warn about lease path and module overlap before the gate runs. Read-only.
+preflight_merge_risks() {
+  # Preflight: say, BEFORE the gate runs, what this merge touches and which in-flight leases it invalidates.
+  # By preflight time state.json has been reset to the committed copy; the live
+  # snapshot (with leases claimed during the merge window) is in the stash.
+  local state_src="$STATE_FILE"
+  [ -f "$STATE_STASH" ] && state_src="$STATE_STASH"
+  local scratch="$1" slug="$2"
+  local touched others other ostatus overlap_found=0 semantic_found=0 touched_modules other_modules shared mod agency
+  # A failed diff is not an empty diff: folding it to "" printed a definitive
+  # "touches 0 file(s)" and fed both ok lines below. Preflight never blocks, so
+  # warn, skip the touched listing, and suppress the ok lines instead.
+  local touched_ok=1 peer_paths_ok=1
+  if ! touched=$(git -C "$MAIN_ROOT" diff --name-only "$DEV_BRANCH"..."$scratch" 2>/dev/null); then
+    touched=""
+    touched_ok=0
+    printf 'preflight: warning: could not list the files this merge touches (git diff failed); overlap warnings skipped\n' >&2
+  fi
+  local touched_count
+  touched_count=$(printf '%s' "$touched" | grep -c . || true)
+  if [ "$touched_ok" -eq 1 ]; then
+    printf 'preflight: merge touches %s file(s)\n' "${touched_count:-0}"
+    printf '%s\n' "$touched" | sed 's/^/  /'
+  fi
+  local others_read_ok=1
+  if ! others=$(jq -r '.leases | to_entries | map(select(.value.status != "done")) | .[].key' "$state_src" 2>/dev/null); then
+    others=""
+    others_read_ok=0
+    printf 'preflight: warning: could not read non-done leases from coordinator state (state read failed); overlap warnings skipped\n' >&2
+  fi
+  for other in $others; do
+    [ "$other" = "$slug" ] && continue
+    ostatus=$(jq -r --arg o "$other" '.leases[$o].status' "$state_src" 2>/dev/null || printf '?')
+    local opaths of agency
+    if ! opaths=$(jq -r --arg o "$other" '.leases[$o].paths // ""' "$state_src" 2>/dev/null); then
+      opaths=""
+      peer_paths_ok=0
+      printf 'preflight: warning: could not read the claimed paths of lease %s from coordinator state (state read failed); overlap warnings skipped\n' "$other" >&2
+    fi
+    agency=$(jq -r --arg o "$other" '.leases[$o].agent // "?"' "$state_src" 2>/dev/null || printf '?')
+    local f hit=0
+    while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      if path_in_scopes "$f" "$opaths"; then hit=1; break; fi
+    done <<<"$touched"
+    if [ "$hit" = "1" ]; then
+      overlap_found=1
+      printf 'preflight: WARNING: lease %s (agent %s, status %s, paths %s) overlaps this merge — it will need a rebase onto %s and a re-run of its checks after this merge lands\n' "$other" "$(plain_text "$agency")" "$ostatus" "$(plain_text "$opaths")" "$DEV_BRANCH" >&2
+    fi
+  done
+  [ "$others_read_ok" -eq 1 ] && [ "$touched_ok" -eq 1 ] && [ "$peer_paths_ok" -eq 1 ] && [ "$overlap_found" = "0" ] && printf 'preflight: no non-done lease overlaps this merge\n'
+
+  # Semantic risk: a literal path-overlap check cannot see two leases touching different files of the same module
+  # (shared APIs, shared test surface). Warn — never block — so the submitting agents know to re-validate.
+  touched_modules=$(modules_of_paths "$(printf '%s\n' "$touched" | tr '\n' ',' )")
+  for other in $others; do
+    [ "$other" = "$slug" ] && continue
+    if ! opaths=$(jq -r --arg o "$other" '.leases[$o].paths // ""' "$state_src" 2>/dev/null); then
+      opaths=""
+      peer_paths_ok=0
+      printf 'preflight: warning: could not read the claimed paths of lease %s from coordinator state (state read failed); overlap warnings skipped\n' "$other" >&2
+    fi
+    [ -z "$opaths" ] && continue
+    agency=$(jq -r --arg o "$other" '.leases[$o].agent // "?"' "$state_src" 2>/dev/null || printf '?')
+    other_modules=$(modules_of_paths "$opaths")
+    shared=""
+    for mod in $touched_modules; do
+      case " $other_modules " in *" $mod "*) shared="${shared:+$shared }$mod" ;; esac
+    done
+    if [ -n "$shared" ]; then
+      semantic_found=1
+      printf 'preflight: SEMANTIC-RISK: lease %s (agent %s) shares module(s) %s with this merge; re-run its checks after this merge lands\n' "$other" "$agency" "$shared" >&2
+    fi
+  done
+  [ "$others_read_ok" -eq 1 ] && [ "$touched_ok" -eq 1 ] && [ "$peer_paths_ok" -eq 1 ] && [ "$semantic_found" = "0" ] && printf 'preflight: no shared-module semantic risk with active leases\n'
+}
+
+# Append one verdict to the local coordinator ledger. Append-only; the merge lock already
+# serialises writers, so a failed merge is recorded with the same shape as a landed one.
+advancement_append() {
+  local rec="$1"
+  mkdir -p "$DATA_DIR" 2>/dev/null || return 0
+  printf '%s\n' "$rec" >> "$ADVANCEMENT_LEDGER" 2>/dev/null || true
+}
+
+advancement_print() {
+  local rec="$1"
+  printf '%s' "$rec" | jq -r \
+    '"advancement checklist for " + .slug + ":",
+     (.checks[] | "  [" + .ok + "] " + .id + " — " + .detail),
+     (.checks[] | select(.ok != "yes") | "      fix: " + (.fix // "see the check above")),
+     "advancement: " + .verdict'
+}
+
+# Phase 1 of a merge: scratch branch, dedicated worktree, then the trial merge of the submitted
+# branch into it. Explicit arguments only; the caller owns fail() and every recovery message.
+# Returns 1 = scratch branch failed, 2 = worktree add failed, 3 = merge conflict, 0 = success.
+trial_merge() {
+  local scratch="$1" merge_wt="$2" branch="$3" dev_branch="$4" main_root="$5" worktree_dir="$6"
+  if ! git -C "$main_root" branch "$scratch" "$dev_branch" >/dev/null 2>&1; then
+    return 1
+  fi
+  mkdir -p "$main_root/$worktree_dir"
+  if ! git -C "$main_root" worktree add "$merge_wt" "$scratch" >/dev/null 2>&1; then
+    return 2
+  fi
+  ensure_node_modules "$merge_wt"
+  if ! git -C "$merge_wt" merge --no-ff --no-edit -m "merge $branch into $dev_branch" "$branch" >/dev/null 2>&1; then
+    git -C "$merge_wt" merge --abort >/dev/null 2>&1 || true
+    return 3
+  fi
+  return 0
+}
+
+
+# Merge landing (do_merge_next / finish_merged_lease / do_merge_done /
+# do_merge_abort) lives in merge-next.sh, sourced above.
+
+# --- visibility -----------------------------------------------------------
+
+# Read-only view of the local advancement ledger. Default: the most recent verdict, or every
+# verdict for one slug. --json emits the raw records. No lock, no state write.
+do_checklist() {
+  need_jq
+  local slug="" json=0 _argc=$# _slug_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --slug)
+        [ $# -ge 2 ] || { printf 'error: --slug needs a value\n' >&2; return 1; }
+        case "${2:-}" in ''|--*) printf 'error: --slug needs a value\n' >&2; return 1 ;; esac
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 1; }
+        _slug_seen=1
+        slug="$2"; shift 2 ;;
+      --slug=*)
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 1; }
+        _slug_seen=1
+        slug="${1#--slug=}"
+        [ -n "$slug" ] || { printf 'error: --slug needs a value\n' >&2; return 1; }
+        shift ;;
+      --json) json=1; shift ;;
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator checklist [--slug <slug>] [--json]\n'
+        return 0 ;;
+      '')
+        printf 'error: empty argument\n' >&2
+        return 1 ;;
+      *)
+        printf 'error: unknown option %s\n' "$1" >&2
+        return 1 ;;
+    esac
+  done
+  if [ ! -f "$ADVANCEMENT_LEDGER" ]; then
+    # `[ -f ]` reads a looped/dangling ledger as absent; that is corruption, not an
+    # empty history — fail instead of reporting "no checklist records yet" (or []).
+    if present_or_unknown "$ADVANCEMENT_LEDGER"; then
+      printf 'error: advancement ledger %s is present but unreadable (looped or dangling link)\n' "$ADVANCEMENT_LEDGER" >&2
+      return 1
+    fi
+    [ "$json" -eq 1 ] && printf '[]\n' || printf 'advancement: no checklist records yet\n'
+    return 0
+  fi
+  local records
+  # A malformed line is corruption, not an empty history: jq -s fails, and the old
+  # `|| printf '[]'` reported "no records yet" (or [] as JSON) for a corrupt ledger.
+  if [ -n "$slug" ]; then
+    records=$(jq -s -c --arg s "$slug" '[.[] | select(.slug == $s)]' "$ADVANCEMENT_LEDGER" 2>/dev/null) || {
+      printf 'error: advancement ledger %s is malformed (expected JSON lines)\n' "$ADVANCEMENT_LEDGER" >&2
+      return 1
+    }
+  else
+    records=$(jq -s -c '.[-1:] // []' "$ADVANCEMENT_LEDGER" 2>/dev/null) || {
+      printf 'error: advancement ledger %s is malformed (expected JSON lines)\n' "$ADVANCEMENT_LEDGER" >&2
+      return 1
+    }
+  fi
+  if [ "$json" -eq 1 ]; then
+    printf '%s\n' "$records"
+  elif [ "$records" = "[]" ]; then
+    if [ -n "$slug" ]; then
+      printf 'advancement: no checklist records for %s\n' "$slug"
+    else
+      printf 'advancement: no checklist records yet\n'
+    fi
+  else
+    printf '%s' "$records" | jq -r \
+      '.[] | "advancement checklist for " + .slug + " (" + .verdict + "):",
+       (.checks[] | "  [" + .ok + "] " + .id + " — " + .detail)'
+  fi
+}
+
+# status JSON is assembled in one jq pass (see do_status). Emitting one object per lease from
+# a shell loop used to spawn ~4 processes per lease: with 700 historic leases that made a
+# read-only status call take >10s. Only dirty counts need subprocesses, and only for leases
+# whose worktree actually exists.
+
+do_status() {
+  need_jq
+  # Pure view (docs/parallel-work.md passes status --json as the routine poll,
+  # including while a peer's merge runs): no state is written and no lock is
+  # taken. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it and read a synthesized empty registry
+  # instead. A present file keeps ensure_state's validation (corrupt state
+  # still fails closed), and the guessed-root refusal is preserved either way.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  local state_json
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+    state_json=$(cat "$STATE_FILE")
+  else
+    state_json='{"version":1,"leases":{},"mergeLock":null}'
+  fi
+  read_config
+  local json=0 all=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) json=1 ;;
+      --all) all=1 ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator status [--json] [--all]\n'
+        return 0 ;;
+      '') printf 'error: empty argument\n' >&2; return 1 ;;
+      *) printf 'unknown status option: %s\n' "$1" >&2; return 1 ;;
+    esac
+    shift
+  done
+  if [ "$json" -eq 1 ]; then
+    # Batch assembly: one jq pass selects the leases, one shell pass gathers dirty counts,
+    # one jq pass builds the whole object. The old per-lease loop spawned ~4 processes per
+    # lease (jq read, dirty git, jq merge-lock, jq emit), which cost >10s at 700 leases.
+    local lock_slug selected overrides="" slug wtrel raw un
+    if ! lock_slug=$(merge_lock_slug); then
+      printf 'error: could not read the merge lock slug from coordinator state (state read failed)\n' >&2
+      return 1
+    fi
+    if [ "$all" -eq 1 ]; then
+      if ! selected=$(printf '%s' "$state_json" | jq -r '.leases | to_entries[] | [.key, (.value.worktree // "")] | @tsv' 2>/dev/null); then
+        printf 'error: could not read leases from coordinator state\n' >&2
+        return 1
+      fi
+    else
+      if ! selected=$(printf '%s' "$state_json" | jq -r '.leases | to_entries[] | select(.value.status != "done") | [.key, (.value.worktree // "")] | @tsv' 2>/dev/null); then
+        printf 'error: could not read leases from coordinator state\n' >&2
+        return 1
+      fi
+    fi
+    while IFS=$'\t' read -r slug raw; do
+      [ -z "$slug" ] && continue
+      # Never run git in a path named by a shared state file without containment.
+      if contained_worktree_rel "$slug" "$raw" wtrel; then
+        if [ -d "$MAIN_ROOT/$wtrel" ]; then
+          un=$(dirty_count "$MAIN_ROOT/$wtrel")
+        else
+          un=x
+        fi
+      else
+        un=x
+      fi
+      overrides+="$slug"$'\t'"$un"$'\n'
+    done <<<"$selected"
+    local status_json
+    if ! status_json=$(printf '%s' "$state_json" | jq -c --arg root "$MAIN_ROOT" --arg lock "$lock_slug" --arg all "$all" --arg overrides "$overrides" '
+      ($overrides | split("\n") | map(select(length > 0)) | map(split("\t"))
+        | map({key: .[0], value: .[1]}) | from_entries) as $dirty
+      | .leases as $L
+      | {
+          summary: {
+            submitted: ([$L[] | select(.status == "submitted")] | length),
+            done: ([$L[] | select(.status == "done")] | length),
+            active: ([$L[] | select(.status != "done")] | length),
+            total: ($L | length)
+          },
+          leases: (
+            [$L | keys[] | . as $lease_slug
+              | select($all == "1" or $L[$lease_slug].status != "done")
+              | { key: $lease_slug,
+                  value: ($L[$lease_slug] + {
+                    worktreePath: ($root + "/" + ($L[$lease_slug].worktree // "")),
+                    uncommitted: (($dirty[$lease_slug] // "x") as $u | if $u == "x" then null else ($u | tonumber) end),
+                    mergeInProgress: ($lock == $lease_slug)
+                  }) }
+            ] | from_entries
+          ),
+          mergeLock: (.mergeLock // null)
+        }
+    '); then
+      printf 'error: could not read leases from coordinator state\n' >&2
+      return 1
+    fi
+    printf '%s\n' "$status_json"
+    return 0
+  fi
+  local submitted done
+  if ! submitted=$(printf '%s' "$state_json" | jq '[.leases[] | select(.status=="submitted")] | length' 2>/dev/null); then
+    printf 'error: could not read lease counts from coordinator state\n' >&2
+    return 1
+  fi
+  if ! done=$(printf '%s' "$state_json" | jq '[.leases[] | select(.status=="done")] | length' 2>/dev/null); then
+    printf 'error: could not read lease counts from coordinator state\n' >&2
+    return 1
+  fi
+  local lock_slug
+  if ! lock_slug=$(merge_lock_slug); then
+    printf 'error: could not read the merge lock slug from coordinator state (state read failed)\n' >&2
+    return 1
+  fi
+  if [ -n "$lock_slug" ]; then
+    printf 'submitted: %s done: %s merge in progress: %s\n' "$submitted" "$done" "$lock_slug"
+  else
+    printf 'submitted: %s done: %s\n' "$submitted" "$done"
+  fi
+}
+
+# FIFO view of submitted leases with a rough ETA. ETA model: mean merge duration of
+# past done leases (mergedAt - submittedAt); falls back to 120s; never below 30s.
+do_queue() {
+  need_jq
+  # Pure view (docs/parallel-work.md passes queue as the routine FIFO poll,
+  # including while a peer's merge runs): no state is written and no lock is
+  # taken. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it and read a synthesized empty registry
+  # instead. A present file keeps ensure_state's validation (corrupt state
+  # still fails closed), and the guessed-root refusal is preserved either way.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  local state_json
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+    state_json=$(cat "$STATE_FILE")
+  else
+    state_json='{"version":1,"leases":{},"mergeLock":null}'
+  fi
+  read_config
+  local json=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) json=1; shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator queue [--json]\n'
+        return 0 ;;
+      '') printf 'error: empty argument\n' >&2; return 1 ;;
+      *) printf 'unknown queue option: %s\n' "$1" >&2; return 1 ;;
+    esac
+  done
+  local avg
+  avg=$(printf '%s' "$state_json" | jq -r '[ .leases[] | select(.status=="done" and .mergedAt and .submittedAt)
+                 | ((.mergedAt|fromdateiso8601) - (.submittedAt|fromdateiso8601)) ]
+               | if length > 0 then (add / length | floor) else 120 end' 2>/dev/null || printf '120')
+  [ "${avg:-0}" -lt 30 ] 2>/dev/null && avg=30
+  local entries
+  if ! entries=$(printf '%s' "$state_json" | jq -r '[ .leases | to_entries[] | select(.value.status=="submitted") ]
+                   | sort_by(.value.submittedAt // .value.createdAt // "")
+                   | to_entries[]
+                   | [ (.key + 1),
+                       (.value.value.submittedAt // .value.value.createdAt // ""),
+                       (.value.value.branch // ("wt/" + .value.key)),
+                       (.value.value.agent // "?"),
+                       .value.key ]
+                   | @tsv' 2>/dev/null); then
+    printf 'error: could not read submitted leases from coordinator state\n' >&2
+    return 1
+  fi
+  if [ "$json" -eq 1 ]; then
+    local body="" row_json pos subm waited eta now_s subm_s
+    # Frame rows as JSON, not TSV: jq @tsv escapes backslashes/tabs/newlines inside a value and a
+    # `read` pass cannot unescape them, silently corrupting agent/branch names. A JSON object per
+    # line round-trips every byte. Rows are built with jq and the array with jq, never by hand.
+    local rows
+    if ! rows=$(printf '%s' "$state_json" | jq -c '[ .leases | to_entries[] | select(.value.status=="submitted") ]
+                   | sort_by(.value.submittedAt // .value.createdAt // "")
+                   | [ to_entries[]
+                       | {pos:(.key+1),
+                          subm:(.value.value.submittedAt // .value.value.createdAt // ""),
+                          branch:(.value.value.branch // ("wt/" + .value.key)),
+                          agent:(.value.value.agent // "?"),
+                          idx:.value.key} ]' 2>/dev/null); then
+      printf 'error: could not read submitted leases from coordinator state\n' >&2
+      return 1
+    fi
+    while IFS= read -r row_json; do
+      [ -z "$row_json" ] && continue
+      pos=$(jq -r '.pos' <<<"$row_json")
+      subm=$(jq -r '.subm' <<<"$row_json")
+      # iso_to_epoch folds an unparseable stamp to the 0 sentinel; now-0 printed a ~55-year
+      # wait. Unknown age reads waited 0, the merge-status convention.
+      now_s=$(now_epoch); subm_s=$(iso_to_epoch "$subm")
+      if [ "$now_s" -le 0 ] || [ "$subm_s" -le 0 ]; then waited=0; else waited=$(( now_s - subm_s )); [ "$waited" -lt 0 ] && waited=0; fi
+      eta=$(( pos * avg ))
+      # Never interpolate self-declared strings into JSON by hand: an agent name containing a quote
+      # used to inject whole new fields into the machine-readable queue. jq encodes them.
+      body="${body:+$body,}$(jq -c --argjson waited "$waited" --argjson eta "$eta" '
+        {position:.pos,
+         slug:(if (.idx // "") == "" then (.branch | sub("^wt/";"")) else .idx end),
+         branch:.branch,
+         agent:.agent,
+         submittedAt:.subm,
+         waitedSeconds:$waited,
+         etaSeconds:$eta}' <<<"$row_json")"
+    done <<<"$(jq -c '.[]' <<<"$rows")"
+    printf '{"avgMergeSeconds":%s,"queue":[%s]}\n' "$avg" "$body"
+    return 0
+  fi
+  printf 'merge queue (FIFO, eta assumes %ss per merge):\n' "$avg"
+  local n=0
+  while IFS=$'\t' read -r pos subm branch agent idx; do
+    [ -z "$pos" ] && continue
+    n=$((n+1))
+    local waited eta now_s subm_s
+    now_s=$(now_epoch); subm_s=$(iso_to_epoch "$subm")
+    if [ "$now_s" -le 0 ] || [ "$subm_s" -le 0 ]; then waited=0; else waited=$(( now_s - subm_s )); [ "$waited" -lt 0 ] && waited=0; fi
+    eta=$(( pos * avg ))
+    printf '  %s. %s (agent %s, submitted %s, waiting %sm, eta ~%sm)\n' "$pos" "$branch" "$(plain_text "$agent")" "$subm" "$((waited/60))" "$((eta/60))"
+  done <<<"$entries"
+  [ "$n" -eq 0 ] && printf '  (empty)\n'
+  return 0
+}
+
+# Read-only recovery sweep: the submitted lease whose wake the plugin watcher owes the owner.
+# A wake that was lost or ignored leaves a submitted lease at the FIFO head with no one landing it.
+# Report that lease with the exact command that lands it; never touch dev or a worktree here.
+do_recover() {
+  need_jq
+  # Read-only promise (help text below): this never touches dev, a worktree or
+  # state. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it and read a synthesized empty registry
+  # instead (no leases, so nothing can be due). A present file keeps
+  # ensure_state's validation (corrupt state still fails closed), and the
+  # guessed-root refusal is preserved either way.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  local state_json
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+    state_json=$(cat "$STATE_FILE")
+  else
+    state_json='{"version":1,"leases":{},"mergeLock":null}'
+  fi
+  read_config
+  local json=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) json=1; shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator recover [--json]\n\n  Report the submitted lease waiting for its merge turn (FIFO head, no live merge lock), with the exact `merge-next` command that lands it. Merge now, no pre-checks: run that command from the main repo as the first and only action of the wake. Read-only: this never touches dev or a worktree. The plugin watcher runs the same sweep mechanically and re-wakes a lease whose wake was lost.\n'
+        return 0 ;;
+      '')
+        printf 'error: empty argument\n' >&2
+        return 1 ;;
+      *)
+        printf 'unknown recover option: %s\n' "$1" >&2
+        return 1 ;;
+    esac
+  done
+
+  local locked rows bin locked_json
+  bin=$(basename "$0")
+  if ! locked_json=$(merge_status_json 2>/dev/null); then
+    printf 'error: could not read the merge lock status; refusing to report a due lease on unknown lock state\n' >&2
+    return 1
+  fi
+  if ! locked=$(printf '%s' "$locked_json" | jq -r '.mergeInProgress // false' 2>/dev/null); then
+    printf 'error: could not read the merge lock status; refusing to report a due lease on unknown lock state\n' >&2
+    return 1
+  fi
+  if [ "$locked" = "true" ]; then
+    rows='[]'
+  else
+    if ! rows=$(printf '%s' "$state_json" | jq -c --arg bin "$bin" '[ [ .leases | to_entries[] | select(.value.status == "submitted") ]
+        | sort_by(.value.submittedAt // .value.createdAt // "")
+        | .[0] | select(. != null)
+        | { slug: .key,
+            branch: (.value.branch // ("wt/" + .key)),
+            agent: (.value.agent // ""),
+            submittedAt: (.value.submittedAt // .value.createdAt // ""),
+            command: ($bin + " merge-next --wait --target " + .key) } ]' 2>/dev/null); then
+      printf 'error: could not read submitted leases from coordinator state; refusing to report no due lease on unread state\n' >&2
+      return 1
+    fi
+  fi
+
+  if [ "$json" -eq 1 ]; then
+    printf '{"due":%s}\n' "$rows"
+    return 0
+  fi
+  printf 'merge recovery (submitted, unmerged, FIFO head):\n'
+  local n
+  n=$(printf '%s' "$rows" | jq 'length' 2>/dev/null || printf '0')
+  if [ "${n:-0}" -eq 0 ]; then
+    printf '  (none)\n'
+    return 0
+  fi
+  printf '%s' "$rows" | jq -r '.[] | [.slug, .branch, .agent, .submittedAt, .command] | @tsv' | while IFS=$'\t' read -r slug branch agent subm cmd; do
+    printf '  %s (%s, agent %s, submitted %s)\n      merge now — no pre-checks; first and only action:\n      %s\n' "$(plain_text "$slug")" "$(plain_text "$branch")" "$(plain_text "$agent")" "$(plain_text "$subm")" "$(plain_text "$cmd")"
+  done
+}
+
+# Health checks for a repo driven by this coordinator. Exits 1 when any check FAILs.
+do_doctor() {
+  need_jq
+  ensure_state
+  read_config
+  local fails=0 as_json=0 quick=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator doctor [--json] [--quick]\n'
+        printf '\n  --json   emit one machine-readable object: {ok, failures, checks:[{name,level,message}]}\n'
+        printf '  --quick  skip the spec-check probe (the slow part of a full health check)\n'
+        return 0 ;;
+      --json)
+        as_json=1; shift ;;
+      --quick)
+        quick=1; shift ;;
+      -*)
+        printf 'error: unknown flag %s\n' "$1" >&2; return 2 ;;
+      '')
+        printf 'error: empty argument\n' >&2; return 2 ;;
+      *)
+        printf 'error: unexpected argument %s\n' "$1" >&2; return 2 ;;
+    esac
+  done
+  # One JSON object per check. Human mode prints each line as it is produced; JSON mode
+  # buffers the same records into a single object so stdout stays machine-readable.
+  # jq --arg frames every field once at emission: a message with a tab or a newline used
+  # to shift the TSV columns and split into a second check with null level/message.
+  local CHECKS=""
+  emit_check() {
+    local name="$1" level="$2" message="$3"
+    CHECKS+="$(jq -nc --arg name "$name" --arg level "$level" --arg message "$message" \
+      '{name:$name, level:$level, message:$message}')"$'\n'
+    if [ "$as_json" -eq 0 ]; then
+      case "$level" in
+        ok)   printf 'ok   %s\n' "$message" ;;
+        warn) printf 'warn %s\n' "$message" ;;
+        fail) printf 'FAIL %s\n' "$message" ;;
+      esac
+    fi
+  }
+  say_ok()   { emit_check "$1" ok "$2"; }
+  say_warn() { emit_check "$1" warn "$2"; }
+  say_fail() { emit_check "$1" fail "$2"; fails=$((fails+1)); }
+
+  # 1. main checkout on dev
+  local cur_main
+  cur_main=$(git -C "$MAIN_ROOT" branch --show-current 2>/dev/null || printf '')
+  if [ "$cur_main" = "$DEV_BRANCH" ]; then say_ok "main-branch" "main checkout on $DEV_BRANCH"; else say_fail "main-branch" "main checkout on ${cur_main:-<detached>}, expected $DEV_BRANCH (recover: git -C $MAIN_ROOT checkout $DEV_BRANCH)"; fi
+
+  # 2. main checkout tracked-clean (exempt: state.json)
+  if git -C "$MAIN_ROOT" diff --quiet -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json' && git -C "$MAIN_ROOT" diff --cached --quiet -- . ':(exclude).goal-loop/coordinator/state.json' ':(exclude).term/coordinator/state.json'; then
+    say_ok "main-clean" "main checkout tracked-clean"
+  else
+    say_fail "main-clean" "main checkout has uncommitted changes outside .goal-loop/coordinator/state.json"
+  fi
+
+  # 3. worktree inventory vs leases. One jq pass reads every lease as one delimited line; the old
+  # loop spawned two jq processes per lease (~10s for 700 done leases) just to read status/path.
+  # Fields are joined with US (0x1f), not a tab: tab is IFS whitespace, so bash collapses a run of
+  # tabs and shifts every later field when worktree/activity/paths is empty.
+  local lease_rows lease_rows_ok=1
+  if ! lease_rows=$(jq -r '.leases | to_entries[] | [.key, (.value.status // "claimed"), (.value.worktree // ""), (.value.activityAt // .value.createdAt // ""), (.value.paths // "")] | join("\u001f")' "$STATE_FILE" 2>/dev/null); then
+    lease_rows_ok=0
+    lease_rows=""
+    say_fail "lease-inventory" "could not read the lease inventory from coordinator state (state read failed); worktree checks skipped"
+  fi
+  local done_dangling=0 live_missing=0 stale_claimed=0
+  local slug lstatus raw last_active lpaths wtrel wtabs
+  local now_ts
+  now_ts=$(now_epoch)
+  # now_epoch folds a failed date read to 0; idle would clip to 0 and read fresh. An
+  # unknown current time must warn, not prove staleness either way.
+  local now_unknown=0
+  [ "$now_ts" -eq 0 ] && now_unknown=1
+  while IFS=$'\x1f' read -r slug lstatus raw last_active lpaths; do
+    [ -z "$slug" ] && continue
+    # A claimed lease idle past the TTL is probably a dead session holding a worktree, but it
+    # could also be a live agent between heartbeats: warn with the exact recovery commands and
+    # never touch the lease here. Submitted leases are idle in the FIFO by design.
+    if [ "$lstatus" = "claimed" ]; then
+      local last_epoch idle idle_desc reclaim
+      last_epoch=$(iso_to_epoch "$last_active")
+      if [ "$last_epoch" -gt 0 ]; then
+        idle=$(( now_ts - last_epoch ))
+        [ "$idle" -lt 0 ] && idle=0
+        idle_desc="idle $((idle / 3600))h"
+      else
+        idle=$LEASE_IDLE_WARN_SECONDS
+        idle_desc="last activity unknown"
+      fi
+      if [ "$idle" -ge "$LEASE_IDLE_WARN_SECONDS" ]; then
+        stale_claimed=$((stale_claimed + 1))
+        reclaim="coordinator pickup $slug --agent <you>"
+        say_warn "stale-claimed-lease" "claimed lease $slug $idle_desc (threshold $((LEASE_IDLE_WARN_SECONDS / 3600))h) may belong to a dead session: run coordinator release $slug to abandon it, or $reclaim to take it over (nothing was released automatically)"
+      fi
+    fi
+    # An empty path is a corrupted state record, not a traversal: keep the original diagnosis.
+    if [ -z "$raw" ]; then
+      if [ "$lstatus" != "done" ]; then
+        live_missing=$((live_missing+1))
+        say_fail "live-lease-worktree" "live lease $slug ($lstatus) has no worktree path recorded in state"
+      fi
+      continue
+    fi
+    if ! contained_worktree_rel "$slug" "$raw" wtrel; then
+      # Doctor never touches a path, and a done lease cannot be acted on: a historical
+      # non-canonical record is inert. Keep it visible as a warning instead of holding
+      # the whole health check red forever. Every command that would touch a worktree
+      # still refuses this path through contained_worktree_rel.
+      if [ "$lstatus" = "done" ]; then
+        say_warn "legacy-lease-path" "done lease $slug records a non-canonical worktree $raw (no path was touched)"
+      else
+        say_fail "unsafe-lease-worktree" "lease $slug records a worktree outside $WORKTREE_DIR/ (no path was touched)"
+      fi
+      continue
+    fi
+    wtabs="$MAIN_ROOT/$wtrel"
+    if [ "$lstatus" = "done" ]; then
+      if present_or_unknown "$wtabs"; then
+        done_dangling=$((done_dangling+1))
+        say_fail "done-lease-worktree" "done lease $slug still has worktree $wtrel (leftover; inspect, then: git -C $MAIN_ROOT worktree remove $wtabs)"
+      fi
+    else
+      if [ ! -d "$wtabs" ]; then
+        live_missing=$((live_missing+1))
+        if present_or_unknown "$wtabs"; then
+          say_fail "live-lease-worktree" "live lease $slug ($lstatus) has a present but not a directory at $wtrel (looped or dangling link); cannot inspect it"
+        else
+          say_fail "live-lease-worktree" "live lease $slug ($lstatus) has no worktree at $wtrel"
+        fi
+      else
+        local un
+        un=$(dirty_count "$wtabs")
+        if [ "$un" = "x" ]; then
+          say_warn "live-lease-dirty" "live lease $slug has unknown uncommitted state in $wtrel (git status failed)"
+        elif [ "$un" != "0" ]; then
+          say_warn "live-lease-dirty" "live lease $slug has $un uncommitted file(s) in $wtrel"
+        fi
+      fi
+    fi
+  done <<<"$lease_rows"
+  if [ "$lease_rows_ok" -eq 1 ]; then
+    [ "$done_dangling" -eq 0 ] && say_ok "done-lease-worktree-clean" "no done lease retains its worktree"
+    [ "$live_missing" -eq 0 ] && say_ok "live-lease-worktree-present" "all live leases have their worktree"
+    if [ "$now_unknown" -eq 1 ]; then
+      say_warn "claimed-lease-time-unknown" "could not read the current time (date failed); claimed-lease staleness unknown"
+    elif [ "$stale_claimed" -eq 0 ]; then
+      say_ok "claimed-lease-fresh" "no claimed lease idle beyond $((LEASE_IDLE_WARN_SECONDS / 3600))h"
+    fi
+  fi
+
+  # 4. node_modules: dangling symlinks in any worktree. Capture the list first: in process
+  # substitution its failure is invisible, and zero iterations read as a proved-clean tree.
+  local dangling=0 wt_list="" wt_list_ok=1
+  if ! wt_list=$(git -C "$MAIN_ROOT" worktree list --porcelain 2>/dev/null); then
+    wt_list_ok=0
+    say_fail "node-modules-symlink" "could not list worktrees (git worktree list failed); dangling-symlink check skipped"
+  fi
+  while IFS= read -r wtline; do
+    case "$wtline" in worktree\ *) ;; *) continue ;; esac
+    local wt="${wtline#worktree }"
+    if [ -L "$wt/node_modules" ] && [ ! -d "$wt/node_modules" ]; then
+      dangling=$((dangling+1))
+      say_fail "node-modules-symlink" "dangling node_modules symlink in $wt"
+    fi
+  done <<<"$wt_list"
+  [ "$wt_list_ok" -eq 1 ] && [ "$dangling" -eq 0 ] && say_ok "node-modules-symlinks-clean" "no dangling node_modules symlinks"
+
+  # 5. SPEC marker vs reality. The probe runs the full bun test suite and npm pack dry-run
+  # (~50s on a large tree); --quick skips only this probe, every structural check still runs.
+  if [ "$quick" -eq 1 ]; then
+    say_warn "spec-counts-skipped" "quick mode: spec-check probe skipped (run without --quick for the full health check)"
+  elif present_or_unknown "$MAIN_ROOT/script/gate/spec-check.ts" && command -v bun >/dev/null 2>&1; then
+    if (cd "$MAIN_ROOT" && bun script/gate/spec-check.ts >/dev/null 2>&1); then
+      say_ok "spec-counts" "spec-check counts compute green at gate time"
+    else
+      say_fail "spec-counts" "spec-check counts are not green (run: bun script/gate/spec-check.ts)"
+    fi
+  else
+    say_warn "spec-counts-unavailable" "script/gate/spec-check.ts not found; count check skipped"
+  fi
+
+  # 6. merge lock health
+  local lock_slug lock_slug_unknown=0
+  if ! lock_slug=$(merge_lock_slug); then lock_slug=""; lock_slug_unknown=1; fi
+  if [ "$lock_slug_unknown" -eq 1 ]; then
+    say_fail "merge-lock-unreadable" "could not read the merge lock slug from coordinator state (state read failed); merge lock state unknown"
+  elif [ -n "$lock_slug" ]; then
+    local scratch_exists
+    scratch_exists=$(git -C "$MAIN_ROOT" branch --list "merge-check-${lock_slug}-*" | head -1)
+    if [ -n "$scratch_exists" ]; then
+      say_warn "merge-lock-active" "merge in progress (lock held by $lock_slug, scratch $scratch_exists) — if this is stale, it will be reclaimed on the next merge-next"
+    else
+      say_fail "merge-lock-broken" "mergeLock held by $lock_slug but no merge-check-${lock_slug}-* branch exists; a merge died mid-flight (state: mergeLock). Set mergeLock to null via: jq '.mergeLock = null' $STATE_FILE > $STATE_FILE.tmp && mv $STATE_FILE.tmp $STATE_FILE"
+    fi
+  elif present_or_unknown "$DATA_DIR/.merge-lock"; then
+    local orphan_holder orphan_pid orphan_slug
+    orphan_holder=$(cat "$DATA_DIR/.merge-lock/holder" 2>/dev/null || true)
+    orphan_pid=$(merge_holder_field "$orphan_holder" pid)
+    orphan_slug=$(merge_holder_field "$orphan_holder" slug)
+    # A live, non-stale holder with no recorded mergeLock is a merge in its
+    # trial window, not an orphan: merge-next stashes the live state (which
+    # carries mergeLock) and restores the committed copy for the whole trial
+    # merge + gate, so the state mirror legitimately reads null here while
+    # merge-status — which reads the holder — reports the merge in progress.
+    if merge_holder_alive "$orphan_pid" && ! merge_holder_stale "$DATA_DIR/.merge-lock"; then
+      say_warn "merge-lock-active" "merge in progress (lock held by ${orphan_slug:-unknown}, holder: ${orphan_holder:-unknown}) — no mergeLock is recorded because the live state is stashed for the trial merge; if this is stale, it will be reclaimed on the next merge-next"
+    else
+      say_fail "merge-lock-orphan" "orphaned merge lock directory at $DATA_DIR/.merge-lock with no recorded mergeLock (holder: ${orphan_holder:-unknown}); it still blocks merges — inspect, then clear it once no merge is running"
+    fi
+  else
+    say_ok "merge-lock-clear" "no merge lock held"
+  fi
+
+  # 7. preserved uncommitted work. Removing a worktree pins its non-exempt dirt under
+  # refs/coordinator/saved/<slug>-<epoch> (a stash commit) and nothing ever reads it back:
+  # the ref is the only copy of that work. Surface it (warn, never fail, never delete) so it
+  # is discoverable long after the recovery message scrolled away.
+  local saved_raw saved_count=0 saved_newest=""
+  if saved_raw=$(git -C "$MAIN_ROOT" for-each-ref --sort=-committerdate --format='%(refname) %(committerdate:short)' refs/coordinator/saved/ 2>/dev/null); then
+    saved_count=$(printf '%s\n' "$saved_raw" | grep -c . || true)
+    saved_newest=$(printf '%s\n' "$saved_raw" | head -1)
+    if [ "${saved_count:-0}" -gt 0 ]; then
+      say_warn "preserved-work" "${saved_count} preserved uncommitted-work ref(s) under refs/coordinator/saved (newest ${saved_newest}): recover with git stash apply <ref>, then delete it; they are never merged automatically"
+    else
+      say_ok "preserved-work" "no preserved uncommitted-work refs"
+    fi
+  else
+    say_warn "preserved-work-unreadable" "could not list refs/coordinator/saved (git for-each-ref failed); preserved work may exist unread"
+  fi
+
+  if [ "$as_json" -eq 1 ]; then
+    local checks_json ok_json
+    checks_json=$(doctor_checks_json "$CHECKS")
+    if [ "$fails" -eq 0 ]; then ok_json=true; else ok_json=false; fi
+    jq -nc --argjson ok "$ok_json" --argjson failures "$fails" --argjson checks "$checks_json" \
+      '{ok:$ok, failures:$failures, checks:$checks}'
+  else
+    printf 'doctor: %s failure(s)\n' "$fails"
+  fi
+  [ "$fails" -eq 0 ]
+}
+
+do_migrate_worktree_dir() {
+  need_jq
+  ensure_state
+  read_config
+  local legacy="worktrees" target="$WORKTREE_DIR" dry=0 compat=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --dry-run) dry=1; shift ;;
+      --with-live-leases) compat=1; shift ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 1; fi
+        printf 'usage: coordinator migrate-worktree-dir [--dry-run] [--with-live-leases]\n\n  Move the legacy worktrees/ directory to the configured worktree dir (default worktree/), repair git worktree records, and rewrite config/lease paths. By default it refuses while a live lease still uses the legacy dir. --with-live-leases moves the directory anyway and leaves a worktrees -> worktree compatibility symlink so those leases keep resolving at their old paths (their lease records are left untouched).\n'
+        return 0 ;;
+      '') printf 'error: empty argument\n' >&2; return 1 ;;
+      *) printf 'unknown migrate-worktree-dir option: %s\n' "$1" >&2; return 1 ;;
+    esac
+  done
+  if [ "$target" = "$legacy" ]; then
+    printf 'error: coordinator still selects legacy "%s"; set worktreeDir to "worktree" first\n' "$legacy" >&2
+    return 1
+  fi
+  # The config rewrite at the end is part of the migration: a present-but-unreadable
+  # config (looped/dangling link) fails `[ -f ]` there and would be skipped silently
+  # after the move. Refuse before anything moves instead of printing success over it.
+  if present_or_unknown "$CONFIG_FILE" && [ ! -f "$CONFIG_FILE" ]; then
+    printf 'error: coordinator config %s is present but unreadable (looped or dangling link); migration aborted before moving anything — replace it with a readable file\n' "$CONFIG_FILE" >&2
+    return 1
+  fi
+  local src="$MAIN_ROOT/$legacy" dst="$MAIN_ROOT/$target"
+  if [ ! -d "$src" ] || [ -L "$src" ]; then
+    printf 'error: no legacy worktree dir at %s (nothing to migrate)\n' "$src" >&2
+    return 1
+  fi
+  # Never disturb another session's live worktree: refuse by default. With the explicit
+  # compatibility flag, move the directory but keep the old path alive via a symlink and
+  # leave those lease records pointing at the path that still works for their owner.
+  local blockers=""
+  if ! blockers=$(jq -r --arg d "$legacy/" '.leases | to_entries[] | select(.value.status != "done") | select((.value.worktree // "") | startswith($d)) | .key' "$STATE_FILE" 2>/dev/null); then
+    if [ "$compat" -eq 0 ]; then
+      printf 'error: could not read leases from coordinator state; refusing to migrate without the live-lease check (nothing moved)\n' >&2
+      return 1
+    fi
+    blockers=""
+  fi
+  if [ -n "$blockers" ] && [ "$compat" -eq 0 ]; then
+    printf 'error: active leases still use %s/: %s\n' "$legacy" "$(printf '%s' "$blockers" | tr '\n' ' ')" >&2
+    printf 'recovery: let those leases merge/release, then re-run migrate-worktree-dir (or use --with-live-leases to keep their old paths working via a symlink)\n' >&2
+    return 1
+  fi
+  if [ "$dry" -eq 1 ]; then
+    printf 'dry-run: would move %s -> %s and rewrite config/lease paths\n' "$src" "$dst"
+    return 0
+  fi
+  # The destination may already exist (new-style leases claimed before the move).
+  if [ -d "$dst" ]; then
+    # Move entry by entry with plain `mv <entry> <dst>/`: `mv -t` is GNU-only (absent on
+    # BSD/macOS), where a find -exec mv -t fails every migration into an existing destination.
+    # The three globs cover plain and dot entries; an unmatched glob stays literal and is
+    # skipped by the existence guard, so an empty source still counts as moved.
+    local move_failed=0 entry
+    for entry in "$src"/* "$src"/.[!.]* "$src"/..?*; do
+      if [ -e "$entry" ] || [ -L "$entry" ]; then
+        mv "$entry" "$dst/" || move_failed=1
+      fi
+    done
+    if [ "$move_failed" -eq 0 ]; then
+      rmdir "$src" 2>/dev/null || true
+    else
+      printf 'error: failed to move legacy worktree contents into %s\n' "$dst" >&2
+      return 1
+    fi
+  elif ! mv "$src" "$dst"; then
+    printf 'error: failed to move %s to %s\n' "$src" "$dst" >&2
+    return 1
+  fi
+  if [ -n "$blockers" ] && [ "$compat" -eq 1 ] && [ ! -e "$src" ]; then
+    ln -s "$target" "$src" 2>/dev/null || printf 'warning: could not create %s -> %s compatibility symlink\n' "$legacy" "$target" >&2
+  fi
+  # git records the absolute path of each linked worktree; repair them after the move.
+  local -a repair=()
+  local wt
+  for wt in "$dst"/wt-*; do
+    [ -d "$wt" ] && repair+=("$wt")
+  done
+  if [ ${#repair[@]} -gt 0 ]; then
+    if ! git -C "$MAIN_ROOT" worktree repair "${repair[@]}" >/dev/null 2>&1; then
+      printf 'warning: git worktree repair failed; verify with: git -C %s worktree list\n' "$MAIN_ROOT" >&2
+    fi
+  fi
+  if [ -f "$CONFIG_FILE" ] && command -v jq >/dev/null 2>&1; then
+    local ctmp
+    ctmp=$(mktemp "$DATA_DIR/.config.XXXXXX") || ctmp=""
+    if [ -n "$ctmp" ] && jq --arg d "$target" '.worktreeDir = $d' "$CONFIG_FILE" > "$ctmp" 2>/dev/null; then
+      chmod 644 "$ctmp" 2>/dev/null || true
+      mv -f "$ctmp" "$CONFIG_FILE"
+    else
+      [ -n "$ctmp" ] && rm -f "$ctmp"
+    fi
+  fi
+  # Leave blocked leases on their old (symlinked) path; migrate the rest.
+  local blocked_json="[]"
+  if [ "$compat" -eq 1 ] && [ -n "$blockers" ]; then
+    blocked_json=$(printf '%s\n' "$blockers" | jq -Rsc 'split("\n") | map(select(length > 0))')
+  fi
+  state_jq --arg old "$legacy/" --arg new "$target/" --argjson blocked "$blocked_json" \
+    '.leases |= with_entries(if ((.value.worktree // "") | startswith($old)) and ((.key as $k | $blocked | index($k)) | not) then .value.worktree = ($new + (.value.worktree | ltrimstr($old))) else . end)'
+  rm -f "$LEGACY_WARN_FILE" 2>/dev/null || true
+  printf 'migrated worktree dir: %s -> %s\n' "$legacy" "$target"
+  if [ "$compat" -eq 1 ] && [ -n "$blockers" ]; then
+    printf 'compat: %s -> %s symlink kept for live lease(s): %s\n' "$legacy" "$target" "$(printf '%s' "$blockers" | tr '\n' ' ')"
+  fi
+}
+
+# --- room roster -------------------------------------------------------------
+# Two small commands that make parallel work observable without adding a second state
+# store. `identify` records the caller's messaging address on its own live lease;
+# `peers` reads the roster back. Everything else (worktree isolation, path claims,
+# FIFO merge) stays exactly where it already lives — these commands only expose it.
+
+do_identify() {
+  need_jq
+  ensure_state
+  read_config
+  local session="" slug="" transfer=0 _argc=$# _slug_seen=0 _transfer_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --help|-h)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator identify <session-id> [--slug <lease>] [--transfer]\n'
+        printf '\n  Register your OpenCode session id on your live lease so peers can message you.\n'
+        printf '  Defaults to the wt/<slug> branch of the current directory.\n'
+        printf '  --transfer also makes that session the lease merge-turn owner: merge wakes\n'
+        printf '  stop going to the previous owner, without guessing the successor from chat.\n'
+        return 0 ;;
+      --transfer)
+        [ "$_transfer_seen" -eq 0 ] || { printf 'error: --transfer given twice\n' >&2; return 2; }
+        _transfer_seen=1
+        transfer=1; shift ;;
+      --slug)
+        [ $# -ge 2 ] || { printf 'error: --slug requires a value\n' >&2; exit 1; }
+        case "${2:-}" in ''|--*) printf 'error: --slug requires a value\n' >&2; exit 1 ;; esac
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 2; }
+        _slug_seen=1
+        slug="${2:-}"; shift 2 ;;
+      --slug=*)
+        [ "$_slug_seen" -eq 0 ] || { printf 'error: --slug given twice\n' >&2; return 2; }
+        _slug_seen=1
+        slug="${1#--slug=}"
+        [ -n "$slug" ] || { printf 'error: --slug requires a value\n' >&2; exit 1; }
+        shift ;;
+      -*)
+        printf 'error: unknown identify flag %s\n' "$1" >&2; return 2 ;;
+      *)
+        [ -n "$1" ] || { printf 'error: empty argument\n' >&2; return 2; }
+        if [ -z "$session" ]; then session="$1"; else
+          printf 'error: unexpected argument %s\n' "$1" >&2; return 2
+        fi
+        shift ;;
+    esac
+  done
+  if [ -z "$session" ]; then
+    printf 'usage: coordinator identify <session-id> [--slug <lease>] [--transfer]\n' >&2
+    return 1
+  fi
+  case "$session" in
+    *[!A-Za-z0-9_.:-]*|'')
+      printf 'error: session id may contain only letters, digits, _, ., : or -\n' >&2; return 1 ;;
+  esac
+  if [ "${#session}" -gt 128 ]; then
+    printf 'error: session id is longer than 128 characters\n' >&2; return 1
+  fi
+  if [ -z "$slug" ]; then
+    local cur_branch
+    cur_branch=$(git -C "$ROOT" branch --show-current 2>/dev/null || printf '')
+    case "$cur_branch" in
+      wt/*) slug="${cur_branch#wt/}" ;;
+      *)
+        printf 'error: identify needs --slug when the current directory is not a wt/<slug> worktree\n' >&2
+        return 1 ;;
+    esac
+  fi
+  case "$slug" in
+    wt/*) slug="${slug#wt/}" ;;
+  esac
+  valid_slug "$slug" || {
+    printf 'error: invalid lease name %s (expected slugify output)\n' "$slug" >&2
+    return 1
+  }
+
+  # Re-read under the state mutex: the lease may have been submitted or merged between
+  # argument parsing and the write. A done lease is not a room participant.
+  state_lock
+  release_identify_lock() { state_unlock; trap - EXIT; }
+  trap 'release_identify_lock' EXIT
+  local status clash
+  if ! status=$(lease_field "$slug" status); then
+    printf 'error: could not read lease %s from coordinator state (state read failed)\n' "$slug" >&2
+    release_identify_lock
+    return 1
+  fi
+  if [ -z "$status" ]; then
+    printf 'error: no lease for %s\n' "$slug" >&2
+    release_identify_lock
+    return 1
+  fi
+  if [ "$status" = "done" ]; then
+    printf 'error: lease %s is done; nothing to identify\n' "$slug" >&2
+    release_identify_lock
+    return 1
+  fi
+  # One messaging address per live agent. Two leases sharing an inbox would cross-wire
+  # replies and make the room look smaller than it is.
+  if ! clash=$(jq -r --arg s "$slug" --arg session "$session" \
+    '[.leases | to_entries[] | select(.key != $s and .value.status != "done" and .value.session == $session) | .key] | join(",")' \
+    "$STATE_FILE" 2>/dev/null); then
+    printf 'error: could not read leases from coordinator state (state read failed); refusing to register a session over unread state\n' >&2
+    release_identify_lock
+    return 1
+  fi
+  if [ -n "$clash" ]; then
+    printf 'error: session %s is already registered by %s\n' "$session" "$clash" >&2
+    release_identify_lock
+    return 1
+  fi
+  local ts
+  ts=$(now_iso)
+  if [ "$transfer" -eq 1 ]; then
+    # Explicit handoff: the merge-turn owner moves with the session registration in one
+    # locked write, so the next watcher tick targets the new session and drops the old
+    # one's standby/obligation records. Never inferred from chat or from a bare identify.
+    state_write_filter --arg s "$slug" --arg session "$session" --arg ts "$ts" \
+      '.leases[$s].session = $session | .leases[$s].sessionAt = $ts | .leases[$s].mergeOwner = $session | .leases[$s].mergeOwnerAt = $ts'
+  else
+    state_write_filter --arg s "$slug" --arg session "$session" --arg ts "$ts" \
+      '.leases[$s].session = $session | .leases[$s].sessionAt = $ts'
+  fi
+  release_identify_lock
+  if [ "$transfer" -eq 1 ]; then
+    printf 'transferred merge ownership of %s to %s\n' "$slug" "$session"
+  else
+    printf 'identified %s as %s\n' "$slug" "$session"
+  fi
+}
+
+do_peers() {
+  need_jq
+  # Read-only promise (help text and README): no state is written and no lock is
+  # taken. ensure_state would break it on a fresh repo — it creates DATA_DIR,
+  # takes the state lock and installs an empty state.json — so when the state
+  # file is proved absent, skip it and read a synthesized empty registry
+  # instead. A present file keeps ensure_state's validation (corrupt state
+  # still fails closed), and the guessed-root refusal is preserved either way.
+  if [ "${MAIN_ROOT_GUESSED:-0}" -eq 1 ]; then
+    printf 'error: could not determine the main worktree (git worktree list gave no usable main worktree); refusing to guess a repository root for coordinator state — run from a git working tree\n' >&2
+    return 1
+  fi
+  local state_json
+  if present_or_unknown "$STATE_FILE"; then
+    ensure_state
+    state_json=$(cat "$STATE_FILE")
+  else
+    state_json='{"version":1,"leases":{},"mergeLock":null}'
+  fi
+  read_config
+  local json=0 _argc=$#
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --json) json=1 ;;
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator peers [--json]\n'
+        printf '\n  Read-only roster of live agents: agent, session, claimed paths and merge turn.\n'
+        printf '  No state is written and no lock is taken — safe to call at any time.\n'
+        printf '  Always prints OpenCode session liveness read from the running OpenCode server service:\n'
+        printf '  live session count, active vs idle, and which idle sessions; no new daemon is created.\n'
+        return 0 ;;
+      '')
+        printf 'error: empty argument\n' >&2; return 2 ;;
+      *)
+        printf 'error: unknown peers option: %s\n' "$1" >&2; return 2 ;;
+    esac
+    shift
+  done
+
+  local cur_branch self_slug=""
+  cur_branch=$(git -C "$ROOT" branch --show-current 2>/dev/null || printf '')
+  case "$cur_branch" in
+    wt/*) self_slug="${cur_branch#wt/}" ;;
+  esac
+
+  local lock_slug turn_rows turns_json roster
+  if ! lock_slug=$(printf '%s' "$state_json" | jq -r 'if (.mergeLock|type) == "object" then .mergeLock.slug // "" elif .mergeLock then .mergeLock else "" end' 2>/dev/null); then
+    printf 'error: could not read the merge lock slug from coordinator state (state read failed)\n' >&2
+    return 1
+  fi
+  turn_rows=$(printf '%s' "$state_json" | jq -r '[.leases | to_entries[] | select(.value.status == "submitted")]
+                     | sort_by(.value.submittedAt // .value.createdAt // "")
+                     | to_entries[] | [.value.key, (.key + 1)] | @tsv' 2>/dev/null || true)
+  turns_json=$(printf '%s\n' "$turn_rows" | jq -R -s \
+    'split("\n") | map(select(length > 0) | split("\t")) | map({key: .[0], value: (.[1] | tonumber)}) | from_entries')
+
+  # One jq pass builds the whole roster. Derived entirely from state.json + the merge
+  # lock: a second registry would drift, and a mutable one would need its own races.
+  roster=$(printf '%s' "$state_json" | jq -c --arg self "$self_slug" --arg lock "$lock_slug" --arg root "$MAIN_ROOT" \
+    --argjson turns "$turns_json" '
+      (.leases // {}) as $L
+      | [ $L | to_entries[] | select(.value.status != "done") ] as $live
+      | {
+          repo: $root,
+          self: (if $self != "" and ($L[$self] != null)
+                 then { slug: $self, agent: ($L[$self].agent // ""),
+                        session: ($L[$self].session // null),
+                        status: ($L[$self].status // "claimed"),
+                        state: (if $L[$self].status == "submitted" then "idle" else "active" end),
+                        activity: ($L[$self].activity // null),
+                        activityAt: ($L[$self].activityAt // null),
+                        paths: ($L[$self].paths // ""),
+                        worktree: ($L[$self].worktree // ""),
+                        turn: ($turns[$self] // null),
+                        mergeInProgress: ($lock == $self) }
+                 else null end),
+          peers: [ $live[]
+                   | select(.key != $self)
+                   | { slug: .key, agent: (.value.agent // ""),
+                       session: (.value.session // null),
+                       status: (.value.status // "claimed"),
+                       state: (if .value.status == "submitted" then "idle" else "active" end),
+                       activity: (.value.activity // null),
+                       activityAt: (.value.activityAt // null),
+                       paths: (.value.paths // ""),
+                       worktree: (.value.worktree // ""),
+                       turn: ($turns[.key] // null),
+                       mergeInProgress: ($lock == .key) } ],
+          mergeInProgress: ($lock != ""),
+          summary: { live: ($live | length),
+                     claimed: ([$live[] | select(.value.status == "claimed")] | length),
+                     submitted: ([$live[] | select(.value.status == "submitted")] | length),
+                     active: ([$live[] | select(.value.status != "submitted")] | length),
+                     idle: ([$live[] | select(.value.status == "submitted")] | length),
+                     registered: ([$live[] | select(.value.session)] | length) }
+        }
+    ') || return 1
+
+  # Live/idle session counts come from the already-running OpenCode server
+  # service, never a second registry and never a new daemon. Unreachable =>
+  # available:false with zero counts; `peers` stays read-only either way.
+  local opencode_roster
+  opencode_roster=$(opencode_session_roster)
+  roster=$(printf '%s' "$roster" | jq -c --argjson oc "$opencode_roster" '. + {opencode: $oc}')
+
+  if [ "$json" -eq 1 ]; then
+    printf '%s\n' "$roster"
+    return 0
+  fi
+
+  # Self-declared text (agent, note, paths) is printed to a terminal: strip control bytes first.
+  printf '%s' "$roster" | jq -r '
+    def plain_safe: explode | map(select(. >= 32 and . != 127 and (. < 128 or . > 159))) | implode;
+    "room: \(.summary.live) live agent(s), \(.summary.active) active, \(.summary.idle) idle, \(.summary.registered) registered, merge \(if .mergeInProgress then "in progress" else "clear" end)",
+    (if .opencode.available
+     then "opencode: \(.opencode.live) session(s) live, \(.opencode.active) active, \(.opencode.idle) idle\(.opencode.url | if . != null then " (\(. | plain_safe))" else "" end)"
+     else "opencode: session roster unavailable\(if .opencode.reason then " — \(.opencode.reason | plain_safe)" else "" end)" end),
+    (if .self then "  you: \(.self.slug | plain_safe) (\((.self.agent // "?") | plain_safe))\(if .self.session then " [\(.self.session | plain_safe)]" else " [no session — coordinator identify <id>]" end)" else "  you: main checkout (no lease)" end),
+    (.peers[] | "  \(.slug | plain_safe)\t\(.agent | plain_safe)\t\((.session // "-") | plain_safe)\t\(.state | plain_safe)\t\(if .turn then "turn \(.turn)" else "-" end)\t\((.activity // "-") | plain_safe)\t\(.paths | plain_safe)"),
+    (.opencode.sessions[] | select(.state == "idle") | "  opencode-idle\t\(.id | plain_safe)\t\((.title // "") | plain_safe)\t\((.directory // "-") | plain_safe)")
+  '
+}
+
+do_feedback() {
+  need_jq
+  local text="" priority=3 category="feedback" command="" _argc=$# _text_seen=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h|--help)
+        if [ "$_argc" -ne 1 ]; then printf 'error: -h/--help must be the only argument\n' >&2; return 2; fi
+        printf 'usage: coordinator feedback "<text>" [--priority <1-4>] [--category <name>] [--command "<cmd>"]\n'
+        printf '\n  File one agent feedback item into docs/improvement-backlog.json with provenance:\n'
+        printf '  source=agent, reporter=<lease>, context=<branch, cwd, time, failing command>.\n'
+        printf '  Writes the current checkout, so commit the ledger with your lease (add the path to its scope)\n'
+        printf '  or file from the main repo. The belt lists agent-sourced open items first.\n'
+        return 0 ;;
+      --priority)
+        [ $# -ge 2 ] || { printf 'error: --priority requires a value\n' >&2; return 2; }
+        case "${2:-}" in ''|--*) printf 'error: --priority requires a value\n' >&2; return 2 ;; esac
+        priority="$2"; shift 2 ;;
+      --priority=*)
+        priority="${1#--priority=}"; shift ;;
+      --category)
+        [ $# -ge 2 ] || { printf 'error: --category requires a value\n' >&2; return 2; }
+        case "${2:-}" in ''|--*) printf 'error: --category requires a value\n' >&2; return 2 ;; esac
+        category="$2"; shift 2 ;;
+      --category=*)
+        category="${1#--category=}"; shift ;;
+      --command)
+        [ $# -ge 2 ] || { printf 'error: --command requires a value\n' >&2; return 2; }
+        case "${2:-}" in ''|--*) printf 'error: --command requires a value\n' >&2; return 2 ;; esac
+        command="$2"; shift 2 ;;
+      --command=*)
+        command="${1#--command=}"; shift ;;
+      --)
+        shift
+        while [ $# -gt 0 ]; do
+          if [ "$_text_seen" -eq 0 ]; then text="$1"; _text_seen=1; else
+            printf 'error: unexpected argument %s (quote the whole feedback text as one argument)\n' "$1" >&2; return 2
+          fi
+          shift
+        done ;;
+      -*)
+        printf 'error: unknown feedback flag %s\n' "$1" >&2; return 2 ;;
+      *)
+        if [ "$_text_seen" -eq 0 ]; then text="$1"; _text_seen=1; else
+          printf 'error: unexpected argument %s (quote the whole feedback text as one argument)\n' "$1" >&2; return 2
+        fi
+        shift ;;
+    esac
+  done
+  if [ -z "$(printf '%s' "$text" | tr -d '[:space:]')" ]; then
+    printf 'usage: coordinator feedback "<text>" [--priority <1-4>] [--category <name>] [--command "<cmd>"]\n' >&2
+    return 1
+  fi
+  case "$priority" in
+    1|2|3|4) ;;
+    *) printf 'error: --priority must be an integer 1-4\n' >&2; return 2 ;;
+  esac
+  case "$category" in
+    ''|*[!a-z0-9-]*) printf 'error: --category must be lowercase letters, digits and dashes\n' >&2; return 2 ;;
+  esac
+  local script="" candidate="" searched="" tried="" norm=""
+  for candidate in \
+    "$ROOT/script/diag/backlog-harvest.ts" \
+    "$MAIN_ROOT/script/diag/backlog-harvest.ts" \
+    "$COORDINATOR_BIN_DIR/../../../script/diag/backlog-harvest.ts"; do
+    norm="$candidate"
+    if command -v realpath >/dev/null 2>&1; then
+      norm=$(realpath -m "$candidate" 2>/dev/null || printf '%s' "$candidate")
+    fi
+    case ",$tried," in *,"$norm",*) continue ;; esac
+    tried="${tried:+$tried,}$norm"
+    searched="${searched:+$searched, }$candidate"
+    if [ -z "$script" ] && [ -f "$candidate" ]; then
+      script="$candidate"
+    fi
+  done
+  if [ -z "$script" ]; then
+    printf 'error: backlog-harvest.ts not found; searched: %s\n' "$searched" >&2
+    printf 'hint: run feedback from a goal-loop checkout that contains script/diag/backlog-harvest.ts\n' >&2
+    return 1
+  fi
+  if ! command -v bun >/dev/null 2>&1; then
+    printf 'error: bun is required to file feedback into the backlog\n' >&2
+    return 1
+  fi
+
+  local branch slug agent="" session="" ts id title context json
+  branch=$(git -C "$ROOT" branch --show-current 2>/dev/null || printf '')
+  case "$branch" in
+    wt/*) slug="${branch#wt/}" ;;
+    *) slug="main" ;;
+  esac
+  if [ -f "$STATE_FILE" ]; then
+    agent=$(jq -r --arg s "$slug" '.leases[$s].agent // ""' "$STATE_FILE" 2>/dev/null || printf '')
+    session=$(jq -r --arg s "$slug" '.leases[$s].session // ""' "$STATE_FILE" 2>/dev/null || printf '')
+  fi
+  ts=$(now_iso)
+  # The id is the dedupe key: filing the same text again updates the item instead of duplicating it.
+  # The content hash keeps two different reports apart when their slugs collide: the 60-char cap
+  # truncates long shared prefixes, and non-ASCII text slugs to the same fallback word.
+  local id_slug id_hash
+  id_slug=$(slugify "$text" | cut -c1-60 | sed -E 's/-+$//')
+  id_hash=$(printf '%s' "$text" | git -C "$ROOT" hash-object --stdin 2>/dev/null | cut -c1-12)
+  [ -n "$id_hash" ] || { printf 'error: could not hash the feedback text\n' >&2; return 1; }
+  id="feedback-${id_slug}-${id_hash}"
+  title=$(printf '%s' "$text" | tr '\n\r\t' '   ' | sed -E 's/ +/ /g; s/^ //; s/ $//')
+  [ "${#title}" -le 100 ] || title="$(printf '%s' "$title" | cut -c1-100)"
+  context="branch=${branch:-detached}; cwd=$ROOT; at=$ts"
+  [ -z "$agent" ] || context="$context; agent=$agent"
+  [ -z "$session" ] || context="$context; session=$session"
+  [ -z "$command" ] || context="$context; command=$command"
+  json=$(jq -cn \
+    --arg id "$id" --arg title "$title" --arg category "$category" \
+    --arg priority "$priority" --arg text "$text" --arg reporter "$slug" \
+    --arg context "$context" --arg command "$command" \
+    '{id: $id, title: $title, category: $category, priority: ($priority | tonumber), status: "open",
+      finding: $text,
+      improvement: (if $command == "" then "Triage this feedback and fix the underlying friction." else "Reproduce with: \($command)" end),
+      dedupeKeys: [$id], source: "agent", reporter: $reporter, context: $context}') || {
+    printf 'error: could not build the feedback item\n' >&2
+    return 1
+  }
+  printf '%s\n' "$json" | bun "$script" --root "$ROOT" --add - || return 1
+  case "$branch" in
+    wt/*) printf 'note: docs/improvement-backlog.json is a tracked change in this worktree; commit it with the lease (it must be in the claimed paths).\n' ;;
+  esac
+}
+
+show_help() {
+  printf 'usage: coordinator <claim|pickup|heartbeat|submit|land|release|merge-next|merge-done|merge-abort|merge-status|await-merge|migrate-worktree-dir|recover|status|queue|checklist|doctor|identify|peers|feedback> [--help]\n'
+  printf '  claim <task> --agent <you> --paths <scope> [--force]   claim a wt/<slug> lease (existing lease and overlapping live paths need --force); --add-paths <extra scope> widens a claimed lease in place without --force (still overlap-checked)\n'
+  printf '  pickup <slug> --agent <you>                      reclaim a stale claimed lease with its recorded paths; prints resume steps (hygiene + check before submit)\n'
+  printf '  heartbeat [--note "<text>"] [--slug <lease>]          stamp the live lease activity time and optional "what I am working on" note (peers shows active vs idle)\n'
+  printf '  submit [--force]                                    submit the current wt/<slug> claimed lease; commits are checked against the claimed paths and uncommitted files are refused (--force overrides both, logged to the lease)\n'
+  printf '  land [--wait] [--force]                            submit the current wt/<slug> lease, merge it from the main repo (--wait takes the FIFO turn and auto-rebases), then print its status; --force forwards to submit only\n'
+  printf '  release <slug> [--force]                            release a claimed lease that will never be submitted (idle or abandoned): done, worktree removed, dirty bytes saved to a ref, a branch with commits kept\n'
+  printf '  merge-next [<slug>|--target <slug>] [--review] [--wait] [--wait-for-turn] [--force]\n'
+  printf '                                                      --target names a lease from the main repo; merge FIFO via a dedicated worktree; --wait drains the lock then auto-rebases a stale target onto dev and gates the merged tree; --wait-for-turn waits for the queue head; --force overrides FIFO\n'
+  printf '  merge-done <slug>                                   finish a --review merge after dev was fast-forwarded by hand\n'
+  printf '  merge-abort <slug>                                  discard a --review merge (scratch branch deleted, lease stays submitted)\n'
+  printf '  status [--json] [--all]                             submitted/done counts, or per-lease JSON for active leases (--all includes done) with summary/counts/dirty state\n'
+  printf '  queue [--json]                                      submitted leases FIFO with position, wait time and ETA\n'
+  printf '  checklist [--slug <slug>] [--json]                  read-only yes/no advancement verdicts recorded at merge time\n'
+  printf '  merge-status                                        read-only merge lock view as JSON: mergeInProgress, holder, ageSeconds, recommendation\n'
+  printf '  await-merge [--timeout SECONDS]                     poll the existing merge lock until free, then print merge-status JSON (exit 1 on timeout)\n'
+  printf '  migrate-worktree-dir [--dry-run] [--with-live-leases]  move legacy worktrees/ to worktree/, repair git records and rewrite config/lease paths\n'
+  printf '  recover [--json]                                    report the submitted head lease awaiting its merge wake, with the merge-next command that lands it (read-only)\n'
+  printf '  doctor [--json] [--quick]                           health checks: main checkout, worktree, node_modules, spec-check gate, merge lock, stale claimed leases (warn only); --json emits {ok,failures,checks:[{name,level,message}]}; --quick skips the spec-check probe\n'
+  printf '  identify <session-id> [--slug <lease>] [--transfer] register your session id on your live lease so peers can message you;\n'
+  printf '                                                      --transfer also moves the merge-turn owner to it (old owner stops being woken)\n'
+  printf '  peers [--json]                                      read-only roster of live agents, their sessions, paths and merge turn\n'
+  printf '  feedback "<text>" [--priority <1-4>] [--category <name>] [--command "<cmd>"]\n'
+  printf '                                                      file one agent feedback item into the backlog with provenance (source, reporter lease, branch/cwd/time and the failing command); the belt lists agent items first\n'
+}
+
+main() {
+  local cmd="${1:-}"
+  case "$cmd" in
+    claim)
+      shift; do_claim "$@" ;;
+    pickup)
+      shift; do_pickup "$@" ;;
+    heartbeat)
+      shift; do_heartbeat "$@" ;;
+    submit)
+      shift; do_submit "$@" ;;
+    land)
+      shift; do_land "$@" ;;
+    release)
+      shift; do_release "$@" ;;
+    merge-next)
+      shift; do_merge_next "$@" ;;
+    merge-done)
+      shift; do_merge_done "$@" ;;
+    merge-abort)
+      shift; do_merge_abort "$@" ;;
+    merge-status)
+      shift; do_merge_status "$@" ;;
+    await-merge)
+      shift; do_await_merge "$@" ;;
+    migrate-worktree-dir)
+      shift; do_migrate_worktree_dir "$@" ;;
+    status)
+      shift; do_status "$@" ;;
+    queue)
+      shift; do_queue "$@" ;;
+    checklist)
+      shift; do_checklist "$@" ;;
+    recover)
+      shift; do_recover "$@" ;;
+    doctor)
+      shift; do_doctor "$@" ;;
+    identify)
+      shift; do_identify "$@" ;;
+    peers)
+      shift; do_peers "$@" ;;
+    feedback)
+      shift; do_feedback "$@" ;;
+    "")
+      # An explicit empty command is a usage error, unlike no arguments at all.
+      if [ $# -ge 1 ]; then
+        printf 'error: empty command\n' >&2
+        show_help >&2
+        exit 1
+      fi
+      show_help ;;
+    --help|-h|help)
+      if [ $# -ne 1 ]; then
+        printf 'error: -h/--help must be the only argument\n' >&2
+        show_help >&2
+        exit 1
+      fi
+      show_help ;;
+    *)
+      printf 'unknown command: %s\n' "$cmd" >&2
+      show_help >&2
+      exit 1 ;;
+  esac
+}
+
+main "$@"

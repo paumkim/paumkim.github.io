@@ -10,21 +10,10 @@ that must be mapped before it reaches a symbol.
 
 ## Entries
 
-### A finished work item shown on the site
-Canonical: Project
-Do NOT call it: case study, portfolio item, post, entry
-
-### The URL prefix when the site is served from a repository subpath
-Canonical: Base path
-Do NOT call it: subpath, prefix, root path
-
-### The input in the footer that answers a prompt in place
-Canonical: Prompt bar
-Do NOT call it: chat box, input bar, composer, prompt input, chatbot
-
-### The scripted text that answers a Prompt bar prompt
-Canonical: Responder
-Do NOT call it: bot, AI, model, script, brain
+<!-- Example entry (replace or delete):
+Canonical: Account
+Do NOT call it: customer, client, tenant
+-->
 
 ### Choosing a model tier by task role and cost, with caps and fallbacks
 Canonical: Model routing
