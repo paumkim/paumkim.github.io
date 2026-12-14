@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  doneItems,
+  faqPairs,
+  frontmatter,
+  generateKnowledge,
+  questionKeywords,
+  sectionSummary,
+} from '../src/shared/prompt/knowledge.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
+import { answer, projectMatch } from '../src/shared/prompt/responder.ts';
+
+// The Prompt bar's knowledge is a dataset generated from content/, not
+// hand-edited copy. These tests pin the pipeline: it follows the files,
+// it is deterministic, and the committed dataset is not stale.
+
+const root = new URL('..', import.meta.url).pathname;
+const read = (path: string) => readFileSync(join(root, path), 'utf8');
+const content = () => ({
+  projects: readdirSync(join(root, 'content/projects'))
+    .filter((name) => name.endsWith('.md'))
+    .sort()
+    .map((name) => ({
+      slug: name.replace(/\.md$/, ''),
+      source: read(join('content/projects', name)),
+    })),
+  about: read('content/about.md'),
+  faq: read('content/faq.md'),
+});
+
+test('frontmatter parses the simple key: value shape', () => {
+  const meta = frontmatter('---\ntitle: Model Lab\nyear: 2026\nlink: https://example.com\n---\nbody');
+  assert.equal(meta.title, 'Model Lab');
+  assert.equal(meta.link, 'https://example.com');
+});
+
+test('a section is summarized by its first paragraph, not a list', () => {
+  const source = '## Problem\n\n- a list item\n\nA real sentence. Another one.';
+  assert.equal(sectionSummary(source, 'problem'), 'A real sentence.');
+});
+
+test('inline markdown does not join words', () => {
+  const source = '## Problem\n\nBuilt **goal-loop**, which generates a workspace.';
+  assert.match(sectionSummary(source, 'problem'), /goal-loop, which generates/);
+});
+
+test('FAQ headings become keyword phrases', () => {
+  const keywords = questionKeywords('How do you choose models?');
+  assert.equal(keywords[0], 'how do you choose models');
+  assert.ok(keywords.length > 1);
+});
+
+test('FAQ pairs come from the headings and first sentence', () => {
+  const pairs = faqPairs('## Are you open to work?\n\nYes. I am looking.\n\n## Next\n\nMore.');
+  assert.equal(pairs.length, 2);
+  assert.deepEqual(pairs[0], { question: 'Are you open to work?', answer: 'Yes.' });
+});
+
+test('done items come from the About bullet list', () => {
+  const about = '## What I have actually done\n\n- Built goal-loop. It generates.\n- Built this site.\n\n## Next';
+  assert.deepEqual(doneItems(about), ['Built goal-loop.', 'Built this site.']);
+});
+
+test('every project file becomes an intent and a link', () => {
+  const input = content();
+  const knowledge = generateKnowledge(input);
+  for (const project of input.projects) {
+    assert.ok(
+      knowledge.intents.some((intent) => intent.origin === `project/${project.slug}`),
+      `missing intent for ${project.slug}`,
+    );
+    assert.ok(
+      knowledge.links.some((link) => link.url === `/work/${project.slug}/`),
+      `missing page link for ${project.slug}`,
+    );
+  }
+});
+
+test('generation is deterministic: same content, same dataset', () => {
+  assert.deepEqual(generateKnowledge(content()), generateKnowledge(content()));
+});
+
+test('a new project is known without touching the responder', () => {
+  const input = content();
+  input.projects.push({
+    slug: 'test-kit',
+    source:
+      '---\ntitle: Test Kit\nyear: 2026\nstatus: live\nsummary: A harness that replays agent sessions from a record.\nlink: https://example.com/test-kit\n---\n\n## Problem\n\nSessions are hard to replay.\n\n## Built\n\nIt replays them.\n',
+  });
+  const knowledge = generateKnowledge(input);
+  const intent = knowledge.intents.find((entry) => entry.origin === 'project/test-kit');
+  assert.ok(intent);
+  assert.match(intent.replies[0], /replays agent sessions/);
+  assert.ok(knowledge.links.some((link) => link.url === 'https://example.com/test-kit'));
+
+  const result = answer('tell me about test kit', { intents: knowledge.intents });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /replays/);
+});
+
+test('the committed dataset matches the current content', () => {
+  assert.deepEqual(generateKnowledge(content()), generated);
+});
+
+test('topic matching attributes a prompt to a project', () => {
+  const match = projectMatch('tell me about model lab', generated.topics);
+  assert.equal(match?.slug, 'model-lab');
+  assert.equal(projectMatch('what is the airspeed of a swallow', generated.topics), null);
+});

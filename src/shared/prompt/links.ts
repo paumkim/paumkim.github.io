@@ -1,10 +1,8 @@
 /**
  * The links the Prompt bar can hand back by name.
  *
- * A link is only listed when the site really has it: the projects come from
- * content/projects frontmatter (link) and their detail pages, and the
- * personal links are the ones the pages print. The list is passed in at
- * render time, so adding a project adds its link without touching this file.
+ * The catalog itself is generated from content/ (see knowledge.ts and
+ * script/generate-knowledge.mjs); this module only matches a prompt to it.
  */
 
 import { normalize } from './memory.ts';
@@ -20,72 +18,6 @@ export interface PromptLink {
 
 export const EMAIL = 'paukim.portfolio@gmail.com';
 export const GITHUB = 'https://github.com/paumkim';
-
-export interface ProjectLinkSource {
-  title: string;
-  slug: string;
-  link?: string;
-  path: string;
-}
-
-/** Build the catalog from the projects the build knows about. */
-export function linkCatalog(projects: ProjectLinkSource[]): PromptLink[] {
-  const links: PromptLink[] = [];
-
-  for (const project of projects) {
-    if (!project.link) continue;
-    const title = project.title.toLowerCase();
-    links.push({
-      names: [`${title} repo`, `${title} source`, `${title} code`, `${title} repository`],
-      label: `${project.title} source`,
-      url: project.link,
-      note: 'the code repository',
-    });
-  }
-
-  // The page link is named after the project itself: with no repo it is the
-  // only link, and with one, "goal-loop repo" is the more specific ask.
-  for (const project of projects) {
-    const title = project.title.toLowerCase();
-    links.push({
-      names: [title, `${title} page`],
-      label: project.title,
-      url: project.path,
-      note: 'the project page here',
-    });
-  }
-
-  links.push(
-    {
-      names: ['github', 'code', 'repositories', 'repos', 'profile'],
-      label: 'GitHub',
-      url: GITHUB,
-    },
-    {
-      names: ['email', 'mail', 'contact', 'reach you'],
-      label: 'Email',
-      url: `mailto:${EMAIL}`,
-      note: EMAIL,
-    },
-    {
-      names: ['about page', 'about', 'bio'],
-      label: 'About',
-      url: '/about/',
-    },
-    {
-      names: ['faq', 'questions', 'answers'],
-      label: 'FAQ',
-      url: '/faq/',
-    },
-    {
-      names: ['work page', 'work', 'projects', 'portfolio'],
-      label: 'Work',
-      url: '/work/',
-    },
-  );
-
-  return links;
-}
 
 /**
  * Find the link a prompt is asking for. A named link wins; a bare link

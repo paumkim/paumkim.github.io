@@ -18,6 +18,12 @@ export interface Answer {
   fallback: boolean;
 }
 
+/** Extra knowledge from the site content, generated at build time. */
+export interface Knowledge {
+  intents?: Intent[];
+  topics?: { slug: string; title: string; words: string[] }[];
+}
+
 const EMAIL = 'paukim.portfolio@gmail.com';
 const GITHUB = 'https://github.com/paumkim';
 
@@ -159,14 +165,14 @@ function words(text: string): string[] {
  * Score each intent by keyword hits. Whole-word hits score higher than prefix
  * hits, and a hit on a long keyword phrase counts once.
  */
-export function answer(prompt: string): Answer {
+export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
   const normalized = normalize(prompt);
   const tokens = words(prompt);
   const tokenSet = new Set(tokens);
 
   let best: { intent: Intent; score: number } | null = null;
 
-  for (const intent of intents) {
+  for (const intent of [...intents, ...(knowledge.intents ?? [])]) {
     let score = 0;
     for (const keyword of intent.keywords) {
       const phrase = normalize(keyword);
@@ -194,6 +200,28 @@ export function answer(prompt: string): Answer {
   const replies = best.intent.replies;
   const index = Math.abs(hash(normalized)) % replies.length;
   return { fallback: false, text: replies[index] };
+}
+
+/**
+ * The project a prompt is about, from the generated topic words. Longest
+ * shared word wins so "model lab" beats "model".
+ */
+export function projectMatch(
+  prompt: string,
+  topics: { slug: string; title: string; words: string[] }[],
+): { slug: string; title: string; score: number } | null {
+  const tokens = new Set(words(prompt));
+  let best: { slug: string; title: string; score: number } | null = null;
+  for (const topic of topics) {
+    let score = 0;
+    for (const word of topic.words) {
+      if (tokens.has(word)) score += word.length;
+    }
+    if (score > 0 && (!best || score > best.score)) {
+      best = { slug: topic.slug, title: topic.title, score };
+    }
+  }
+  return best;
 }
 
 function hasPhrase(text: string, phrase: string): boolean {

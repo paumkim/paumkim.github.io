@@ -1,27 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { converse } from '../src/shared/prompt/conversation.ts';
-import { linkCatalog, findLink } from '../src/shared/prompt/links.ts';
+import { findLink } from '../src/shared/prompt/links.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 import { nextTurn, toTurns } from '../src/shared/prompt/session.ts';
 import type { PromptEntry, Turn } from '../src/shared/prompt/session.ts';
 
 // Back-to-back conversation: each answer sees the turns before it, so a
 // follow-up, a recall, or a link request resolves against the transcript.
 
-const projects = [
-  {
-    title: 'goal-loop',
-    slug: 'goal-loop',
-    link: 'https://github.com/paumkim/goal-loop',
-    path: '/work/goal-loop/',
-  },
-  {
-    title: 'Model Lab',
-    slug: 'model-lab',
-    path: '/work/model-lab/',
-  },
-];
-const links = linkCatalog(projects);
+// The dataset is generated from content/, so these tests exercise exactly
+// what the built page ships.
+const links = generated.links;
 
 function transcript(...pairs: [string, string][]): Turn[] {
   return pairs.map(([prompt, reply], index) => ({ index, prompt, reply, fallback: false }));
