@@ -9,7 +9,7 @@
  * backend: every branch is a pure function of the conversation.
  */
 
-import { answer, type Answer } from './responder.ts';
+import { answer, projectMatch, type Answer, type Knowledge } from './responder.ts';
 import {
   expandFollowUp,
   isLinkRequest,
@@ -29,7 +29,7 @@ export interface ConversationAnswer extends Answer {
   href?: string;
 }
 
-export interface ConverseOptions {
+export interface ConverseOptions extends Knowledge {
   links?: PromptLink[];
   /** The site's email, used when nothing else matches. */
   email?: string;
@@ -92,9 +92,17 @@ export function converse(
   // to the prompt on its own if that combination matches nothing.
   const expanded = expandFollowUp(text, turns);
   if (expanded) {
-    const contextual = answer(expanded);
+    const contextual = answer(expanded, options);
     if (!contextual.fallback) return contextual;
   }
 
-  return answer(text);
+  // A prompt that names a project gets that project's page link appended,
+  // so "tell me about goal-loop" ends with where to read more.
+  const result = answer(text, options);
+  const topic = result.fallback ? null : projectMatch(text, options.topics ?? []);
+  if (topic) {
+    const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
+    if (page) return { ...result, href: page.url };
+  }
+  return result;
 }

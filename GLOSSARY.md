@@ -42,3 +42,7 @@ Do NOT call it: chat history, context window, LLM memory
 ### A real link the Prompt bar hands back by name (project repo, project page, GitHub, email)
 Canonical: Prompt link
 Do NOT call it: citation, source, URL list
+
+### The Prompt bar's intents, links, and topics derived from content/ at build time
+Canonical: Generated knowledge
+Do NOT call it: training data, dataset dump, hard-coded replies

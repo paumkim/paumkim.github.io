@@ -24,6 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
+      - name: Knowledge dataset is current with content/
+        run: npm run knowledge:check
       - name: Resolve base path
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"

@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "check:boundaries": "node script/check-boundaries.mjs",
+    "knowledge": "node script/generate-knowledge.mjs",
+    "knowledge:check": "node script/generate-knowledge.mjs --check",
+    "predev": "npm run knowledge",
     "dev": "astro dev",
+    "prebuild": "npm run knowledge",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
