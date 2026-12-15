@@ -94,7 +94,7 @@ test('a link request that names something keeps its own words', () => {
   // A named request must not borrow an earlier turn's topic: after a
   // goal-loop turn, "where is my data stored" is still not a goal-loop link.
   const history = transcript(['Tell me about goal-loop', 'A workspace generator.']);
-  const named = converse('where is my data stored', history, { links, topics: generated.topics });
+  const named = converse('where is my data stored', history, generated);
   assert.equal(named.href, undefined);
   assert.doesNotMatch(named.text, /goal-loop/);
 
@@ -215,4 +215,31 @@ test('a link request with nothing to point at falls back to email', () => {
   const result = converse('give me that link', [], { links });
   assert.equal(result.fallback, true);
   assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+});
+
+test('a named link request is not hijacked by an earlier topic', () => {
+  // Two turns of goal-loop history: the named privacy question must still
+  // keep its own words instead of borrowing the earlier project topic.
+  const history = transcript(
+    ['Tell me about goal-loop', 'A workspace generator.'],
+    ['Where is its repo?', 'https://github.com/paumkim/goal-loop'],
+  );
+  const named = converse('where is my data stored', history, generated);
+  assert.equal(named.href, undefined);
+  assert.match(named.text, /cookies|inbox|theme/i);
+  assert.doesNotMatch(named.text, /goal-loop/);
+});
+
+test('a named link request with no link falls through to the answer', () => {
+  // "where is my data stored" is a question, not a missing link: the privacy
+  // answer is better than "I do not have a link for that".
+  const result = converse('where is my data stored', [], generated);
+  assert.equal(result.fallback, false);
+  assert.equal(result.href, undefined);
+  assert.match(result.text, /cookies|inbox|theme/i);
+
+  // A name the site has nothing on still gets the honest missing-link reply.
+  const unknown = converse('where is the flux capacitor', [], generated);
+  assert.equal(unknown.fallback, true);
+  assert.match(unknown.text, /do not have a link/);
 });
