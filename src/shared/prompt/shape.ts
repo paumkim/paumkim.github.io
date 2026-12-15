@@ -129,11 +129,16 @@ export function contentPhrase(prompt: string, limit = 8): string {
 export function questionParts(prompt: string, limit = 3): string[] {
   const text = prompt.trim();
   if (!text) return [];
-  return text
-    .split(/\s*(?:\?|;)\s*|\s+(?:and|also|plus)\s+/i)
-    .map((piece) => piece.trim().replace(/^(?:and|also|plus|so|but|then)\s+/i, ''))
-    .filter(Boolean)
-    .slice(0, limit);
+  const clean = (pieces: string[]) =>
+    pieces
+      .map((piece) => piece.trim().replace(/^(?:and|also|plus|so|but|then)\s+/i, ''))
+      .filter(Boolean)
+      .slice(0, limit);
+  const parts = clean(text.split(/\s*(?:\?|;)\s*|\s+(?:and|also)\s+/i));
+  // "plus" is arithmetic before it is a conjunction: it only separates when
+  // nothing stronger already did, so "2 plus 2 and 3 plus 3" keeps two whole
+  // sums instead of breaking them into number fragments.
+  return parts.length > 1 ? parts : clean(text.split(/\s+plus\s+/i));
 }
 
 function allIn(tokens: string[], allowed: Set<string>): boolean {

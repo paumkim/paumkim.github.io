@@ -74,6 +74,16 @@ test('a multi-part prompt is split on real separators only', () => {
   ]);
   assert.deepEqual(questionParts('goal loop and workspace'), ['goal loop', 'workspace']);
   assert.deepEqual(questionParts('what is X and why'), ['what is X', 'why']);
+  // "plus" is arithmetic before it is a conjunction: a prompt that already
+  // splits on "and" keeps each sum whole, and a plus-only prompt still splits.
+  assert.deepEqual(questionParts('what is 2 plus 2 and 3 plus 3'), [
+    'what is 2 plus 2',
+    '3 plus 3',
+  ]);
+  assert.deepEqual(questionParts('who are you plus how do I reach you'), [
+    'who are you',
+    'how do I reach you',
+  ]);
   assert.equal(questionParts('what is goal-loop').length, 1);
   assert.equal(questionParts('one and two and three and four').length, 3);
 });
