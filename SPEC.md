@@ -171,13 +171,14 @@ not submit), GitHub, email.
   the ledger is updated by command, not by hand-editing JSON.
 - [x] A row with no fact renders "Not listed yet" inside a shown group; a group with
   no facts is not rendered. Nothing is inferred or invented.
-- [x] The record is grouped by subject (Identity, Family, Work & income) with a
-  heading per group; salary and project income are separate rows, not one mixed list.
+- [x] The identity rows sit directly under the record heading; extra groups (Family,
+  Work & income) get a heading and render only when they have facts. Salary and project
+  income are separate rows, not one mixed list.
 - [x] No client-side script: the age, when published, is as of the build, and the next
   deploy refreshes it.
 
 ## Verification
-Run in the `wt/about-record-privacy` worktree for this revision:
+Run in the `wt/about-record-identity-plain` worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (63 files).
 - [x] `npm run build` succeeds: 10 page(s) built, including `/about/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
@@ -189,8 +190,9 @@ Run in the `wt/about-record-privacy` worktree for this revision:
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
 - [x] `npm run knowledge:check`: `generated-knowledge.ts is up to date`.
-- [x] Built output spot-checked: `/about/` renders "Pau Kim" and "United States of
-  America", with no birth date, age, birthplace, family, or income rows.
+- [x] Built output spot-checked: `/about/` renders "Full name: Pau Kim" and
+  "Lives in: United States of America" directly under the record heading, with no
+  Identity subheading, birth date, age, birthplace, family, or income rows.
 - [ ] Manual check at mobile and desktop widths (not run for this revision).
 - [ ] Lighthouse run on the deployed site (not run for this revision).
 

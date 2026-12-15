@@ -53,31 +53,28 @@ const hasIncome = !summary.empty;
   </div>
 
   <div class="record-groups">
-    <section class="record-group" aria-labelledby="record-identity">
-      <h3 id="record-identity">Identity</h3>
-      <dl>
+    <dl class="record-identity">
+      <div class="record-row">
+        <dt>Full name</dt>
+        <dd>{fullName}</dd>
+      </div>
+      {bornOn && (
         <div class="record-row">
-          <dt>Full name</dt>
-          <dd>{fullName}</dd>
+          <dt>Born</dt>
+          <dd><time datetime={bornOn}>{birthday}</time> · age {age}</dd>
         </div>
-        {bornOn && (
-          <div class="record-row">
-            <dt>Born</dt>
-            <dd><time datetime={bornOn}>{birthday}</time> · age {age}</dd>
-          </div>
-        )}
-        {bornIn && (
-          <div class="record-row">
-            <dt>Born in</dt>
-            <dd>{bornIn}</dd>
-          </div>
-        )}
+      )}
+      {bornIn && (
         <div class="record-row">
-          <dt>Lives in</dt>
-          <dd>{livesIn}</dd>
+          <dt>Born in</dt>
+          <dd>{bornIn}</dd>
         </div>
-      </dl>
-    </section>
+      )}
+      <div class="record-row">
+        <dt>Lives in</dt>
+        <dd>{livesIn}</dd>
+      </div>
+    </dl>
 
     {hasFamily && (
       <section class="record-group" aria-labelledby="record-family">
