@@ -251,6 +251,9 @@ test('ordinary prose words are not privacy keywords', () => {
     'i sent you a message',
     'reply to me',
     'is it fixed',
+    'what does the server do',
+    'do you have a list',
+    'what is a web server',
   ]) {
     const result = answer(prompt, knowledge);
     assert.doesNotMatch(result.match?.id ?? '', /^privacy/, prompt);
