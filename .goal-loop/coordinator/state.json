@@ -740,6 +740,21 @@
       "submittedAt": "2026-12-15T09:28:26Z",
       "mergedAt": "2026-12-15T09:28:29Z",
       "mergedInto": "dev"
+    },
+    "prompt-privacy-knowledge": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,script,tests/prompt-knowledge.test.ts,SPEC.md",
+      "branch": "wt/prompt-privacy-knowledge",
+      "worktree": "worktree/wt-prompt-privacy-knowledge",
+      "status": "done",
+      "createdAt": "2026-12-15T09:40:36Z",
+      "activityAt": "2026-12-15T10:30:04Z",
+      "activity": "submitted prompt-privacy-knowledge — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T09:40:36Z",
+      "submittedAt": "2026-12-15T10:30:04Z",
+      "mergedAt": "2026-12-15T10:30:07Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
