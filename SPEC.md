@@ -3,7 +3,8 @@
 ## Purpose
 Personal portfolio for **Pau Kim**, early-career automation engineer. Targets junior
 automation roles, small pilot projects, and authorized early-access model testing.
-Static site hosted on GitHub Pages. Quiet, text-first, easy to update.
+Static site hosted on Cloudflare Workers, with GitHub Pages as the fallback. Quiet,
+text-first, easy to update.
 
 ## Audience
 A hiring manager or a potential client. They should understand who Pau is, what he does,
@@ -49,10 +50,11 @@ Adding a project = adding a file. No layout edits.
 - `/faq` short answers: who/what, experience, open to work, model-testing
   access, cost and model choice, contact. Plus a prefilled email link.
 - `/agents` how agents should read this site (plain HTML, sitemap, llms.txt),
-  what local docs is and its limits, and the published GitHub Pages limits and
-  what keeps the site within GitHub's terms. Linked from the footer.
+  what local docs is and its limits, and the published GitHub Pages limits of
+  the fallback host and what keeps the site within GitHub's terms. Linked from
+  the footer.
 - `/privacy` the footer's privacy and policy footnote. It states what is
-  tracked (nothing beyond GitHub's server logs, the browser-local theme value,
+  tracked (nothing beyond the hosts' server logs, the browser-local theme value,
   the local-only Prompt bar, and email), what is kept (the inbox only), the
   search practices the site refuses (cloaking, keyword stuffing, doorway pages,
   link schemes, scaled auto-generated pages), and the fact-checking rules
@@ -157,7 +159,8 @@ content is hidden. Adding an event is one JSON entry.
 
 ## Structure
 - Astro, static output, content collections.
-- Deploy to GitHub Pages with a GitHub Actions workflow.
+- Deploy to Cloudflare Workers (primary) and GitHub Pages (fallback), each from a
+  GitHub Actions workflow.
 - Base-path aware, so both `pauk.github.io` and `pauk.github.io/<repo>` work.
 - Semantic HTML, real metadata (title, description, Open Graph, JSON-LD Person).
 - No JavaScript required to read any page.
@@ -187,7 +190,9 @@ content is hidden. Adding an event is one JSON entry.
   follows the page, not a private copy.
 - [x] Zero blocking overlays; no content hidden behind interaction.
 - [ ] Lighthouse: accessibility and SEO at 100 on the deployed site (not run yet).
-- [x] Deployed and reachable on GitHub Pages: https://paumkim.github.io
+- [x] Deployed and reachable on Cloudflare Workers
+  (https://pau-portfolio.paumkim.workers.dev) and GitHub Pages
+  (https://paumkim.github.io).
 
 ## Calculator
 - [x] Arithmetic prompts are computed exactly in the browser: both spellings

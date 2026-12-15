@@ -1,10 +1,10 @@
-This site is a few static pages on GitHub Pages. It does not try to collect you.
+This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. It does not try to collect you.
 
 ## What is tracked
 
 Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts.
 
-- **Hosting.** GitHub serves the site. Like any web server it processes request data to answer you, such as your IP address, the page, and the time, under the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement). That data belongs to GitHub's security and operations; I do not get per-visitor reports from it.
+- **Hosting.** Cloudflare Workers serves the primary copy of the site and GitHub Pages serves the fallback. Like any web server, each host processes request data to answer you, such as your IP address, the page, and the time: Cloudflare under the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/), GitHub under the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement). That data belongs to the hosts' security and operations; I keep no visitor database from it.
 - **Theme choice.** The light/dark toggle stores one value, `light` or `dark`, in your browser's local storage. It stays on your device, is never sent anywhere, and clearing site data removes it.
 - **Prompt bar.** It runs in your browser as a fixed local script: no model, no API key, no network request. What you type is not sent to me or to anyone else.
 - **Email.** If you write to me, I receive your address and your message, and I use them only to reply. There is no mailing list.

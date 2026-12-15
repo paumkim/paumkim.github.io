@@ -62,7 +62,7 @@ export const generated: GeneratedKnowledge = {
       "replies": [
         "Zero-backend static Astro portfolio with a local deterministic prompt bar.",
         "A portfolio that needs a server, a database, and an API key to answer simple questions is fragile.",
-        "A static Astro site on GitHub Pages.",
+        "A static Astro site, served from Cloudflare Workers with GitHub Pages as the fallback.",
         "Projects, the About page, and the FAQ are content collections: one markdown file each, rendered by templates that do not change when content does.",
         "The Responder only answers what the site already says."
       ]
@@ -175,7 +175,7 @@ export const generated: GeneratedKnowledge = {
         "policies"
       ],
       "replies": [
-        "This site is a few static pages on GitHub Pages. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
+        "This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
       ]
     },
     {
@@ -194,26 +194,35 @@ export const generated: GeneratedKnowledge = {
         "third-party",
         "scripts",
         "fonts",
+        "cloudflare",
         "serves",
+        "primary",
+        "copy",
+        "fallback",
         "like",
         "any",
         "web",
         "server",
+        "each",
+        "host",
         "processes",
         "request",
         "data",
         "such",
         "address",
         "under",
-        "statement",
+        "policy",
         "https",
+        "www",
         "com",
+        "statement",
         "belongs",
+        "hosts",
         "security",
         "operations",
-        "get",
-        "per-visitor",
-        "reports",
+        "keep",
+        "visitor",
+        "database",
         "stores",
         "one",
         "value",
@@ -248,7 +257,7 @@ export const generated: GeneratedKnowledge = {
         "stored"
       ],
       "replies": [
-        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: GitHub serves the site. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
+        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: Cloudflare Workers serves the primary copy of the site and GitHub Pages serves the fallback. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
       ]
     },
     {
