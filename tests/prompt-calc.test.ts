@@ -170,6 +170,23 @@ test('the steps are the real reductions, in operation order', () => {
   ]);
 });
 
+test('a printed step line reads back as arithmetic', () => {
+  // Very small and very large values print in exponent notation ("1e-20",
+  // "1.18059162072e+21"). The calculator's own tokenizer must accept them, or
+  // its working cannot be pasted back and checked.
+  for (const prompt of ['0.1 ^ 20 + 1', '2 ^ 70 + 1', '2 ^ 70']) {
+    const result = calcAnswer(prompt);
+    assert.ok(result, prompt);
+    for (const line of explainText(result).split('\n')) {
+      const source = line.replace(/^= /, '').replace(/,/g, '');
+      assert.doesNotThrow(() => evaluate(source), `${prompt}: ${line}`);
+    }
+  }
+  assert.equal(calcAnswer('1e3 + 1')?.value, 1001);
+  assert.equal(calcAnswer('1E3 + 1')?.value, 1001);
+  assert.equal(calcAnswer('2e-3 + 1')?.value, 1.002);
+});
+
 test('a single operation has no steps to explain', () => {
   assert.deepEqual(calcAnswer('1+1')?.steps, []);
   assert.equal(calcAnswer('1+1')?.text, '1 + 1 = 2');

@@ -223,8 +223,10 @@ export function readExpression(prompt: string): string | null {
   // test. A deliberate expression around it ("24/7 + 1") still calculates.
   if (text === '24/7') return null;
 
-  // Only arithmetic characters remain, once sqrt is set aside.
-  if (!/^[0-9.+\-*/%^()\s]*$/.test(text.replace(/\bsqrt\b/g, ''))) return null;
+  // Only arithmetic characters remain, once sqrt is set aside. "e" is kept
+  // for exponent notation ("1e-20"), which is how a very small or very large
+  // value is printed: the calculator must be able to read its own lines back.
+  if (!/^[0-9.e+\-*/%^()\s]*$/.test(text.replace(/\bsqrt\b/g, ''))) return null;
 
   let tokens: Token[];
   try {
@@ -248,7 +250,9 @@ function tokenize(source: string): Token[] {
       i += space[0].length;
       continue;
     }
-    const number = rest.match(/^(?:\d+(?:\.\d+)?|\.\d+)/);
+    // A number, optionally in exponent notation ("1e-20", "1.5E+21"): the
+    // step lines print values that way, so they must parse back the same.
+    const number = rest.match(/^(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?/i);
     if (number) {
       tokens.push({ kind: 'number', raw: number[0], value: Number(number[0]) });
       i += number[0].length;
