@@ -1,7 +1,7 @@
 # Pau Kim portfolio
 
-Personal portfolio for Pau Kim, Automation Engineering. Static Astro site, hosted
-on GitHub Pages.
+Personal portfolio for Pau Kim, Automation Engineering. Static Astro site, deployed
+to GitHub Pages and Cloudflare Workers.
 
 ## Run
 
@@ -48,3 +48,20 @@ Edit `content/about.md`.
 Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
 GitHub Pages. For a project site (not `paumkim.github.io`) the workflow sets the
 base path from the repository name.
+
+### Cloudflare Workers
+
+The same static build also deploys to Cloudflare Workers:
+
+```sh
+npm run deploy
+```
+
+That builds the site and uploads `dist/` as static assets with Wrangler
+(`wrangler.jsonc`, Worker `pau-portfolio`), served at
+https://pau-portfolio.paumkim.workers.dev. The script defaults `SITE_URL` to that
+address for canonical links and the sitemap; override it (and `BASE_PATH`) to
+deploy anywhere else, for example `SITE_URL=https://example.com npm run deploy`.
+
+Wrangler is only the uploader; `cf` manages the rest of the Cloudflare account
+(DNS, email routing, analytics) once a domain is attached.
