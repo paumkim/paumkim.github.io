@@ -43,9 +43,9 @@ Adding a project = adding a file. No layout edits.
 - `/work/<slug>` project detail. `model-lab` is labeled self-directed practice.
 - `/about` early-career builder page: a Personal record (full name, birth date with
   the age derived at build time, birthplace and residence, family, siblings, marriage
-  and children when published, and an income ledger whose yearly and monthly totals
-  are derived from the entries), then what Pau has actually done, how he chooses
-  models, the lucid loop, current status, contact.
+  and children when published, and an income ledger: salary by workplace with its
+  pay cadence, and one-off project totals, both derived from the entries), then what
+  Pau has actually done, how he chooses models, the lucid loop, current status, contact.
 - `/faq` short answers: who/what, experience, open to work, model-testing
   access, cost and model choice, contact. Plus a prefilled email link.
 - `/agents` how agents should read this site (plain HTML, sitemap, llms.txt),
@@ -157,27 +157,37 @@ not submit), GitHub, email.
 - [x] Structured facts live in `content/record.json` (the `record` collection, loaded
   with `file()`): full name, birth date, birthplace, residence, family, siblings,
   marriage, children, and an income ledger. The page is not edited to update them.
-- [x] Age is derived from the birth date (`ageOn`) and the income ledger is
-  annualized and normalized to a monthly figure per currency (`summarizeIncome`);
-  an empty ledger reads "None at the moment".
+- [x] Age is derived from the birth date (`ageOn`).
+- [x] The income ledger holds salary entries (workplace, amount, cadence
+  hour/day/week/month/year, paid hours per week for hourly pay) and project entries
+  (a one-off total). `summarizeIncome` annualizes salaries and splits them into yearly
+  and monthly figures per currency, and sums project income separately without
+  annualizing it; an empty ledger reads "None at the moment". Currencies are grouped,
+  never converted.
+- [x] `npm run income -- add|list|remove|clear` is the write path (the Income CLI), so
+  the ledger is updated by command, not by hand-editing JSON.
 - [x] Unpublished fields render "Not listed yet"; nothing is inferred or invented.
 - [x] No client-side script: the age is as of the build, and the next deploy
   refreshes it.
 
 ## Verification
-Run in the `wt/about-personal-record` worktree for this revision:
-- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (62 files).
+Run in the `wt/about-income-ledger` worktree for this revision:
+- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (63 files).
 - [x] `npm run build` succeeds: 10 page(s) built, including `/about/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
   `check-sitemap: ok - 9 pages, sitemap, robots.txt and llms.txt agree`.
-- [x] `npm test` passes: 144 tests, 0 failures (the calculator steps and the
-  Personal record age and income cases alongside conversation memory,
-  generated knowledge, reply composition, links, and the Responder intents).
+- [x] `npm test` passes: 147 tests, 0 failures (the calculator steps and the
+  Personal record age, salary, hourly, project, and Income CLI cases alongside
+  conversation memory, generated knowledge, reply composition, links, and the
+  Responder intents).
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
+- [x] `npm run income --` exercised on a copy of the record: added an hourly salary
+  (`$25 / hour at 20 h/week` → `≈ $26,000 a year · ≈ $2,167 a month`) and a project
+  (`$800 total`), listed both, removed the salary, and cleared the ledger. The real
+  `content/record.json` stays empty (no income at the moment).
 - [x] Built output spot-checked: `/about/` renders "June 15, 1990 · age" and
-  "None at the moment"; a temporary sample ledger (then reverted) rendered
-  "≈ $65,200 a year · ≈ $5,433 a month" with its entries.
+  "None at the moment".
 - [ ] Manual check at mobile and desktop widths (not run for this revision).
 - [ ] Lighthouse run on the deployed site (not run for this revision).
 

@@ -1,8 +1,16 @@
 export { default as AboutRecord } from './AboutRecord.astro';
-export { ageOn, formatBirthday, formatMoney, summarizeIncome } from './record';
+export {
+  ageOn,
+  formatBirthday,
+  formatMoney,
+  summarizeIncome,
+  DEFAULT_HOURS_PER_WEEK,
+} from './record';
 export type {
   IncomeCadence,
   IncomeEntry,
+  IncomeKind,
   IncomeSummary,
   IncomeTotal,
+  ProjectTotal,
 } from './record';

@@ -83,6 +83,10 @@ Do NOT call it: local-documentation download, docs API, hosted docs
 Canonical: Personal record
 Do NOT call it: bio table, infobox, profile card, resume header
 
-### The editable list of income entries behind the Personal record's derived yearly and monthly totals
+### The salary and project entries behind the Personal record's derived figures, written by the Income CLI
 Canonical: Income ledger
 Do NOT call it: salary field, earnings table, budget
+
+### The command that adds, lists, and removes Income ledger entries instead of editing JSON by hand
+Canonical: Income CLI
+Do NOT call it: payroll script, salary editor
