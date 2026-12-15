@@ -1,0 +1,18 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../shared/layout/Base.astro';
+
+const entry = await getEntry('privacy', 'privacy');
+if (!entry) throw new Error('Privacy entry not found');
+const { Content } = await render(entry);
+---
+
+<Base
+  title="Privacy & policies"
+  description="What this site tracks (nothing), the search and content policies it follows, and how its claims are fact-checked."
+>
+  <h1>Privacy &amp; policies</h1>
+  <article class="prose">
+    <Content />
+  </article>
+</Base>
