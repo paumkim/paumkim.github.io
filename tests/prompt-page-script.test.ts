@@ -1,0 +1,102 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  ageLine,
+  faqLines,
+  matchScript,
+  line,
+  recite,
+  type PageScript,
+} from '../src/shared/prompt/page-script.ts';
+import { recordLines } from '../src/features/about/script.ts';
+import { converse } from '../src/shared/prompt/conversation.ts';
+import { ageOn } from '../src/shared/dates.ts';
+
+// The assistant recites a script compiled from what each page publishes:
+// the Personal record on About, the FAQ markdown on the FAQ page. These
+// tests pin that the age is computed from the birth date at ask time, that
+// an unpublished fact is never recited, and that the bar actually uses it.
+
+const root = new URL('..', import.meta.url).pathname;
+const now = new Date('2026-12-14T12:00:00Z');
+
+test('the age is the birth date counted to the clock, not a typed number', () => {
+  const entry = ageLine('1995-12-20');
+  assert.equal(recite(entry, now), 'Pau Kim was born on December 20, 1995 and is 30 years old.');
+  // The birthday boundary: one day before, one day after.
+  assert.match(recite(entry, new Date('2026-12-19T12:00:00Z')), /30 years old/);
+  assert.match(recite(entry, new Date('2026-12-20T12:00:00Z')), /31 years old/);
+  assert.equal(ageOn('1995-12-20', now), 30);
+});
+
+test('the record script recites only what the record publishes', () => {
+  const published = recordLines({ fullName: 'Pau Kim', livesIn: 'United States of America' });
+  assert.deepEqual(published.map((entry) => entry.id), ['age', 'lives-in', 'name']);
+  // No birth date published: the age is said to be unknown, never guessed.
+  const unknown = matchScript('how old is pau kim', { path: '/about/', lines: published });
+  assert.match(unknown?.text ?? '', /does not publish a birth date/);
+  assert.doesNotMatch(unknown?.text ?? '', /years old/);
+  assert.match(matchScript('where does pau live', { path: '/about/', lines: published })?.text ?? '', /United States/);
+
+  const full = recordLines({
+    fullName: 'Pau Kim',
+    bornOn: '1995-12-20',
+    bornIn: 'Myanmar',
+    livesIn: 'United States of America',
+    family: ['Father', 'Mother'],
+    siblings: 6,
+  });
+  const ids = full.map((entry) => entry.id);
+  for (const id of ['age', 'born-in', 'lives-in', 'name', 'family']) assert.ok(ids.includes(id), id);
+  const family = matchScript('does pau have siblings', { path: '/about/', lines: full });
+  assert.match(family?.text ?? '', /6 siblings/);
+});
+
+test('an empty income ledger is not recited', () => {
+  const lines = recordLines({ fullName: 'Pau Kim', livesIn: 'USA', income: [] });
+  assert.ok(!lines.some((entry) => entry.id === 'income'));
+  const paid = recordLines({
+    fullName: 'Pau Kim',
+    livesIn: 'USA',
+    income: [
+      { kind: 'salary', source: 'Acme', amount: 120000, currency: 'USD', cadence: 'year' },
+    ],
+  });
+  const income = matchScript('what is the salary', { path: '/about/', lines: paid });
+  assert.match(income?.text ?? '', /\$120,000 a year/);
+});
+
+test('a fact is matched by whole words, and a coincidence is ignored', () => {
+  const script: PageScript = {
+    path: '/about/',
+    lines: [line('lives-in', 'record', ['where does he live', 'live'], 'Pau Kim lives in the USA.')],
+  };
+  assert.equal(matchScript('where does he live', script)?.id, 'lives-in');
+  assert.equal(matchScript('do you like liver', script), null);
+  assert.equal(matchScript('what is goal-loop', script), null);
+});
+
+test('the FAQ page script is its own markdown', () => {
+  const lines = faqLines(readFileSync(join(root, 'content/faq.md'), 'utf8'));
+  assert.ok(lines.length >= 5);
+  assert.equal(lines[0].origin, 'faq');
+  const open = matchScript('are you open to work', { path: '/faq/', lines });
+  assert.ok(open);
+  assert.match(open.text, /junior automation role/);
+});
+
+test('converse recites the page script before generic matching', () => {
+  const script: PageScript = {
+    path: '/about/',
+    lines: [ageLine('1995-12-20'), line('name', 'record', ['full name'], 'The full name is Pau Kim.')],
+  };
+  const answer = converse('how old is pau kim', [], { script, now });
+  assert.equal(answer.text, 'Pau Kim was born on December 20, 1995 and is 30 years old.');
+  assert.ok(answer.steps.some((step) => step.title === 'Read the page script'));
+
+  // No script, no recitation: the bar never invents a fact.
+  const bare = converse('how old is pau kim', [], { now });
+  assert.doesNotMatch(bare.text, /years old/);
+});

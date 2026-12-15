@@ -1,18 +1,23 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../shared/layout/Base.astro';
-import { AboutRecord } from '../features/about';
+import { AboutRecord, recordLines } from '../features/about';
 
 const entry = await getEntry('about', 'about');
 if (!entry) throw new Error('About entry not found');
 const record = await getEntry('record', 'record');
 if (!record) throw new Error('Record entry not found');
 const { Content } = await render(entry);
+
+// The script the Prompt bar recites on this page: compiled from the same
+// record the page renders, so the assistant and the page cannot disagree.
+const script = { path: Astro.url.pathname, lines: recordLines(record.data) };
 ---
 
 <Base
   title="About"
   description="About Pau Kim: personal record, early-career automation work, and how he chooses models."
+  script={script}
 >
   <h1>About</h1>
   <AboutRecord {...record.data} />

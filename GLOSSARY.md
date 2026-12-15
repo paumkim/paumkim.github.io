@@ -83,6 +83,10 @@ Do NOT call it: local-documentation download, docs API, hosted docs
 Canonical: Personal record
 Do NOT call it: bio table, infobox, profile card, resume header
 
+### The facts a page compiles for the Prompt bar at build time, recited before generic matching
+Canonical: Page script
+Do NOT call it: prompt payload, knowledge blob, canned answers
+
 ### The salary and project entries behind the Personal record's derived figures, written by the Income CLI
 Canonical: Income ledger
 Do NOT call it: salary field, earnings table, budget

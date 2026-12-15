@@ -1,15 +1,24 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../shared/layout/Base.astro';
+import { faqLines } from '../shared/prompt/page-script';
 
 const entry = await getEntry('faq', 'faq');
 if (!entry) throw new Error('FAQ entry not found');
 const { Content } = await render(entry);
+
+// The Prompt bar recites this page's own answers: the markdown is the
+// script, so editing an answer updates the page and the assistant together.
+const script = {
+  path: Astro.url.pathname,
+  lines: faqLines(entry.body ?? ''),
+};
 ---
 
 <Base
   title="FAQ"
   description="Short answers about Pau Kim's work, availability, and contact."
+  script={script}
 >
   <h1>FAQ</h1>
   <article class="prose">

@@ -31,6 +31,7 @@ import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
+import { matchScript, recite, type PageScript } from './page-script.ts';
 import {
   resolveTheme,
   themeGuidance,
@@ -60,6 +61,8 @@ export interface ConverseOptions extends Knowledge {
   now?: Date;
   /** The theme currently on, so "toggle the theme" flips instead of guessing. */
   theme?: Theme;
+  /** The script compiled for this page: every fact it states, recited. */
+  script?: PageScript;
 }
 
 /** What the decision script returns before the trace is attached. */
@@ -140,6 +143,18 @@ function decide(
     const now = options.now ?? new Date();
     record('Read the device clock', now.toISOString());
     return { fallback: false, text: timeAnswer(now, { prompt: text }) };
+  }
+
+  // The page's own script: facts stated on the page ("how old is Pau Kim"
+  // from the Personal record) are recited before generic content matching,
+  // so the answer is the page's answer, not a keyword coincidence.
+  if (options.script) {
+    const entry = matchScript(text, options.script);
+    if (entry) {
+      record('Read the page script', `${entry.origin} · ${entry.id}`);
+      const now = options.now ?? new Date();
+      return { fallback: false, text: recite(entry, now) };
+    }
   }
 
   // Arithmetic ("what is one plus one", "1+1") is parsed and computed here,
