@@ -49,6 +49,36 @@ test('a model question about the bar is a self report, not model-choice advice',
   }
 });
 
+test('small talk only answers when the prompt is about the bar', () => {
+  // A prompt with another subject keeps that subject: the help, mood, and
+  // identity lines are for questions about the bar itself, not for any prompt
+  // that happens to contain one of their words.
+  for (const prompt of [
+    'help me choose a model',
+    'what do you know about goal-loop',
+    'how are you open to work',
+    'is pau a person',
+    'who is a person i can contact',
+  ]) {
+    assert.equal(smallTalk(prompt), null, prompt);
+  }
+  // The bare forms are still about the bar.
+  for (const prompt of [
+    'help',
+    'can you help',
+    'what can you do',
+    'what do you know',
+    'how are you',
+    'am i talking to a human',
+    'is this a person',
+  ]) {
+    assert.notEqual(smallTalk(prompt), null, prompt);
+  }
+  assert.match(converse('help me choose a model', [], options).text, /Script first|choose by task role/);
+  assert.match(converse('how are you open to work', [], options).text, /junior automation role/);
+  assert.match(converse('who is a person i can contact', [], options).text, /paukim\.portfolio@gmail\.com/);
+});
+
 test('model-choice questions about the work stay work answers', () => {
   assert.equal(smallTalk('how do you choose models?'), null);
   assert.equal(smallTalk('what are you working on?'), null);

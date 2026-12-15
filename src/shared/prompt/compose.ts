@@ -35,18 +35,34 @@ const GREETING = /^(?:hi|hello|hey|yo|hola|good (?:morning|afternoon|evening))\b
 
 /**
  * Questions about the bar itself: whether it is a person or a model, and what
- * it is. The model phrasings are anchored to the whole prompt, so a work
- * question ("how do you choose models", "what are you working on") is not
- * answered as a self report.
+ * it is. Every phrasing is anchored to the prompt's own subject, so a work
+ * question ("how do you choose models", "what are you working on") or a
+ * question about someone else ("is pau a person", "who is a person i can
+ * contact") is not answered as a self report.
  */
+const SELF = '(?:real person|human|a person|an? (?:language )?(?:ai|bot|robot|model|llm))';
+
 const ASKS_ABOUT_ITSELF = new RegExp(
   [
-    '\\b(?:real person|human|a person|are you (?:an? )?(?:language )?(?:ai|bot|robot|model|llm))\\b',
+    `\\bare you (?:an? )?${SELF}\\b`,
+    `\\bam i (?:talking|speaking|chatting) (?:to|with) (?:an? )?${SELF}\\b`,
+    `\\bis (?:this|it) (?:an? )?${SELF}\\b`,
     '^(?:what|which) (?:model|llm|ai) (?:are you|do you use|is this)$',
     '^do you use (?:a |an )?(?:language )?model$',
     '^what are you$',
   ].join('|'),
 );
+
+/**
+ * Mood and help are about the bar only when the whole prompt is: a prompt
+ * that carries another subject ("help me choose a model", "how are you open
+ * to work", "what do you know about goal-loop") keeps that subject.
+ */
+const ASKS_HOW_IT_IS =
+  /^(?:how are you(?: doing)?|how s it going|what s up|how do you feel)(?: today| right now| this morning| lately)?$/;
+
+const ASKS_FOR_HELP =
+  /^(?:(?:can|could|would|will) you |do you have )?(?:help(?: me)?|what can you do|what do you know|what are the commands|commands?)(?: (?:here|please|with that))?$/;
 
 const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
@@ -55,12 +71,12 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
       'I am not a person: I am a small script running in your browser, answering from what this site says about Pau. No model, no server, no network.',
   },
   {
-    pattern: /\b(?:how are you|how are you doing|how s it going|what s up|how do you feel)\b/,
+    pattern: ASKS_HOW_IT_IS,
     reply:
       'I have no mood to report, but the conversation is going fine. What would you like to know about my work?',
   },
   {
-    pattern: /\b(?:what can you do|what do you know|help|commands?)\b/,
+    pattern: ASKS_FOR_HELP,
     reply:
       'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. I also know which page you are on, the local time from your device, do arithmetic exactly and show the steps (1+1, 15% of 80, sqrt 16), switch this site between light and dark mode, and play a small joke on the page if you say “tilt” or “barrel roll” (“reset” undoes it). Anything I do not know goes to email.',
   },
