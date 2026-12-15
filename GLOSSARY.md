@@ -102,3 +102,7 @@ Do NOT call it: payroll script, salary editor
 ### One day-of-year event shown as a quiet line on that day, from content/celebrations.json
 Canonical: Celebration
 Do NOT call it: birthday popup, confetti, banner, event card
+
+### The grammatical form of a prompt (greeting, yes/no, wh-question, imperative, negation) and the subject phrase it carries
+Canonical: Prompt shape
+Do NOT call it: intent, syntax tree, NLU, part-of-speech tag

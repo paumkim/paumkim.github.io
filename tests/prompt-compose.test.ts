@@ -83,3 +83,25 @@ test('the conversation fallback uses the generated topics', () => {
   assert.match(result.text, /goal-loop/);
   assert.match(result.text, /paukim\.portfolio@gmail\.com/);
 });
+
+test('a greeting with a question is greeted once, then answered', () => {
+  const text = composeReply('hi, are you open to work?', 'Yes. I am open to a junior role.');
+  assert.match(text, /^Hello\. Yes\./);
+});
+
+test('a fallback names the subject it could not answer from the prompt', () => {
+  const text = fallbackReply({ prompt: 'what is the airspeed of an unladen swallow?' });
+  assert.match(text, /nothing about “airspeed of an unladen swallow”/);
+});
+
+test('a fallback does not echo noise as a subject', () => {
+  assert.doesNotMatch(fallbackReply({ prompt: 'zzz' }), /nothing about/);
+});
+
+test('a fallback offers the topic the prompt came closest to first', () => {
+  const text = fallbackReply({
+    prompt: 'model lab field notes',
+    topics: ['goal-loop', 'Model Lab', 'This site'],
+  });
+  assert.match(text, /talk about Model Lab, goal-loop, or This site/);
+});
