@@ -1204,6 +1204,21 @@
       "submittedAt": "2026-12-15T19:02:00Z",
       "mergedAt": "2026-12-15T19:02:04Z",
       "mergedInto": "dev"
+    },
+    "prompt-repeat-honesty": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/procedural.ts,src/shared/prompt/conversation.ts,tests/prompt-procedural.test.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/prompt-repeat-honesty",
+      "worktree": "worktree/wt-prompt-repeat-honesty",
+      "status": "done",
+      "createdAt": "2026-12-15T19:12:09Z",
+      "activityAt": "2026-12-15T19:16:19Z",
+      "activity": "submitted prompt-repeat-honesty — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T19:12:09Z",
+      "submittedAt": "2026-12-15T19:16:19Z",
+      "mergedAt": "2026-12-15T19:16:23Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
