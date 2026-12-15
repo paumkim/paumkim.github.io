@@ -323,6 +323,15 @@ function decide(
       record('Repeated the last exchange');
       return { fallback: false, text: repeated };
     }
+    // Nothing to repeat yet: do not answer a word in the request as content.
+    // A recall phrasing ("what did you say") still gets the recall answer.
+    if (!isRecall(text)) {
+      record('Looked for the last exchange', 'there is nothing to repeat yet');
+      return {
+        fallback: false,
+        text: 'There is nothing to repeat yet: ask me something first.',
+      };
+    }
   }
 
   // "What was the second question?" picks one turn; a plain "what have I
@@ -334,6 +343,16 @@ function decide(
       return {
         fallback: false,
         text: `You asked: “${picked.prompt}”\n\nI answered: ${picked.reply || '(no answer yet)'}`,
+      };
+    }
+    if (isOrdinalRecall(text) && !isRecall(text)) {
+      record('Recalled a turn', 'no earlier question matched');
+      return {
+        fallback: false,
+        text:
+          turns.length === 0
+            ? 'You have not asked me anything yet, so there is no earlier question to pick.'
+            : `I only have ${turns.length} earlier question${turns.length === 1 ? '' : 's'} to pick from.`,
       };
     }
     if (isRecall(text)) {
