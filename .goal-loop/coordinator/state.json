@@ -650,6 +650,21 @@
       "submittedAt": "2026-12-15T07:53:15Z",
       "mergedAt": "2026-12-15T07:53:37Z",
       "mergedInto": "dev"
+    },
+    "gitignore-approvals": {
+      "agent": "subq-savant",
+      "paths": ".gitignore",
+      "branch": "wt/gitignore-approvals",
+      "worktree": "worktree/wt-gitignore-approvals",
+      "status": "done",
+      "createdAt": "2026-12-15T07:55:09Z",
+      "activityAt": "2026-12-15T07:55:23Z",
+      "activity": "submitted gitignore-approvals — awaiting merge",
+      "session": "ses_d87849a2dffenGMAaRMrIYDx85",
+      "sessionAt": "2026-12-15T07:55:09Z",
+      "submittedAt": "2026-12-15T07:55:23Z",
+      "mergedAt": "2026-12-15T07:55:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
