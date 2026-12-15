@@ -1174,6 +1174,21 @@
       "submittedAt": "2026-12-15T18:35:00Z",
       "mergedAt": "2026-12-15T18:35:03Z",
       "mergedInto": "dev"
+    },
+    "slug-reads-as-words": {
+      "agent": "build",
+      "paths": "src/shared/prompt/memory.ts,src/shared/prompt/responder.ts,src/shared/prompt/links.ts,tests/prompt-knowledge.test.ts,tests/prompt-conversation.test.ts,src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts",
+      "branch": "wt/slug-reads-as-words",
+      "worktree": "worktree/wt-slug-reads-as-words",
+      "status": "done",
+      "createdAt": "2026-12-15T18:42:41Z",
+      "activityAt": "2026-12-15T18:50:11Z",
+      "activity": "submitted slug-reads-as-words — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T18:42:41Z",
+      "submittedAt": "2026-12-15T18:50:11Z",
+      "mergedAt": "2026-12-15T18:50:14Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
