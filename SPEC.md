@@ -205,7 +205,9 @@ content is hidden. Adding an event is one JSON entry.
 - [x] Multi-operation answers show the working: the expression is reduced one
   real operation at a time ("2 * (3 + 4)" → "2 * 7" → "14"), in operation
   order, not a script written after the fact. A one-operation answer stays one
-  line ("1 + 1 = 2").
+  line ("1 + 1 = 2"). A value printed in exponent notation ("1e-20",
+  "1.18059162072e+21") reads back as arithmetic, so every printed line can be
+  pasted in and checked.
 - [x] "step by step", "explain", "show your work", or "why?" forces the full
   working, even for one operation; "why?" after a calculation redoes that
   calculation. A steps request with its own topic ("explain goal-loop") is not
