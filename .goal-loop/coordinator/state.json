@@ -710,6 +710,21 @@
       "submittedAt": "2026-12-15T08:48:14Z",
       "mergedAt": "2026-12-15T08:48:18Z",
       "mergedInto": "dev"
+    },
+    "sitemap-base-path": {
+      "agent": "build",
+      "paths": "script,tests",
+      "branch": "wt/sitemap-base-path",
+      "worktree": "worktree/wt-sitemap-base-path",
+      "status": "done",
+      "createdAt": "2026-12-15T09:01:31Z",
+      "activityAt": "2026-12-15T09:03:28Z",
+      "activity": "submitted sitemap-base-path — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T09:01:31Z",
+      "submittedAt": "2026-12-15T09:03:28Z",
+      "mergedAt": "2026-12-15T09:03:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
