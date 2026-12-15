@@ -63,6 +63,10 @@ Do NOT call it: server time, geolocated time, timezone lookup
 Canonical: Prompt tool
 Do NOT call it: command, action, side effect, theme button
 
+### The real decisions a reply took, recorded in order and shown collapsed above it
+Canonical: Thought block
+Do NOT call it: chain of thought, reasoning tokens, scratch pad, hidden prompt
+
 ### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
 Canonical: Local docs
 Do NOT call it: local-documentation download, docs API, hosted docs
