@@ -1,0 +1,107 @@
+---
+import {
+  ageOn,
+  formatBirthday,
+  formatMoney,
+  summarizeIncome,
+  type IncomeEntry,
+} from './record';
+
+interface Props {
+  fullName: string;
+  bornOn: string;
+  bornIn: string;
+  livesIn: string;
+  family: string[];
+  siblings: number | null;
+  marriage: string | null;
+  children: string | null;
+  income: IncomeEntry[];
+  /** Build time by default: the age is as of this deploy. */
+  now?: Date;
+}
+
+const {
+  fullName,
+  bornOn,
+  bornIn,
+  livesIn,
+  family,
+  siblings,
+  marriage,
+  children,
+  income,
+  now = new Date(),
+} = Astro.props;
+
+const age = ageOn(bornOn, now);
+const birthday = formatBirthday(bornOn);
+const summary = summarizeIncome(income);
+const notListed = 'Not listed yet';
+---
+
+<section class="record" aria-labelledby="record-title">
+  <div class="record-head">
+    <h2 id="record-title">Personal record</h2>
+    <p>Published by me. Only what is listed here is public.</p>
+  </div>
+  <dl>
+    <div class="record-row">
+      <dt>Full name</dt>
+      <dd>{fullName}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Born</dt>
+      <dd><time datetime={bornOn}>{birthday}</time> · age {age}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Born in</dt>
+      <dd>{bornIn}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Lives in</dt>
+      <dd>{livesIn}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Family</dt>
+      <dd>{family.length > 0 ? family.join(', ') : notListed}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Siblings</dt>
+      <dd>{siblings ?? notListed}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Marriage</dt>
+      <dd>{marriage ?? notListed}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Children</dt>
+      <dd>{children ?? notListed}</dd>
+    </div>
+    <div class="record-row">
+      <dt>Income</dt>
+      <dd>
+        {
+          summary.empty ? (
+            'None at the moment'
+          ) : (
+            <ul class="record-income">
+              {summary.totals.map((total) => (
+                <li class="record-income-total">
+                  ≈ {formatMoney(total.annual, total.currency)} a year · ≈{' '}
+                  {formatMoney(total.monthly, total.currency)} a month
+                </li>
+              ))}
+              {income.map((entry) => (
+                <li class="record-income-entry">
+                  {entry.source} · {formatMoney(entry.amount, entry.currency)} /{' '}
+                  {entry.cadence}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+</section>

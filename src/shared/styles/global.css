@@ -525,6 +525,77 @@ a[target="_blank"]::after {
   margin-bottom: 0.25rem;
 }
 
+/* Personal record on the About page: a compact document table, hairline
+   rows, no card or shadow. Labels stay quiet; values carry the data. */
+.record {
+  margin: 0 0 2.75rem;
+}
+
+.record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.record-head h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.record-head p {
+  margin: 0;
+  color: var(--gray);
+  font-size: 0.8125rem;
+}
+
+.record dl {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.record-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.record dt {
+  color: var(--gray);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.record dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.record dd time,
+.record-income-total {
+  font-variant-numeric: tabular-nums;
+}
+
+.record-income {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-income-entry {
+  color: var(--gray);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 40rem) {
   .hero-status {
     font-size: 0.75rem;
@@ -677,6 +748,7 @@ a[target="_blank"]::after {
   .prose h2,
   .resume h2,
   .resume h3,
+  .record-row,
   .principles li,
   .offers li,
   .pull-quote {

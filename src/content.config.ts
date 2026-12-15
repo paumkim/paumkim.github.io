@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const projects = defineCollection({
@@ -25,4 +25,28 @@ const privacy = defineCollection({
   loader: glob({ pattern: 'privacy.md', base: './content' }),
 });
 
-export const collections = { projects, faq, about, privacy };
+const record = defineCollection({
+  loader: file('content/record.json'),
+  schema: z.object({
+    fullName: z.string(),
+    bornOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    bornIn: z.string(),
+    livesIn: z.string(),
+    family: z.array(z.string()).default([]),
+    siblings: z.number().int().nonnegative().nullable().default(null),
+    marriage: z.string().nullable().default(null),
+    children: z.string().nullable().default(null),
+    income: z
+      .array(
+        z.object({
+          source: z.string(),
+          amount: z.number().nonnegative(),
+          currency: z.string().length(3).default('USD'),
+          cadence: z.enum(['day', 'week', 'month', 'year']).default('year'),
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { projects, faq, about, privacy, record };
