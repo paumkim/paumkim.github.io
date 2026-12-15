@@ -290,6 +290,21 @@
       "submittedAt": "2026-12-15T00:10:38Z",
       "mergedAt": "2026-12-15T00:10:42Z",
       "mergedInto": "dev"
+    },
+    "agents-page": {
+      "agent": "subq-savant",
+      "paths": "src/pages,content,SPEC.md,GLOSSARY.md,public,src/shared/layout/Base.astro,tests/agents-page.test.ts",
+      "branch": "wt/agents-page",
+      "worktree": "worktree/wt-agents-page",
+      "status": "done",
+      "createdAt": "2026-12-15T01:25:43Z",
+      "activityAt": "2026-12-15T01:31:43Z",
+      "activity": "submitted agents-page — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T01:25:43Z",
+      "submittedAt": "2026-12-15T01:31:43Z",
+      "mergedAt": "2026-12-15T01:32:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
