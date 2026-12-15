@@ -138,6 +138,11 @@ function seedOf(input: AssembleInput): string {
 function frameFor(input: AssembleInput, seed: string): string | null {
   const last = lastTurn(input.turns ?? []);
   if (!last) return null;
+  // A frame promises something more. When the fact is already in the last
+  // reply (the same prompt asked twice), there is nothing more to promise.
+  const said = normalize(last.reply);
+  const alreadySaid = (line: string) => ` ${said} `.includes(` ${normalize(line)} `);
+  if (sentences(input.reply).some(alreadySaid)) return null;
   if (last.fallback) return seededPick(FRAMES.afterFallback, seed, 'frame:fallback');
   const known = new Set(sentences(input.replies.join(' ')).map((line) => normalize(line)));
   if (sentences(last.reply).some((line) => known.has(normalize(line)))) {
@@ -152,10 +157,12 @@ function supportFor(input: AssembleInput, seed: string): string | null {
   if (own.length > 1) return null;
   const said = new Set(normalize(input.reply).split(' '));
   const seen = new Set(own.map((line) => normalize(line)));
+  // Support already stated in the last reply is not support any more.
+  const lastSaid = normalize(lastTurn(input.turns ?? [])?.reply ?? '');
   const candidates: string[] = [];
   for (const line of sentences(input.replies.join(' '))) {
     const key = normalize(line);
-    if (seen.has(key)) continue;
+    if (seen.has(key) || ` ${lastSaid} `.includes(` ${key} `)) continue;
     seen.add(key);
     const fresh = key
       .split(' ')

@@ -241,6 +241,29 @@ test('the same prompt again is answered another way when it can be', () => {
   assert.notEqual(again.text, first.text);
 });
 
+test('a repeated prompt still varies when the first answer was decorated', () => {
+  const options = { links, topics: generated.topics, intents: generated.intents };
+  const first = converse('this site', [], options);
+  const again = converse(
+    'this site',
+    [{ index: 0, prompt: 'this site', reply: first.text, fallback: false }],
+    options,
+  );
+  assert.match(again.text, /^More on that: /);
+  assert.ok(!first.text.includes(again.text.replace(/^More on that: /, '')));
+});
+
+test('a repeated prompt with nothing new does not promise more', () => {
+  const options = { links, topics: generated.topics, intents: generated.intents };
+  const first = converse('model lab', [], options);
+  const again = converse(
+    'model lab',
+    [{ index: 0, prompt: 'model lab', reply: first.text, fallback: false }],
+    options,
+  );
+  assert.doesNotMatch(again.text, /^(?:More on that|On the same subject): /);
+});
+
 test('that link still resolves to the last real topic after an unrelated turn', () => {
   const history = transcript(
     ['Tell me about goal-loop', 'A workspace generator.'],

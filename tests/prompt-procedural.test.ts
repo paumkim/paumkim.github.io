@@ -125,6 +125,45 @@ test('the validator names words the palette does not have', () => {
   assert.deepEqual(groundingGaps('don t worry', ['worry']), ['don']);
 });
 
+test('a frame continues a reply on the same subject', () => {
+  const assembled = assembleReply({
+    prompt: 'model lab',
+    reply: 'Field notes.',
+    replies: ['Many models.', 'Field notes.'],
+    turns: [{ index: 0, prompt: 'model lab', reply: 'Many models.', fallback: false }],
+  });
+  assert.deepEqual(assembled.moves, ['frame', 'fact']);
+  assert.match(assembled.text, /^(?:More on that|On the same subject): Field notes\.$/);
+});
+
+test('no frame when the fact was already said', () => {
+  const assembled = assembleReply({
+    prompt: 'model lab',
+    reply: 'Many models.',
+    replies: ['Many models.', 'Field notes.'],
+    turns: [{ index: 0, prompt: 'model lab', reply: 'Many models.', fallback: false }],
+  });
+  assert.deepEqual(assembled.moves, ['fact']);
+});
+
+test('support already said is not repeated', () => {
+  const assembled = assembleReply({
+    prompt: 'model lab',
+    reply: 'Many models tested on real tasks.',
+    replies: ['Many models tested on real tasks.', 'Field notes come from long sessions.'],
+    turns: [
+      {
+        index: 0,
+        prompt: 'model lab',
+        reply:
+          'Many models tested on real tasks. Beyond that: Field notes come from long sessions.',
+        fallback: false,
+      },
+    ],
+  });
+  assert.deepEqual(assembled.moves, ['fact']);
+});
+
 test('every generated fact assembles inside its palette', () => {
   for (const intent of generated.intents) {
     for (const reply of intent.replies) {
