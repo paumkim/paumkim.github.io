@@ -235,6 +235,23 @@ export function privacyIntents(
     });
   }
 
+  // The Email bullet's label is the mail link's name, so no section intent can
+  // keep "email" as a keyword. Its promise ("I use them only to reply") is
+  // still a real answer: it becomes its own intent under the reader's phrase
+  // "with my email", while plain "email" keeps reaching the mail link.
+  const emailBullet = [...sections(source).values()]
+    .flatMap((text) => text.split('\n'))
+    .map((line) => line.trim().match(/^-\s+\*\*Email\.?\*\*\s*(.+)$/))
+    .find((match) => match !== null);
+  if (emailBullet && !taken('with my email')) {
+    intents.push({
+      id: 'privacy-email',
+      origin: 'privacy',
+      keywords: ['with my email'],
+      replies: [firstSentence(emailBullet[1] ?? '', 400)],
+    });
+  }
+
   intents.unshift({
     id: 'privacy',
     origin: 'privacy',

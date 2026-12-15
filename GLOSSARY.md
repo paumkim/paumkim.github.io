@@ -107,6 +107,10 @@ Do NOT call it: birthday popup, confetti, banner, event card
 Canonical: Prompt shape
 Do NOT call it: intent, syntax tree, NLU, part-of-speech tag
 
+### A keyword phrase made only of stop words ("what do you do"): it opens a question but names no subject
+Canonical: Question frame
+Do NOT call it: stop phrase, filler question
+
 ### A reply assembled in layers from a seeded chooser and checked against its palette before it is shown
 Canonical: Procedural reply
 Do NOT call it: generative model, hallucination engine, template picker

@@ -129,7 +129,9 @@ export const intents: Intent[] = [
   },
   {
     id: 'this-site',
-    keywords: ['site', 'website', 'built this', 'astro', 'how did you make'],
+    // "deployed" is the reader's word for where the site runs; the reply
+    // names both hosts, so the deployment words belong to it.
+    keywords: ['site', 'website', 'built this', 'astro', 'how did you make', 'deploy', 'deployed', 'deployment'],
     replies: [
       'This site is static Astro served from Cloudflare Workers, with GitHub Pages as the fallback: content collections for projects, a light and dark theme, and this prompt bar. No backend, so every answer here comes from a fixed script.',
     ],
@@ -205,6 +207,10 @@ export function vocabulary(list: Intent[]): Set<string> {
  * to the longer exact word ("cookies" over "site"): a longer word is the more
  * specific evidence. A phrase hit is specific by itself, so ties there and
  * between equally long words keep the intent order.
+ *
+ * A phrase made only of stop words is a question frame ("what do you do"), not
+ * a subject: it scores as one exact hit, so the prompt's real subject can
+ * outrank it ("what do you do with my email" is about email).
  */
 export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMatch[] {
   const all = [...intents, ...(knowledge.intents ?? [])];
@@ -222,7 +228,8 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
       const phraseKeyword = normalize(keyword);
       if (phraseKeyword.includes(' ')) {
         if (hasPhrase(normalized, phraseKeyword)) {
-          score += 3;
+          const frame = phraseKeyword.split(' ').every((word) => STOP_WORDS.has(word));
+          score += frame ? 2 : 3;
           phrase = true;
         }
         continue;

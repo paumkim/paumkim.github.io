@@ -435,3 +435,14 @@ test('a hosting question falls through to the hosting answer', () => {
   assert.match(result.text, /hosted on Cloudflare Workers/);
   assert.match(result.text, /GitHub Pages as the fallback/);
 });
+
+test('a deploy question is a hosting question, not a missing link', () => {
+  // "where is" opens link handling, but "deployed" asks where the site runs:
+  // the this-site answer names both hosts and must not be lost to the
+  // missing-link reply.
+  const result = converse('where is the site deployed', [], generated);
+  assert.equal(result.fallback, false);
+  assert.doesNotMatch(result.text, /do not have a link/);
+  assert.match(result.text, /Cloudflare Workers/);
+  assert.match(result.text, /GitHub Pages as the fallback/);
+});
