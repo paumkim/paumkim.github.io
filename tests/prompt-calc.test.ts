@@ -46,6 +46,26 @@ test('roots, percents, and word operators', () => {
   assert.equal(calcAnswer('7 squared')?.value, 49);
 });
 
+test('a question frame does not hide the arithmetic', () => {
+  // The same expression with a wrapper around it is still the same math.
+  assert.equal(calcAnswer('what is the square root of 16')?.value, 4);
+  assert.equal(calcAnswer('what is the sqrt of 16')?.value, 4);
+  assert.equal(calcAnswer('the square root of 16')?.value, 4);
+  assert.equal(calcAnswer('what is the value of 2 plus 2')?.value, 4);
+  assert.equal(calcAnswer('what is the result of 2 plus 2')?.value, 4);
+  // A trailing request for the answer is not part of the expression.
+  assert.equal(calcAnswer('2 plus 2 equals')?.value, 4);
+  assert.equal(calcAnswer('2 plus 2 is what')?.value, 4);
+  assert.equal(calcAnswer('what is 2 plus 2 equal to')?.value, 4);
+  // "negative" is a sign, not a word to drop.
+  assert.equal(calcAnswer('negative five plus three')?.value, -2);
+  assert.equal(calcAnswer('5 plus negative 3')?.value, 2);
+  // The wrapper alone is not a calculation.
+  assert.equal(calcAnswer('what is'), null);
+  assert.equal(calcAnswer('equals'), null);
+  assert.equal(calcAnswer('what is equals'), null);
+});
+
 test('exact results are grouped and floats are trimmed', () => {
   assert.equal(formatValue(1000000), '1,000,000');
   assert.equal(formatValue(-1234.5), '-1,234.5');

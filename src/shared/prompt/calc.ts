@@ -74,7 +74,7 @@ export function stripStepsRequest(prompt: string): string {
 
 /** A leading phrase that says "this is a calculation", stripped before reading. */
 const FRAME =
-  /^(?:what(?: s| is)?(?: the answer to)?|whats|calculate|compute|how much is|evaluate|solve|calc|do the math)\s+/;
+  /^(?:what(?: s| is)?(?: the (?:answer|value|result)(?: to| of)?)?|whats|calculate|compute|how much is|evaluate|solve|calc|do the math)\s+/;
 
 /** Word operators, longest phrase first so "percent of" beats "percent". */
 const WORD_OPS: [RegExp, string][] = [
@@ -85,7 +85,8 @@ const WORD_OPS: [RegExp, string][] = [
   [/\bplus\b/g, '+'],
   [/\bminus\b/g, '-'],
   [/\bmodulo\b|\bmod\b/g, '%'],
-  [/\bsquare root of\b|\bsqrt\b/g, ' sqrt '],
+  [/(?:\bthe )?\bsquare root of\b|(?:\bthe )?\bsqrt(?: of)?\b/g, ' sqrt '],
+  [/\bnegative\b/g, '-'],
   [/\bpercent of\b/g, '/100*'],
   [/\bpercent\b/g, '/100'],
   [/\bsquared\b/g, '^2'],
@@ -200,6 +201,9 @@ export function readExpression(prompt: string): string | null {
     .trim();
 
   if (FRAME.test(text)) text = text.replace(FRAME, '');
+  // A trailing request for the answer ("2 plus 2 equals", "2 plus 2 is what")
+  // is not part of the expression.
+  text = text.replace(/\s+is\s+what$/, '').replace(/\s+(?:equal(?:s| to)?|is)$/, '');
   text = text.replace(/^=\s*/, '').replace(/[\s=?]+$/, '').trim();
 
   // "20% of 50" is a share, not modulo; a lone "%" stays modulo.
