@@ -243,7 +243,8 @@ content is hidden. Adding an event is one JSON entry.
   "plus" is arithmetic before it is a conjunction, so it separates only when no
   stronger separator already did). A part that matches nothing
   is left out, never padded with a fallback, and each part stays whole, so nothing is
-  invented to join them; a steps request inside a part keeps its working. A part that
+  invented to join them; when only one part matched, its answer (and its tool) stands
+  instead of the whole prompt falling back; a steps request inside a part keeps its working. A part that
   asks for the theme or a page play is answered by that tool, not by a keyword
   coincidence: one tool per reply is applied, a second request gets guidance instead,
   and a clear part never clears the transcript mid-answer.
