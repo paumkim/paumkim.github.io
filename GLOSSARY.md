@@ -106,3 +106,7 @@ Do NOT call it: birthday popup, confetti, banner, event card
 ### The grammatical form of a prompt (greeting, yes/no, wh-question, imperative, negation) and the subject phrase it carries
 Canonical: Prompt shape
 Do NOT call it: intent, syntax tree, NLU, part-of-speech tag
+
+### A reply assembled in layers from a seeded chooser and checked against its palette before it is shown
+Canonical: Procedural reply
+Do NOT call it: generative model, hallucination engine, template picker

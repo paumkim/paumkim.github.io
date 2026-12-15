@@ -154,3 +154,12 @@ test('that link still resolves to the last real topic after an unrelated turn', 
   const result = converse('give me that link', history, { links, topics: generated.topics });
   assert.equal(result.href, '/work/goal-loop/');
 });
+
+test('a reply after a fallback is framed from the transcript', () => {
+  const history: Turn[] = [{ index: 0, prompt: 'zzz', reply: 'No match.', fallback: true }];
+  const result = converse('who are you', history, { links });
+  assert.match(result.text, /^(?:That one I can answer|This one I can): (?:I am )?Pau Kim/);
+  assert.ok(result.steps.some((step) => step.title === 'Assembled the reply'));
+  assert.equal(converse('who are you', history, { links }).text, result.text);
+  assert.notEqual(converse('who are you', [], { links }).text, result.text);
+});

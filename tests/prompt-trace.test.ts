@@ -17,10 +17,12 @@ test('the trace records the real path for a content match', () => {
   assert.deepEqual(titles, [
     'Read the prompt',
     'Matched the site content',
+    'Assembled the reply',
     'Attached the project page',
   ]);
   assert.match(result.steps[1].detail ?? '', /intent “project-goal-loop”/);
-  assert.match(result.steps[2].detail ?? '', /\/work\/goal-loop\//);
+  assert.match(result.steps[2].detail ?? '', /fact/);
+  assert.match(result.steps[3].detail ?? '', /\/work\/goal-loop\//);
 });
 
 test('the trace records a theme request as a change, not a search', () => {
