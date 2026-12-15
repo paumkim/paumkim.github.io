@@ -7,7 +7,8 @@
  *
  * - a real horizontal gesture (trackpad swipe, shift+wheel) is left alone;
  * - a vertical wheel is turned into horizontal scroll while the row can move;
- * - at either edge the page keeps scrolling, so the row never traps the wheel;
+ * - at either edge the wheel is still consumed: the page under the row does
+ *   not jump while the reader is aiming at the starters;
  * - line and page deltas are converted to pixels.
  */
 
@@ -46,7 +47,8 @@ export function wheelScroll(event: WheelLike, state: ScrollState): WheelResult {
     event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? state.clientWidth : 1;
   const left = Math.min(max, Math.max(0, state.scrollLeft + event.deltaY * scale));
 
-  // At an edge there is nowhere to go: let the page scroll instead.
-  if (left === state.scrollLeft) return keep;
+  // At an edge there is nowhere to go, but the wheel was aimed here: consume
+  // it so the page does not scroll underneath.
+  if (left === state.scrollLeft) return { ...keep, prevent: true };
   return { left, prevent: true };
 }

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { wheelScroll } from '../src/shared/prompt/starter-row.ts';
 
 // The starter row scrolls sideways, so a mouse wheel over it should move it.
-// These tests pin the boundaries: horizontal gestures are left alone, the row
-// never traps the wheel at an edge, and nothing moves when nothing overflows.
+// These tests pin the boundaries: horizontal gestures are left alone, the
+// wheel is consumed while it is aimed at the row (even at an edge), and
+// nothing moves when nothing overflows.
 
 const overflowing = { scrollLeft: 40, scrollWidth: 400, clientWidth: 200 };
 
@@ -13,14 +14,14 @@ test('a vertical wheel scrolls the row sideways', () => {
   assert.deepEqual(result, { left: 70, prevent: true });
 });
 
-test('a wheel at either edge lets the page scroll instead', () => {
+test('a wheel at either edge is consumed instead of scrolling the page', () => {
   assert.deepEqual(wheelScroll({ deltaX: 0, deltaY: 30 }, { ...overflowing, scrollLeft: 200 }), {
     left: 200,
-    prevent: false,
+    prevent: true,
   });
   assert.deepEqual(wheelScroll({ deltaX: 0, deltaY: -30 }, { ...overflowing, scrollLeft: 0 }), {
     left: 0,
-    prevent: false,
+    prevent: true,
   });
 });
 
