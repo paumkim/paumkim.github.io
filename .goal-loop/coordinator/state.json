@@ -1099,6 +1099,21 @@
       "submittedAt": "2026-12-15T17:28:31Z",
       "mergedAt": "2026-12-15T17:28:34Z",
       "mergedInto": "dev"
+    },
+    "typo-real-word-guard": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,script,tests,SPEC.md,GLOSSARY.md,package.json",
+      "branch": "wt/typo-real-word-guard",
+      "worktree": "worktree/wt-typo-real-word-guard",
+      "status": "done",
+      "createdAt": "2026-12-15T17:45:30Z",
+      "activityAt": "2026-12-15T17:53:41Z",
+      "activity": "submitted typo-real-word-guard — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T17:45:30Z",
+      "submittedAt": "2026-12-15T17:53:41Z",
+      "mergedAt": "2026-12-15T17:53:45Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
