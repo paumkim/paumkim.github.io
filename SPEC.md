@@ -227,8 +227,10 @@ Run in the `wt-prompt-page-scripts` worktree for this revision:
 - [x] Built output spot-checked: `/about/` ships `data-prompt-script` with the
   record's facts (residence, name, and the age line saying no birth date is
   published), and `/faq/` ships one line per FAQ heading.
-- [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
-  prints the wiring step; no real boundary tool is wired yet.
+- [x] `npm run check:boundaries` exits 0 and enforces the slice rule: it reads the
+  import graph of `src/` and fails on a `shared -> feature/app`, `feature -> app`,
+  cross-feature-without-index, or `app -> feature internals` edge
+  (`tests/boundaries.test.ts` pins the policy, the reader, and the real tree).
 - [x] `npm run knowledge:check`: `generated-knowledge.ts is up to date`.
 - [x] Built output spot-checked: `/about/` renders "Full name: Pau Kim" and
   "Lives in: United States of America" directly under the record heading, with no

@@ -18,15 +18,19 @@ Hard rules. Follow these unless the current task explicitly overrides a rule.
    `script/check-boundaries.mjs` and any `check` script) and paste fresh output in the handoff.
 
 ## Boundary enforcement per stack
-Wire the real tool for the detected stack; `script/check-boundaries.mjs` prints the exact next step.
+`script/check-boundaries.mjs` is the check for this repo: it builds the import graph of `src/` and
+fails on any edge against the one-way rule (`app -> features -> shared`, cross-feature only via
+`index.ts`), with no extra dependency. A stack-specific tool is optional; if you add one, wire it
+here and keep the script as the fallback.
 
 | Stack | Tool | Where to configure |
 | --- | --- | --- |
-| TypeScript / JavaScript | `eslint-plugin-boundaries` or `dependency-cruiser` | ESLint config / `.dependency-cruiser.js` |
+| TypeScript / JavaScript | `script/check-boundaries.mjs` (wired); `eslint-plugin-boundaries` or `dependency-cruiser` optional | `script/boundary-rules.mjs` / ESLint config / `.dependency-cruiser.js` |
 | Python | `import-linter` | `.importlinter` contracts |
 | Java / Kotlin | ArchUnit | an `ArchitectureTest` |
 | Any language | a boundaries test | assert import direction in a test that fails on a forbidden edge |
 
-A language-agnostic boundaries test: build the import graph, then fail when any edge points against
+A language-agnostic boundaries check: build the import graph, then fail when any edge points against
 the one-way rule (`app -> features -> shared`, cross-feature only via `index.ts`). This works
-without a linter and encodes the same rule as the table above.
+without a linter and encodes the same rule as the table above; this repo does it in
+`script/import-graph.mjs` + `script/boundary-rules.mjs`, with `tests/boundaries.test.ts` pinning both.
