@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { correctTypos, englishGuard } from '../src/shared/prompt/typo.ts';
 import { realWords } from '../src/shared/prompt/generated-typo-guard.ts';
 import { buildTypoGuard } from '../script/generate-typo-guard.mjs';
@@ -66,6 +67,26 @@ test('a real English word is not rewritten into a site word', () => {
   // privacy question into a residence answer), nor "county" become "country".
   assert.equal(correctTypos('what is the status of my data', ['states']), 'what is the status of my data');
   assert.equal(correctTypos('what county do you live in', ['country']), 'what county do you live in');
+});
+
+test('a technical English word the frequency list misses is not rewritten', () => {
+  // The 50k list is subtitles English, so technical words and some inflections
+  // are absent: the supplement keeps "modal" from becoming "model" (a UI
+  // question is not a model question), "const" from "cost", and "lints" from
+  // "lists".
+  assert.equal(correctTypos('close the modal', ['model']), 'close the modal');
+  assert.equal(correctTypos('modals are hard', ['models']), 'modals are hard');
+  assert.equal(correctTypos('const vs let', ['cost']), 'const vs let');
+  assert.equal(correctTypos('fix the lints', ['lists']), 'fix the lints');
+});
+
+test('the technical supplement is plain lowercase words', () => {
+  const words = readFileSync(new URL('../script/data/technical-words.txt', import.meta.url), 'utf8')
+    .split('\n')
+    .filter(Boolean);
+  assert.ok(words.length > 0);
+  for (const word of words) assert.match(word, /^[a-z]{4,}$/);
+  assert.equal(new Set(words).size, words.length);
 });
 
 test('the shipped real-word guard is not stale', () => {

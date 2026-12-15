@@ -247,10 +247,12 @@ content is hidden. Adding an event is one JSON entry.
   swapped one ("life"/"live", "love"/"live" stay; "waht" is read as "what"), and an
   ambiguous token with two equally close known words is left alone. A common English
   word is never rewritten into a site word, however close: the 50k most common English
-  words (MIT-licensed FrequencyWords data, `script/data/english-words.txt`) that are one
-  edit from the vocabulary are generated into a shipped guard by
-  `script/generate-typo-guard.mjs`, so “status” stays “status” and
-  “county” stays “county”.
+  words (MIT-licensed FrequencyWords data, `script/data/english-words.txt`), plus a
+  small technical supplement for what that list misses
+  (`script/data/technical-words.txt`), are reduced to the words one edit from the
+  vocabulary and generated into a shipped guard by
+  `script/generate-typo-guard.mjs`, so “status” stays “status”, “county” stays
+  “county”, and “modal” stays “modal”.
 - [x] Hedging follows match confidence: a score under 3 is still answered directly when
   it leads the runner-up; a tie or a single prefix hit keeps the hedge.
 - [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:
