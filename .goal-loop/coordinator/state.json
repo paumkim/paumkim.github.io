@@ -1354,6 +1354,21 @@
       "submittedAt": "2026-12-15T20:51:12Z",
       "mergedAt": "2026-12-15T20:51:15Z",
       "mergedInto": "dev"
+    },
+    "prompt-self-page-phrasings": {
+      "agent": "build",
+      "paths": "src/shared/prompt/here.ts,src/shared/prompt/compose.ts,tests/prompt-here.test.ts,tests/prompt-compose.test.ts",
+      "branch": "wt/prompt-self-page-phrasings",
+      "worktree": "worktree/wt-prompt-self-page-phrasings",
+      "status": "done",
+      "createdAt": "2026-12-15T21:00:01Z",
+      "activityAt": "2026-12-15T21:02:46Z",
+      "activity": "submitted prompt-self-page-phrasings — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T21:00:01Z",
+      "submittedAt": "2026-12-15T21:02:46Z",
+      "mergedAt": "2026-12-15T21:02:49Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
