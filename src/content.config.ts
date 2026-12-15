@@ -21,4 +21,8 @@ const about = defineCollection({
   loader: glob({ pattern: 'about.md', base: './content' }),
 });
 
-export const collections = { projects, faq, about };
+const privacy = defineCollection({
+  loader: glob({ pattern: 'privacy.md', base: './content' }),
+});
+
+export const collections = { projects, faq, about, privacy };

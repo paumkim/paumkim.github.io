@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [About](${url('/about/')}): what he has done, how he chooses models, the lucid loop.
 - [FAQ](${url('/faq/')}): short answers on availability, model testing, contact.
 - [For agents](${url('/agents/')}): how agents should read this site, and the real GitHub Pages limits.
+- [Privacy](${url('/privacy/')}): what is tracked (nothing), the search policies followed, and how claims are fact-checked.
 
 ## Starter work
 - Early-access model evaluation: authorized testing on real tasks, reported

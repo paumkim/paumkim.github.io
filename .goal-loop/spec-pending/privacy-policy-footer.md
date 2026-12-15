@@ -1,0 +1,3 @@
+## Privacy and policies page
+
+`/privacy` (content in `content/privacy.md`) is the footer's privacy and policy footnote. It states what is tracked (nothing beyond GitHub's server logs, the browser-local theme value, the local-only Prompt bar, and email), what is kept (the inbox only), the search practices the site refuses (cloaking, keyword stuffing, doorway pages, link schemes, scaled auto-generated pages), and the fact-checking rules (claims need evidence; project summaries share their source with project pages; corrections are named). The footer links it and adds the short line "No cookies, no analytics, no ads". `llms.txt` lists it, and `tests/privacy-policy.test.ts` keeps the promises from drifting. Staged here because a live lease held `SPEC.md` at claim time.
