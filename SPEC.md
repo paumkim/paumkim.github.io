@@ -131,6 +131,19 @@ not submit), GitHub, email.
   old jobs, education skeleton, or fake senior styling remain.
 - [x] About shows the Personal record; age and income totals are derived from
   `content/record.json`, never typed into the page.
+
+## Page script
+- [x] Each page compiles a script for the Prompt bar from what it publishes,
+  at build time: the About page from the Personal record, the FAQ page from
+  its own markdown. Nothing is typed into a reply by hand; add a fact to the
+  content and the assistant knows it on the next build.
+- [x] The script is recited before generic keyword matching, and the Thought
+  block records which line answered (`Read the page script: record · age`).
+- [x] The age is computed in the browser from the birth date at the moment
+  asked, so it stays right between deploys; when the record publishes no birth
+  date, the assistant says so instead of guessing.
+- [x] A field the record leaves out is never recited (ADR 0005): the script
+  follows the page, not a private copy.
 - [x] Zero blocking overlays; no content hidden behind interaction.
 - [ ] Lighthouse: accessibility and SEO at 100 on the deployed site (not run yet).
 - [x] Deployed and reachable on GitHub Pages: https://paumkim.github.io
@@ -178,15 +191,18 @@ not submit), GitHub, email.
   deploy refreshes it.
 
 ## Verification
-Run in the `wt/about-record-identity-plain` worktree for this revision:
-- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (63 files).
-- [x] `npm run build` succeeds: 10 page(s) built, including `/about/`.
+Run in the `wt-prompt-page-scripts` worktree for this revision:
+- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (65 files).
+- [x] `npm run build` succeeds: 10 page(s) built, including `/about/` and `/faq/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
   `check-sitemap: ok - 9 pages, sitemap, robots.txt and llms.txt agree`.
-- [x] `npm test` passes: 148 tests, 0 failures (the calculator steps and the
-  Personal record age, salary, hourly, project, and Income CLI cases alongside
-  conversation memory, generated knowledge, reply composition, links, and the
-  Responder intents).
+- [x] `npm test` passes: 154 tests, 0 failures (the page script cases alongside
+  the calculator steps, the Personal record age, salary, hourly, project, and
+  Income CLI cases, conversation memory, generated knowledge, reply
+  composition, links, and the Responder intents).
+- [x] Built output spot-checked: `/about/` ships `data-prompt-script` with the
+  record's facts (residence, name, and the age line saying no birth date is
+  published), and `/faq/` ships one line per FAQ heading.
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
 - [x] `npm run knowledge:check`: `generated-knowledge.ts is up to date`.

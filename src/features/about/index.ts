@@ -14,3 +14,5 @@ export type {
   IncomeTotal,
   ProjectTotal,
 } from './record';
+export { recordLines } from './script';
+export type { PersonalRecord } from './script';

@@ -5,13 +5,16 @@
 import { generated } from '../prompt/generated-knowledge';
 import type { PromptLink } from '../prompt/links';
 import type { PageContext } from '../prompt/here';
+import type { PageScript } from '../prompt/page-script';
 
 interface Props {
   /** The page this bar is rendered on: path, title, and description. */
   page: PageContext;
+  /** The script compiled for this page, recited before generic matching. */
+  script?: PageScript;
 }
 
-const { page } = Astro.props;
+const { page, script } = Astro.props;
 
 const email = 'paukim.portfolio@gmail.com';
 const subject = 'Prompt from paumkim.github.io';
@@ -34,6 +37,7 @@ const links = generated.links as PromptLink[];
   data-prompt-links={JSON.stringify(links)}
   data-prompt-knowledge={JSON.stringify({ intents: generated.intents, topics: generated.topics })}
   data-prompt-page={JSON.stringify(page)}
+  data-prompt-script={script ? JSON.stringify(script) : undefined}
   aria-label="Prompt"
 >
   <div
@@ -162,6 +166,7 @@ const links = generated.links as PromptLink[];
   import type { PromptLink } from '../prompt/links';
   import type { GeneratedIntent, GeneratedKnowledge } from '../prompt/knowledge';
   import type { PageContext } from '../prompt/here';
+  import type { PageScript } from '../prompt/page-script';
   import type { Theme } from '../prompt/theme';
   import { countLabel, stepLine } from '../prompt/thought';
   import { wheelScroll } from '../prompt/starter-row';
@@ -190,10 +195,12 @@ const links = generated.links as PromptLink[];
     let links: PromptLink[] = [];
     let knowledge: { intents?: GeneratedIntent[]; topics?: GeneratedTopic[] } = {};
     let page: PageContext | undefined;
+    let script: PageScript | undefined;
     try {
       links = JSON.parse(form.getAttribute('data-prompt-links') ?? '[]') as PromptLink[];
       knowledge = JSON.parse(form.getAttribute('data-prompt-knowledge') ?? '{}');
       page = JSON.parse(form.getAttribute('data-prompt-page') ?? 'null') ?? undefined;
+      script = JSON.parse(form.getAttribute('data-prompt-script') ?? 'null') ?? undefined;
     } catch {
       links = [];
     }
@@ -430,6 +437,7 @@ const links = generated.links as PromptLink[];
         links,
         email,
         page,
+        script,
         now: new Date(),
         theme,
         ...knowledge,

@@ -3,14 +3,18 @@ import '../styles/global.css';
 import { href } from '../url';
 import ExternalLink from '../ui/ExternalLink.astro';
 import PromptBar from './PromptBar.astro';
+import type { PageScript } from '../prompt/page-script';
 interface Props {
   title?: string;
   description?: string;
+  /** The Prompt bar's script for this page, compiled by the page itself. */
+  script?: PageScript;
 }
 
 const {
   title = 'Pau Kim',
   description = 'Pau Kim is an early-career automation engineer building model-agnostic agent systems, with sustained model testing and cost-aware routing.',
+  script,
 } = Astro.props;
 
 const defaultTitle = 'Pau Kim — Automation Engineer & Agent Systems';
@@ -166,7 +170,7 @@ const structuredData = {
       </main>
 
       <footer>
-        <PromptBar page={{ path, title, description }} />
+        <PromptBar page={{ path, title, description }} script={script} />
         <div class="footer-meta">
           <p>
             <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>

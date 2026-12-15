@@ -2,9 +2,13 @@
  * Pure derivations for the About page's Personal record.
  *
  * The age is computed from the birth date, and the income figures are summed
- * from ledger entries instead of being typed by hand. This module imports no
- * Astro code so node --test can load it directly.
+ * from ledger entries instead of being typed by hand. The date arithmetic is
+ * shared with the Prompt bar (../dates), so the page and its assistant agree.
+ * This module imports no Astro code so node --test can load it directly.
  */
+
+// Re-exported so every existing caller keeps importing from the feature.
+export { ageOn, formatBirthday } from '../../shared/dates.ts';
 
 export type IncomeKind = 'salary' | 'project';
 export type IncomeCadence = 'hour' | 'day' | 'week' | 'month' | 'year';
@@ -44,32 +48,6 @@ export const DEFAULT_HOURS_PER_WEEK = 40;
 const WORKDAYS_PER_YEAR = 260; // 52 weeks × 5 days
 const WEEKS_PER_YEAR = 52;
 const MONTHS_PER_YEAR = 12;
-
-const splitDate = (date: string): [number, number, number] => {
-  const [year, month, day] = date.split('-').map(Number);
-  return [year, month, day];
-};
-
-/** Whole years from the birth date to `on`, by calendar date. */
-export function ageOn(bornOn: string, on: Date): number {
-  const [year, month, day] = splitDate(bornOn);
-  const age = on.getFullYear() - year;
-  const beforeBirthday =
-    on.getMonth() + 1 < month ||
-    (on.getMonth() + 1 === month && on.getDate() < day);
-  return beforeBirthday ? age - 1 : age;
-}
-
-/** "June 15, 1990" for a YYYY-MM-DD string, with no timezone shift. */
-export function formatBirthday(bornOn: string): string {
-  const [year, month, day] = splitDate(bornOn);
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, month - 1, day)));
-}
 
 /** A recurring salary, normalized to one year. */
 function annualSalary(entry: IncomeEntry): number {
