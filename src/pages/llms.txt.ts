@@ -26,7 +26,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [Work](${url('/work/')}): projects and practice notes.
 - [About](${url('/about/')}): what he has done, how he chooses models, the lucid loop.
 - [FAQ](${url('/faq/')}): short answers on availability, model testing, contact.
-- [For agents](${url('/agents/')}): how agents should read this site, and the real GitHub Pages limits.
+- [For agents](${url('/agents/')}): how agents should read this site, and the real GitHub Pages limits of the fallback host.
 - [Privacy](${url('/privacy/')}): what is tracked (nothing), the search policies followed, and how claims are fact-checked.
 
 ## Starter work

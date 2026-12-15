@@ -130,7 +130,7 @@ export const intents: Intent[] = [
     id: 'this-site',
     keywords: ['site', 'website', 'built this', 'astro', 'how did you make'],
     replies: [
-      'This site is static Astro on GitHub Pages: content collections for projects, a light and dark theme, and this prompt bar. No backend, so every answer here comes from a fixed script.',
+      'This site is static Astro served from Cloudflare Workers, with GitHub Pages as the fallback: content collections for projects, a light and dark theme, and this prompt bar. No backend, so every answer here comes from a fixed script.',
     ],
   },
   {

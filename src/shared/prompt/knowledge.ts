@@ -180,8 +180,8 @@ export function privacyIntents(
 
   for (const [heading, text] of sections(source)) {
     // The reply is the section's own prose, one sentence per paragraph; a
-    // bullet's bold label is kept so "Hosting: GitHub serves the site."
-    // reads as a fact and not a stray word.
+    // bullet's bold label is kept so "Hosting: …" reads as a fact and not a
+    // stray word.
     const sentences = text
       .split('\n')
       .map((line) => line.trim())

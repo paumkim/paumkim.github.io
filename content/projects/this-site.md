@@ -11,7 +11,7 @@ A portfolio that needs a server, a database, and an API key to answer simple que
 
 ## Built
 
-A static Astro site on GitHub Pages. Content lives in markdown files, so updating the site is editing text, not editing templates. One column, paper and ink, light and dark. No analytics, no backend, no model calls.
+A static Astro site, served from Cloudflare Workers with GitHub Pages as the fallback. Content lives in markdown files, so updating the site is editing text, not editing templates. One column, paper and ink, light and dark. No analytics, no backend, no model calls.
 
 ## How it works
 
