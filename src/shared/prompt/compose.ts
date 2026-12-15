@@ -33,9 +33,24 @@ const HEDGE = ' If that missed, name a project or ask what I have built.';
 
 const GREETING = /^(?:hi|hello|hey|yo|hola|good (?:morning|afternoon|evening))\b/;
 
+/**
+ * Questions about the bar itself: whether it is a person or a model, and what
+ * it is. The model phrasings are anchored to the whole prompt, so a work
+ * question ("how do you choose models", "what are you working on") is not
+ * answered as a self report.
+ */
+const ASKS_ABOUT_ITSELF = new RegExp(
+  [
+    '\\b(?:real person|human|a person|are you (?:an? )?(?:language )?(?:ai|bot|robot|model|llm))\\b',
+    '^(?:what|which) (?:model|llm|ai) (?:are you|do you use|is this)$',
+    '^do you use (?:a |an )?(?:language )?model$',
+    '^what are you$',
+  ].join('|'),
+);
+
 const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
-    pattern: /\b(?:real person|human|a person|are you (?:an? )?(?:ai|bot|robot|model|llm))\b/,
+    pattern: ASKS_ABOUT_ITSELF,
     reply:
       'I am not a person: I am a small script running in your browser, answering from what this site says about Pau. No model, no server, no network.',
   },
