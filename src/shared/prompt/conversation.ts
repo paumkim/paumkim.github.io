@@ -120,6 +120,10 @@ function decide(
   // matches nothing is left out instead of padding the reply with a
   // fallback. Each answer is kept whole, so nothing is invented to join them.
   const parts = questionParts(text);
+  // The one part answer kept when the rest of the prompt matches nothing: the
+  // whole-prompt path below may still find something better (a link, a recall),
+  // but a fallback must not drop an answer a part already gave.
+  let single: { id: string; text: string; tool?: PromptTool | PlayTool } | null = null;
   if (parts.length > 1) {
     const now = options.now ?? new Date();
     // A part that asks for a tool ("use dark mode and who are you") is
@@ -191,6 +195,9 @@ function decide(
           (other) => other.id === entry.id && other.text === entry.text,
         ) === index,
     );
+    if (distinct.length === 1) {
+      single = { ...distinct[0], ...(tool ? { tool } : {}) };
+    }
     if (distinct.length > 1) {
       record(
         'Answered each part',
@@ -430,6 +437,16 @@ function decide(
   const result = answer(text, options);
   if (result.fallback) {
     record('Matched the site content', 'no match');
+    // A part already answered something the whole prompt could not: keep it
+    // rather than falling through to the generic fallback.
+    if (single) {
+      record('Answered the one part that matched', single.id);
+      return {
+        fallback: false,
+        text: compose(single.text),
+        ...(single.tool ? { tool: single.tool } : {}),
+      };
+    }
     const last = lastTurn(turns);
     const repeated = Boolean(
       last && last.fallback && normalize(last.prompt) === normalize(text),

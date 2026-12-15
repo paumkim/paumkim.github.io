@@ -192,6 +192,22 @@ test('two calculations in one prompt are both answered', () => {
   assert.match(result.text, /3 \+ 3 = 6/);
 });
 
+test('the one part that matched still answers when the rest matches nothing', () => {
+  const result = converse('2+2 and xyzzy', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.ok(
+    result.steps.some((step) => step.title === 'Answered the one part that matched'),
+  );
+});
+
+test('a single matched part keeps its tool when the rest matches nothing', () => {
+  const result = converse('reset and xyzzy', [], { links });
+  assert.equal(result.fallback, false);
+  assert.deepEqual(result.tool, { name: 'play', effect: 'reset' });
+  assert.match(result.text, /Straightened the page/);
+});
+
 test('word-form arithmetic in a multi-part prompt keeps each sum whole', () => {
   const result = converse('what is 2 plus 2 and 3 plus 3', [], { links });
   assert.equal(result.fallback, false);
