@@ -486,17 +486,38 @@
       "paths": "content,src/features/about,src/pages/about.astro,src/content.config.ts,src/shared/styles/global.css,script,package.json,tests,SPEC.md,GLOSSARY.md,docs/adr",
       "branch": "wt/about-income-ledger",
       "worktree": "worktree/wt-about-income-ledger",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T05:26:23Z",
-      "activityAt": "2026-12-15T05:26:23Z",
-      "activity": "claimed about-income-ledger — ready for work",
+      "activityAt": "2026-12-15T05:34:33Z",
+      "activity": "submitted about-income-ledger — awaiting merge",
       "forcedOverlap": true,
       "forcedOverlapAt": "2026-12-15T05:26:23Z",
       "forcedOverlapWith": [
         "prompt-calc-steps"
       ],
       "session": "ses_d87e61bdcffeHsVL1p4A2GWUIW",
-      "sessionAt": "2026-12-15T05:26:23Z"
+      "sessionAt": "2026-12-15T05:26:23Z",
+      "submittedAt": "2026-12-15T05:34:33Z",
+      "mergedAt": "2026-12-15T05:36:11Z",
+      "mergedInto": "dev"
+    },
+    "prompt-starters-wheel-edge": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests/prompt-starters-wheel.test.ts,SPEC.md",
+      "branch": "wt/prompt-starters-wheel-edge",
+      "worktree": "worktree/wt-prompt-starters-wheel-edge",
+      "status": "submitted",
+      "createdAt": "2026-12-15T05:33:12Z",
+      "activityAt": "2026-12-15T05:34:57Z",
+      "activity": "submitted prompt-starters-wheel-edge — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T05:33:12Z",
+      "forcedOverlapWith": [
+        "about-income-ledger"
+      ],
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T05:33:12Z",
+      "submittedAt": "2026-12-15T05:34:57Z"
     }
   },
   "mergeLock": null
