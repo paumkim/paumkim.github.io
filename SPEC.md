@@ -100,8 +100,12 @@ content is hidden. Adding an event is one JSON entry.
   repeat the last exchange, resolve "that link" to a real link, and expand a bare follow-up
   onto the previous topic. Each reply is composed to the prompt: a greeting is greeted,
   a thin keyword match keeps its answer but offers a rephrase, a follow-up names the topic
-  it continues, a fallback lists real subjects, and questions about the bar itself
-  ("are you a person?") get an honest answer. Anything it does not know falls back to a
+  it continues, a fallback names the subject it could not answer and lists the closest real
+  subjects, and questions about the bar itself ("are you a person?") get an honest answer.
+  A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
+  imperative, negation, subject phrase) and never decides a fact: a multi-part question is
+  answered part by part when each part lands on a different grounded source, and the same
+  prompt asked twice is answered another way from the same intent when it can be. Anything it does not know falls back to a
   prefilled email. It also knows the page it is rendered on: "what is this page
   about?" answers with that page's title, path, and description, and "what time
   is it?" answers from the device clock (nothing fetched or sent; a named city it
@@ -195,6 +199,21 @@ content is hidden. Adding an event is one JSON entry.
   working, even for one operation; "why?" after a calculation redoes that
   calculation. A steps request with its own topic ("explain goal-loop") is not
   about the math.
+
+## Prompt language
+- [x] Prompt shape is read from the prompt itself (`src/shared/prompt/shape.ts`): kind
+  (greeting, thanks, yes/no, wh-question, imperative, statement), question word,
+  negation, and the subject phrase. It reads form only and never decides a fact.
+- [x] A multi-part prompt is answered part by part only when each part lands on a
+  different grounded source (page, clock, page script, calculator, site content). A
+  part that matches nothing is left out, never padded with a fallback, and each part
+  stays whole, so nothing is invented to join them.
+- [x] The same prompt asked twice gets another reply from the same intent when one
+  exists, prefixed "More on that:"; the variation stays as grounded as the first answer.
+- [x] A fallback echoes the subject it could not answer (when the prompt has one) and
+  offers the topics the prompt came closest to first, with email as the exit.
+- [x] "Give me that link" resolves against the most recent topic even when an unrelated
+  turn ("what time is it?") came after it.
 
 ## Personal record
 - [x] Structured facts live in `content/record.json` (the `record` collection, loaded

@@ -12,8 +12,11 @@
  */
 
 import { normalize } from './memory.ts';
+import { contentPhrase, contentWords } from './shape.ts';
 
 export interface ComposeContext {
+  /** The prompt this reply answers, so a fallback can name what it missed. */
+  prompt?: string;
   /** The prompt before this one, for a follow-up that continues it. */
   previousPrompt?: string;
   /** False when the match was thin: offer a rephrase instead of pretending. */
@@ -64,7 +67,8 @@ export function smallTalk(prompt: string): string | null {
 /** "On “what was goal-loop”: ..." for a follow-up that continues the last prompt. */
 function continuation(previousPrompt: string): string {
   const short = previousPrompt.replace(/\s+/g, ' ').trim();
-  const clipped = short.length > 60 ? `${short.slice(0, 57)}…` : short;
+  const clipped =
+    short.length > 60 ? `${short.slice(0, 57).replace(/\s+\S*$/, '')}…` : short;
   return `On “${clipped}”: `;
 }
 
@@ -78,7 +82,9 @@ export function composeReply(prompt: string, reply: string, context: ComposeCont
   const talk = smallTalk(prompt);
   if (talk) return talk;
 
-  if (isGreetingOnly(prompt) && !/^(?:hi|hello|hey|yo|hola)\b/i.test(reply)) {
+  // A greeting, alone or followed by a real question ("hi, are you open to
+  // work?"), is greeted once before the answer.
+  if (GREETING.test(normalize(prompt)) && !/^(?:hi|hello|hey|yo|hola)\b/i.test(reply)) {
     return `Hello. ${reply}`;
   }
 
@@ -94,15 +100,39 @@ export function composeReply(prompt: string, reply: string, context: ComposeCont
 }
 
 /**
- * The reply when nothing matched: say what is known, offer real subjects,
- * and keep email as the honest exit.
+ * Topics ordered by how many of their words the prompt actually used, so a
+ * fallback can name the closest real subject first instead of listing the
+ * first three in file order. Stable: equal scores keep their original order.
+ */
+function rankTopics(topics: string[], prompt: string): string[] {
+  const asked = new Set(contentWords(prompt));
+  if (asked.size === 0) return topics;
+  const overlap = (topic: string) =>
+    contentWords(topic).filter((word) => asked.has(word)).length;
+  return topics
+    .map((topic, index) => ({ topic, index, score: overlap(topic) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((entry) => entry.topic);
+}
+
+/**
+ * The reply when nothing matched: say what is known, name the subject that
+ * was asked about when the prompt has one, offer real subjects, and keep
+ * email as the honest exit.
  */
 export function fallbackReply(context: ComposeContext = {}): string {
-  const topics = (context.topics ?? []).slice(0, 3);
+  const topics = rankTopics(context.topics ?? [], context.prompt ?? '').slice(0, 3);
   const email = context.email ?? 'paukim.portfolio@gmail.com';
+  const phrase = contentPhrase(context.prompt ?? '');
+  // Echo the subject only when it reads like one: one short token is usually
+  // noise ("asdf"), not a question about something.
+  const missed =
+    phrase && (phrase.includes(' ') || phrase.length >= 4)
+      ? ` I have nothing about “${phrase}”.`
+      : '';
   const offer =
     topics.length > 0
       ? ` I can talk about ${topics.length === 1 ? topics[0] : `${topics.slice(0, -1).join(', ')}, or ${topics.at(-1)}`}.`
       : '';
-  return `I only know what is written on this site, and that did not match.${offer} Email me at ${email} for anything else.`;
+  return `I only know what is written on this site, and that did not match.${missed}${offer} Email me at ${email} for anything else.`;
 }

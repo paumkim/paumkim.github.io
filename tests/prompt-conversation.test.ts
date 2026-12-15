@@ -121,3 +121,36 @@ test('old transcripts without turn numbers still group', () => {
   assert.deepEqual(turns.map((turn) => turn.prompt), ['one', 'two']);
   assert.equal(turns[1].reply, '');
 });
+
+test('a multi-part question is answered part by part', () => {
+  const result = converse('who are you and how do I reach you', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /Pau Kim/);
+  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+  assert.ok(result.steps.some((step) => step.title === 'Answered each part'));
+});
+
+test('a multi-part question is not padded with a part that matched nothing', () => {
+  const result = converse('what is X and why', [], { links });
+  assert.equal(result.fallback, true);
+  assert.ok(!result.steps.some((step) => step.title === 'Answered each part'));
+});
+
+test('the same prompt again is answered another way when it can be', () => {
+  const first = converse('who are you', [], { links });
+  const history: Turn[] = [
+    { index: 0, prompt: 'who are you', reply: first.text, fallback: false },
+  ];
+  const again = converse('who are you', history, { links });
+  assert.match(again.text, /^More on that: /);
+  assert.notEqual(again.text, first.text);
+});
+
+test('that link still resolves to the last real topic after an unrelated turn', () => {
+  const history = transcript(
+    ['Tell me about goal-loop', 'A workspace generator.'],
+    ['what time is it', 'It is noon.'],
+  );
+  const result = converse('give me that link', history, { links, topics: generated.topics });
+  assert.equal(result.href, '/work/goal-loop/');
+});

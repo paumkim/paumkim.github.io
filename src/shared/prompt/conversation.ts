@@ -14,7 +14,7 @@
  * trace is the real path, not a script of what a model might do.
  */
 
-import { answer, projectMatch, type Answer, type Knowledge } from './responder.ts';
+import { answer, intents, projectMatch, type Answer, type Knowledge } from './responder.ts';
 import {
   expandFollowUp,
   isFollowUp,
@@ -25,10 +25,12 @@ import {
   normalize,
   pickTurn,
   recallAnswer,
+  recentTopicPrompt,
   repeatAnswer,
 } from './memory.ts';
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
+import { questionParts } from './shape.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
 import { matchScript, recite, type PageScript } from './page-script.ts';
@@ -103,6 +105,55 @@ function decide(
   record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
 
   const topics = (options.topics ?? []).map((topic) => topic.title);
+  const previousPrompt = lastTurn(turns)?.prompt;
+  const compose = (reply: string, confident = true) =>
+    composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
+
+  // A prompt that asks more than one thing ("who are you and how do I reach
+  // you") is answered part by part when each part lands somewhere different:
+  // every part goes through the same grounded sources (the page, the clock,
+  // the page script, the calculator, the site content), and a part that
+  // matches nothing is left out instead of padding the reply with a
+  // fallback. Each answer is kept whole, so nothing is invented to join them.
+  const parts = questionParts(text);
+  if (parts.length > 1) {
+    const now = options.now ?? new Date();
+    const answered = parts
+      .map((part) => {
+        if (isHereQuestion(part) && options.page) {
+          return { id: 'page', text: hereAnswer(options.page) };
+        }
+        if (isTimeQuestion(part)) {
+          return { id: 'time', text: timeAnswer(now, { prompt: part }) };
+        }
+        if (options.script) {
+          const entry = matchScript(part, options.script);
+          if (entry) return { id: `script-${entry.id}`, text: recite(entry, now) };
+        }
+        const math = calcAnswer(part);
+        if (math) return { id: 'calculator', text: math.text };
+        const partAnswer = answer(part, options);
+        return partAnswer.fallback
+          ? null
+          : { id: partAnswer.match?.id ?? '', text: partAnswer.text };
+      })
+      .filter((entry): entry is { id: string; text: string } => entry !== null);
+    const distinct = answered.filter(
+      (entry, index) => answered.findIndex((other) => other.id === entry.id) === index,
+    );
+    if (distinct.length > 1) {
+      record(
+        'Answered each part',
+        `${distinct.length} of ${parts.length}: ${distinct.map((entry) => entry.id).join(', ')}`,
+      );
+      // Each part is a complete answer; a calculator line has no closing
+      // period, so finish every part before joining them into one reply.
+      const finished = distinct.map((entry) =>
+        /[.?!]$/.test(entry.text.trim()) ? entry.text.trim() : `${entry.text.trim()}.`,
+      );
+      return { fallback: false, text: compose(finished.join(' ')) };
+    }
+  }
 
   // A theme request is the one prompt that changes the page: decide the
   // theme here (pure), and let the bar apply it through the header toggle.
@@ -232,9 +283,17 @@ function decide(
   }
 
   // "Give me that link" pulls a real link: named in the prompt, or from the
-  // topic of the previous turn.
+  // topic of the previous turn. When the previous turn was not about a
+  // topic ("what time is it?"), the most recent topic still wins over
+  // forgetting it.
   if (isLinkRequest(text)) {
-    const link = findLink(text, options.links ?? [], lastTurn(turns)?.prompt ?? '');
+    const links = options.links ?? [];
+    const lastPrompt = lastTurn(turns)?.prompt ?? '';
+    let link = findLink(text, links, lastPrompt);
+    if (!link && turns.length > 1) {
+      const earlier = recentTopicPrompt(turns.slice(0, -1), options.topics ?? []);
+      if (earlier) link = findLink(text, links, earlier);
+    }
     if (link) {
       record('Found a link', `${link.label} · ${link.url}`);
       return {
@@ -252,10 +311,6 @@ function decide(
 
   // "Why?" / "Tell me more" borrows the previous question, then falls back
   // to the prompt on its own if that combination matches nothing.
-  const previousPrompt = lastTurn(turns)?.prompt;
-  const compose = (reply: string, confident = true) =>
-    composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
-
   const expanded = expandFollowUp(text, turns);
   if (expanded) {
     const contextual = answer(expanded, options);
@@ -270,12 +325,26 @@ function decide(
   const result = answer(text, options);
   if (result.fallback) {
     record('Matched the site content', 'no match');
-    return { fallback: true, text: fallbackReply({ topics, email: options.email }) };
+    return {
+      fallback: true,
+      text: fallbackReply({ prompt: text, topics, email: options.email }),
+    };
   }
   record(
     'Matched the site content',
     `intent “${result.match?.id ?? 'unknown'}”, score ${result.match?.score ?? 0}${result.match?.phrase ? ', phrase hit' : ''}`,
   );
+
+  // The same prompt twice should not read back word for word: when the
+  // intent has another reply to give, give it.
+  const previousTurn = lastTurn(turns);
+  if (previousTurn && normalize(previousTurn.prompt) === normalize(text)) {
+    const alternate = alternateReply(result.match?.id ?? '', previousTurn.reply, options);
+    if (alternate) {
+      record('Repeated the same prompt', 'answered a different way');
+      return { ...result, text: `More on that: ${alternate}` };
+    }
+  }
 
   // Greetings and thanks are complete answers on their own; only a topical
   // match can be too thin to trust.
@@ -295,4 +364,17 @@ function decide(
     }
   }
   return { ...result, text: compose(result.text, confident) };
+}
+
+/**
+ * Another reply from the same intent, when the prompt was just asked: the
+ * reply set is the only source, so the variation stays as grounded as the
+ * first answer.
+ */
+function alternateReply(id: string, previous: string, knowledge: Knowledge): string | null {
+  const intent = [...intents, ...(knowledge.intents ?? [])].find((entry) => entry.id === id);
+  if (!intent || intent.replies.length < 2) return null;
+  const index = intent.replies.indexOf(previous);
+  if (index === -1) return null;
+  return intent.replies[(index + 1) % intent.replies.length];
 }
