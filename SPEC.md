@@ -292,6 +292,11 @@ content is hidden. Adding an event is one JSON entry.
   “county”, and “modal” stays “modal”.
 - [x] Hedging follows match confidence: a score under 3 is still answered directly when
   it leads the runner-up; a tie or a single prefix hit keeps the hedge.
+- [x] The name is the reader's other voice for Pau: "who is Pau", "tell me about
+  Pau", or just "Pau Kim" reaches the identity answer, while a named question
+  another intent owns keeps its own answer ("how do I contact Pau" is contact,
+  "is Pau available for hire" is availability), and a where-question that names
+  Pau stays the residence, not identity.
 - [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:
   the bar empties the transcript and the stored session. "clear cookies" is not the
   command and stays a privacy question.
@@ -347,14 +352,14 @@ content is hidden. Adding an event is one JSON entry.
   deploy refreshes it.
 
 ## Verification
-Run in the `wt-prompt-page-scripts` worktree for this revision:
-- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (65 files).
+Run in the `wt-pau-by-name` worktree for this revision:
+- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (93 files).
 - [x] `npm run build` succeeds: 10 page(s) built, including `/about/` and `/faq/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
   `check-sitemap: ok - 9 pages, sitemap, robots.txt, llms.txt and internal links agree`.
   The guard also fails on a broken `href`/`src` in a built page, and on llms.txt
   disagreeing with the build in either direction, under a project-site base too.
-- [x] `npm test` passes: 154 tests, 0 failures (the page script cases alongside
+- [x] `npm test` passes: 325 tests, 0 failures (the page script cases alongside
   the calculator steps, the Personal record age, salary, hourly, project, and
   Income CLI cases, conversation memory, generated knowledge, reply
   composition, links, and the Responder intents).

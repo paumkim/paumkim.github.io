@@ -230,6 +230,9 @@ test('a published residence answers location questions, not privacy', () => {
   const prompts = [
     'where do you live', 'where are you based', 'where are you located',
     'where are you from', 'are you in the united states', 'what country do you live in',
+    // The third person: the name alone now answers as identity, so a
+    // where-question that names Pau must keep its location answer.
+    'where is pau from', 'where does pau live', 'where is pau based', 'where is pau',
   ];
   for (const prompt of prompts) {
     const result = answer(prompt, knowledge);

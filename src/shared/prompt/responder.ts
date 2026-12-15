@@ -38,7 +38,11 @@ const GITHUB = 'https://github.com/paumkim';
 export const intents: Intent[] = [
   {
     id: 'who',
-    keywords: ['who', 'who are you', 'yourself', 'name', 'bio', 'about you', 'background', 'identity'],
+    // The name reaches the same answer as "you": the site's own copy asks
+    // "who is Pau", and a visitor may use either voice. The bare name scores
+    // below every intent that owns a stronger word ("contact Pau", "Pau's
+    // projects"), so it only decides prompts nothing else answers.
+    keywords: ['who', 'who are you', 'yourself', 'name', 'bio', 'about you', 'background', 'identity', 'pau', 'pau kim'],
     replies: [
       'Pau Kim, early-career automation engineer. I am starting my career around AI agents: setting them up, supervising them through long sessions, and breaking loops when they get stuck. I build the workspace they start in and the harness they run in.',
       'I am Pau Kim, early-career and model-agnostic. Most of my work starts with goal-loop, which sets up an agent workspace in milliseconds so the work starts immediately.',
