@@ -665,6 +665,21 @@
       "submittedAt": "2026-12-15T07:55:23Z",
       "mergedAt": "2026-12-15T07:55:34Z",
       "mergedInto": "dev"
+    },
+    "agents-page-base-path": {
+      "agent": "build",
+      "paths": "src/pages/agents.astro,tests/agents-page.test.ts",
+      "branch": "wt/agents-page-base-path",
+      "worktree": "worktree/wt-agents-page-base-path",
+      "status": "done",
+      "createdAt": "2026-12-15T08:31:59Z",
+      "activityAt": "2026-12-15T08:33:04Z",
+      "activity": "submitted agents-page-base-path — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T08:31:59Z",
+      "submittedAt": "2026-12-15T08:33:04Z",
+      "mergedAt": "2026-12-15T08:33:07Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
