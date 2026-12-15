@@ -155,6 +155,20 @@ test('two calculations in one prompt are both answered', () => {
   assert.match(result.text, /3 \+ 3 = 6/);
 });
 
+test('word-form arithmetic in a multi-part prompt keeps each sum whole', () => {
+  const result = converse('what is 2 plus 2 and 3 plus 3', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /3 \+ 3 = 6/);
+});
+
+test('a word-form sum next to another question is not broken into fragments', () => {
+  const result = converse('what is 2 plus 2 and what time is it', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /It is /);
+});
+
 test('a steps request inside a multi-part prompt keeps its working', () => {
   const result = converse('what is 2+2 step by step and what is 3+3', [], { links });
   assert.equal(result.fallback, false);

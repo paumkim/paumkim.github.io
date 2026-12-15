@@ -225,7 +225,9 @@ content is hidden. Adding an event is one JSON entry.
   negation, and the subject phrase. It reads form only and never decides a fact.
 - [x] A multi-part prompt is answered part by part when the parts land on different
   grounded sources (page, clock, page script, calculator, site content) or say
-  different things from the same source ("2+2 and 3+3"). A part that matches nothing
+  different things from the same source ("2+2 and 3+3", "2 plus 2 and 3 plus 3":
+  "plus" is arithmetic before it is a conjunction, so it separates only when no
+  stronger separator already did). A part that matches nothing
   is left out, never padded with a fallback, and each part stays whole, so nothing is
   invented to join them; a steps request inside a part keeps its working.
 - [x] The same prompt asked twice gets another reply from the same intent when one
