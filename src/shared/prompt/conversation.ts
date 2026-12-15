@@ -129,6 +129,18 @@ function decide(
     tool?: PromptTool | PlayTool;
     href?: string;
   } | null = null;
+  // Answer the one part that matched, with its tool and link. Used whenever the
+  // whole-prompt reading is thinner than that part answer (a fallback, a
+  // keyword coincidence, or a mere mention of the theme or a play).
+  const answerSingle = (part: NonNullable<typeof single>): Decision => {
+    record('Answered the one part that matched', part.id);
+    return {
+      fallback: false,
+      text: compose(part.text),
+      ...(part.tool ? { tool: part.tool } : {}),
+      ...(part.href ? { href: part.href } : {}),
+    };
+  };
   if (parts.length > 1) {
     const now = options.now ?? new Date();
     // A part that asks for a tool ("use dark mode and who are you") is
@@ -283,6 +295,9 @@ function decide(
   }
   const guidance = themeGuidance(text, options.theme);
   if (guidance) {
+    // A mention does not replace a part that already asked for the theme:
+    // "dark mode and clear" switches, it does not explain the toggle.
+    if (single) return answerSingle(single);
     record('The theme was mentioned, not requested', 'answered with guidance');
     return { fallback: false, text: guidance };
   }
@@ -301,6 +316,7 @@ function decide(
   }
   const playHint = playGuidance(text);
   if (playHint) {
+    if (single) return answerSingle(single);
     record('The page play was mentioned, not requested', 'answered with guidance');
     return { fallback: false, text: playHint };
   }
@@ -480,15 +496,7 @@ function decide(
     record('Matched the site content', 'no match');
     // A part already answered something the whole prompt could not: keep it
     // rather than falling through to the generic fallback.
-    if (single) {
-      record('Answered the one part that matched', single.id);
-      return {
-        fallback: false,
-        text: compose(single.text),
-        ...(single.tool ? { tool: single.tool } : {}),
-        ...(single.href ? { href: single.href } : {}),
-      };
-    }
+    if (single) return answerSingle(single);
     const last = lastTurn(turns);
     const repeated = Boolean(
       last && last.fallback && normalize(last.prompt) === normalize(text),
@@ -502,6 +510,14 @@ function decide(
     'Matched the site content',
     `intent “${result.match?.id ?? 'unknown'}”, score ${result.match?.score ?? 0}${result.match?.phrase ? ', phrase hit' : ''}`,
   );
+
+  // A thin match is a keyword coincidence, not an answer: when one part
+  // already answered something concrete, its answer (and its tool) stands.
+  // "2+2 and clear" keeps the math instead of turning into a privacy answer
+  // on the word "clear".
+  if (single && !result.match?.phrase && (result.match?.score ?? 0) < CONFIDENT_SCORE) {
+    return answerSingle(single);
+  }
 
   // The same prompt twice should not read back word for word: when the
   // intent has another reply to give, give it.
