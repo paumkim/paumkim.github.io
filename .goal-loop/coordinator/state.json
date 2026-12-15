@@ -815,6 +815,21 @@
       "submittedAt": "2026-12-15T12:36:20Z",
       "mergedAt": "2026-12-15T12:36:23Z",
       "mergedInto": "dev"
+    },
+    "prompt-procedural-reply": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-procedural-reply",
+      "worktree": "worktree/wt-prompt-procedural-reply",
+      "status": "done",
+      "createdAt": "2026-12-15T12:42:51Z",
+      "activityAt": "2026-12-15T12:49:47Z",
+      "activity": "submitted prompt-procedural-reply — awaiting merge",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T12:42:51Z",
+      "submittedAt": "2026-12-15T12:49:47Z",
+      "mergedAt": "2026-12-15T12:49:56Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
