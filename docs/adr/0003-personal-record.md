@@ -1,6 +1,6 @@
 # 0003 — Personal record on the About page
 
-- Status: Accepted
+- Status: Superseded in part by 0005
 
 ## Context
 The About page is prose. Personal facts the owner chooses to publish (birth

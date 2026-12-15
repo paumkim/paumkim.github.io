@@ -40,10 +40,9 @@ const project = (over: Partial<IncomeEntry> = {}): IncomeEntry => ({
 });
 
 test('age counts whole years and turns over on the birthday', () => {
-  assert.equal(ageOn('1990-06-15', new Date(2026, 11, 14)), 30);
-  assert.equal(ageOn('1990-06-15', new Date(2026, 11, 19)), 30);
-  assert.equal(ageOn('1990-06-15', new Date(2026, 11, 20)), 31);
-  assert.equal(ageOn('1990-06-15', new Date(2026, 0, 1)), 30);
+  assert.equal(ageOn('1990-06-15', new Date(2026, 5, 14)), 35);
+  assert.equal(ageOn('1990-06-15', new Date(2026, 5, 15)), 36);
+  assert.equal(ageOn('1990-06-15', new Date(2026, 0, 1)), 35);
   assert.equal(ageOn('2000-02-29', new Date(2021, 1, 28)), 20);
   assert.equal(ageOn('2000-02-29', new Date(2021, 2, 1)), 21);
 });
@@ -102,16 +101,17 @@ test('money is formatted as whole grouped units', () => {
   assert.equal(formatMoney(1200, 'EUR'), '€1,200');
 });
 
-test('the record carries the published facts', () => {
+test('the record publishes only the safe facts', () => {
   assert.equal(record.fullName, 'Pau Kim');
-  assert.equal(record.bornOn, '1990-06-15');
-  assert.equal(record.bornIn, 'Country not listed');
   assert.equal(record.livesIn, 'United States of America');
-  assert.deepEqual(record.family, []);
-  assert.equal(record.siblings, null);
-  assert.equal(record.marriage, null);
-  assert.equal(record.children, null);
-  assert.deepEqual(record.income, []);
+  // PII and negotiation-sensitive facts stay unpublished.
+  assert.equal(record.bornOn, undefined);
+  assert.equal(record.bornIn, undefined);
+  assert.deepEqual(record.family ?? [], []);
+  assert.equal(record.siblings ?? null, null);
+  assert.equal(record.marriage ?? null, null);
+  assert.equal(record.children ?? null, null);
+  assert.deepEqual(record.income ?? [], []);
 });
 
 test('the About page renders the record above the prose', () => {
@@ -166,6 +166,9 @@ test('the record is grouped by what the facts are about', () => {
   }
   // Real group sections, not just styled rows.
   assert.match(component, /<section class="record-group"/);
+  // A group with no facts stays off the page.
+  assert.match(component, /\{hasFamily && \(/);
+  assert.match(component, /\{hasIncome && \(/);
   // Salary and project income get their own rows instead of one mixed list.
   assert.match(component, /<dt>Salary<\/dt>/);
   assert.match(component, /<dt>Projects<\/dt>/);
