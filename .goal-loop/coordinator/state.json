@@ -800,6 +800,21 @@
       "submittedAt": "2026-12-15T12:20:44Z",
       "mergedAt": "2026-12-15T12:21:33Z",
       "mergedInto": "dev"
+    },
+    "calculator-recognition-edges": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/calculator-recognition-edges",
+      "worktree": "worktree/wt-calculator-recognition-edges",
+      "status": "done",
+      "createdAt": "2026-12-15T12:30:48Z",
+      "activityAt": "2026-12-15T12:36:20Z",
+      "activity": "submitted calculator-recognition-edges — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T12:30:48Z",
+      "submittedAt": "2026-12-15T12:36:20Z",
+      "mergedAt": "2026-12-15T12:36:23Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
