@@ -1039,6 +1039,21 @@
       "submittedAt": "2026-12-15T16:28:44Z",
       "mergedAt": "2026-12-15T16:28:48Z",
       "mergedInto": "dev"
+    },
+    "prompt-location-words": {
+      "agent": "build",
+      "paths": "src/shared/prompt/knowledge.ts,src/shared/prompt/responder.ts,tests/prompt-knowledge.test.ts,tests/prompt-typo.test.ts,SPEC.md,src/shared/prompt/generated-knowledge.ts",
+      "branch": "wt/prompt-location-words",
+      "worktree": "worktree/wt-prompt-location-words",
+      "status": "done",
+      "createdAt": "2026-12-15T16:41:16Z",
+      "activityAt": "2026-12-15T16:44:58Z",
+      "activity": "submitted prompt-location-words — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T16:41:16Z",
+      "submittedAt": "2026-12-15T16:44:58Z",
+      "mergedAt": "2026-12-15T16:45:02Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
