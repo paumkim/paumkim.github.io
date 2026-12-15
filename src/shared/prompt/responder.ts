@@ -201,8 +201,10 @@ export function vocabulary(list: Intent[]): Set<string> {
 /**
  * Score each intent by keyword hits, best first. Whole-word hits score higher
  * than prefix hits, a hit on a long keyword phrase counts once, and an unknown
- * word one edit from a known one is read as that word first. Ties keep the
- * intent order, so the first registered intent still wins.
+ * word one edit from a known one is read as that word first. A tied score goes
+ * to the longer exact word ("cookies" over "site"): a longer word is the more
+ * specific evidence. A phrase hit is specific by itself, so ties there and
+ * between equally long words keep the intent order.
  */
 export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMatch[] {
   const all = [...intents, ...(knowledge.intents ?? [])];
@@ -211,9 +213,11 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
   const tokenSet = new Set(tokens);
 
   const ranked: IntentMatch[] = [];
+  const specific = new Map<IntentMatch, number>();
   for (const intent of all) {
     let score = 0;
     let phrase = false;
+    let longest = 0;
     for (const keyword of intent.keywords) {
       const phraseKeyword = normalize(keyword);
       if (phraseKeyword.includes(' ')) {
@@ -225,13 +229,20 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
       }
       if (tokenSet.has(phraseKeyword)) {
         score += 2;
+        longest = Math.max(longest, phraseKeyword.length);
       } else if (tokens.some((token) => sharesPrefix(token, phraseKeyword))) {
         score += 1;
       }
     }
-    if (score > 0) ranked.push({ intent, score, phrase });
+    if (score > 0) {
+      const match: IntentMatch = { intent, score, phrase };
+      ranked.push(match);
+      specific.set(match, longest);
+    }
   }
-  return ranked.sort((a, b) => b.score - a.score);
+  return ranked.sort(
+    (a, b) => b.score - a.score || (specific.get(b) ?? 0) - (specific.get(a) ?? 0),
+  );
 }
 
 /** The single best answer for a prompt, or the honest fallback. */
