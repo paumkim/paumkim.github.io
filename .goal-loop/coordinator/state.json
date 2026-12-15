@@ -1159,6 +1159,21 @@
       "submittedAt": "2026-12-15T18:23:07Z",
       "mergedAt": "2026-12-15T18:23:10Z",
       "mergedInto": "dev"
+    },
+    "hosting-disclosure": {
+      "agent": "subq-savant",
+      "paths": "content,src/pages,src/shared/prompt,src/shared/layout,SPEC.md,tests/privacy-policy.test.ts,tests/agents-page.test.ts",
+      "branch": "wt/hosting-disclosure",
+      "worktree": "worktree/wt-hosting-disclosure",
+      "status": "done",
+      "createdAt": "2026-12-15T18:31:24Z",
+      "activityAt": "2026-12-15T18:35:00Z",
+      "activity": "submitted hosting-disclosure — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T18:31:24Z",
+      "submittedAt": "2026-12-15T18:35:00Z",
+      "mergedAt": "2026-12-15T18:35:03Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
