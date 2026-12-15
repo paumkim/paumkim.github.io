@@ -39,6 +39,7 @@ import {
   type PromptTool,
   type Theme,
 } from './theme.ts';
+import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
 import type { ThoughtRecorder, ThoughtStep } from './thought.ts';
 import type { Turn } from './session.ts';
 
@@ -46,7 +47,7 @@ export interface ConversationAnswer extends Answer {
   /** A link the reply points at, when the reader asked for one. */
   href?: string;
   /** A change the page should make, when the prompt asked for one. */
-  tool?: PromptTool;
+  tool?: PromptTool | PlayTool;
   /** The decisions taken, in order, for the Thought block. */
   steps: ThoughtStep[];
 }
@@ -63,10 +64,12 @@ export interface ConverseOptions extends Knowledge {
   theme?: Theme;
   /** The script compiled for this page: every fact it states, recited. */
   script?: PageScript;
+  /** True when the device asks for reduced motion, so a spin is not claimed. */
+  reducedMotion?: boolean;
 }
 
 /** What the decision script returns before the trace is attached. */
-type Decision = Answer & { href?: string; tool?: PromptTool };
+type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool };
 
 const EMAIL = 'paukim.portfolio@gmail.com';
 
@@ -122,6 +125,24 @@ function decide(
   if (guidance) {
     record('The theme was mentioned, not requested', 'answered with guidance');
     return { fallback: false, text: guidance };
+  }
+
+  // Page play: the small nostalgic pranks ("tilt", "barrel roll") change the
+  // page like the theme does, and "reset" puts it back. Anything merely about
+  // them ("what is a barrel roll?") gets a hint instead of an action.
+  const play = playRequest(text);
+  if (play) {
+    record('Recognized a page play', play);
+    return {
+      fallback: false,
+      text: playReply(play, options.reducedMotion),
+      tool: { name: 'play', effect: play },
+    };
+  }
+  const playHint = playGuidance(text);
+  if (playHint) {
+    record('The page play was mentioned, not requested', 'answered with guidance');
+    return { fallback: false, text: playHint };
   }
 
   // Questions about the bar itself ("are you a person?") get an honest

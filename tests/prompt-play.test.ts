@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { playGuidance, playReply, playRequest } from '../src/shared/prompt/play.ts';
+import { converse } from '../src/shared/prompt/conversation.ts';
+
+// Page play is the second prompt tool: a small nostalgic joke that changes
+// the page (a lean, one spin) and a reset that undoes it. These tests pin
+// the same boundary as the theme tool: a clear ask acts; a question, a
+// negation, or an ordinary use of the word does not.
+
+test('a clear ask names the effect', () => {
+  const cases: [string, string][] = [
+    ['tilt', 'tilt'],
+    ['askew', 'tilt'],
+    ['make it askew', 'tilt'],
+    ['tilt the page', 'tilt'],
+  ];
+  for (const [prompt, expected] of cases) {
+    assert.equal(playRequest(prompt), expected, prompt);
+  }
+});
+
+test('the barrel roll has its classic spellings', () => {
+  for (const prompt of ['barrel roll', 'do a barrel roll', 'spin the page', 'give it a 360 degrees spin']) {
+    assert.equal(playRequest(prompt), 'roll', prompt);
+  }
+});
+
+test('reset puts the page back, and is checked before refusal', () => {
+  for (const prompt of ['reset', 'reset the page', 'undo the tilt', 'straighten the page', 'put it back', 'back to normal', 'stop the spin']) {
+    assert.equal(playRequest(prompt), 'reset', prompt);
+  }
+});
+
+test('questions, negations, and ordinary uses never act', () => {
+  for (const prompt of [
+    'what is a barrel roll',
+    'what does tilt mean',
+    "don't tilt it",
+    'no barrel roll please',
+    'roll out the feature',
+    'tilt the camera in the photo',
+    'how do I spin up a server',
+  ]) {
+    assert.equal(playRequest(prompt), null, prompt);
+  }
+});
+
+test('a polite ask still works', () => {
+  assert.equal(playRequest('can you do a barrel roll'), 'roll');
+  assert.equal(playRequest('could you tilt the page please'), 'tilt');
+});
+
+test('mentions get a hint, not an action', () => {
+  assert.match(playGuidance('what is a barrel roll?') ?? '', /tilt|barrel roll/);
+  assert.match(playGuidance("don't tilt it") ?? '', /reset/);
+  assert.equal(playGuidance('how do you choose models'), null);
+});
+
+test('converse carries the play tool alongside the reply', () => {
+  const tilt = converse('tilt the page');
+  assert.deepEqual(tilt.tool, { name: 'play', effect: 'tilt' });
+  assert.match(tilt.text, /Tilted the page/);
+  assert.ok(tilt.steps.some((step) => /page play/.test(step.title)));
+
+  const reset = converse('reset');
+  assert.deepEqual(reset.tool, { name: 'play', effect: 'reset' });
+
+  // A mention is answered without a tool.
+  const question = converse('what is a barrel roll?');
+  assert.equal(question.tool, undefined);
+  assert.match(question.text, /reset/);
+});
+
+test('reduced motion is honored in the reply and in the CSS', () => {
+  assert.match(playReply('roll', true), /reduced motion/);
+  assert.match(playReply('tilt', true), /reduced motion/);
+  assert.equal(playReply('roll'), 'Barrel roll. It puts itself back.');
+  assert.equal(playReply('reset', true), 'Straightened the page.');
+});

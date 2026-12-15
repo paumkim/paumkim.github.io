@@ -197,6 +197,30 @@ main {
   padding: clamp(1.5rem, 5vw, 3.5rem) 0 2.25rem;
 }
 
+/* Page play: the Prompt bar's small jokes, one attribute on <html>.
+   A static lean, and one spin that the bar removes when it ends. Nothing
+   runs on its own, nothing is stored, and the reduced-motion query keeps
+   both off for a reader who asked for stillness. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-play="tilt"] main {
+    transform: rotate(-2deg);
+    transform-origin: center top;
+  }
+
+  [data-play="roll"] main {
+    animation: page-roll 900ms var(--ease-out, ease-out);
+  }
+
+  @keyframes page-roll {
+    from {
+      transform: rotate(0);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 footer {
   margin-top: 3rem;
   padding-top: 2rem;
