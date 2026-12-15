@@ -1,5 +1,6 @@
 ---
 import Base from '../shared/layout/Base.astro';
+import { href } from '../shared/url';
 ---
 
 <Base
@@ -19,20 +20,20 @@ import Base from '../shared/layout/Base.astro';
     <h2>What is here</h2>
     <ul>
       <li>
-        <a href="/sitemap-index.xml">sitemap-index.xml</a>: every page, as a
-        sitemap index.
+        <a href={href('/sitemap-index.xml')}>sitemap-index.xml</a>: every page,
+        as a sitemap index.
       </li>
       <li>
-        <a href="/robots.txt">robots.txt</a>: open to crawlers, and it points
-        at the sitemap.
+        <a href={href('/robots.txt')}>robots.txt</a>: open to crawlers, and it
+        points at the sitemap.
       </li>
       <li>
-        <a href="/llms.txt">llms.txt</a>: the same map in plain text, written
-        for language models.
+        <a href={href('/llms.txt')}>llms.txt</a>: the same map in plain text,
+        written for language models.
       </li>
       <li>
-        <a href="/work/">Work</a>, <a href="/about/">About</a>,
-        <a href="/faq/">FAQ</a>: the human pages, in plain prose.
+        <a href={href('/work/')}>Work</a>, <a href={href('/about/')}>About</a>,
+        <a href={href('/faq/')}>FAQ</a>: the human pages, in plain prose.
       </li>
     </ul>
     <p>
