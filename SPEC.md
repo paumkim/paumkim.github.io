@@ -242,6 +242,9 @@ content is hidden. Adding an event is one JSON entry.
   and a clear part never clears the transcript mid-answer.
 - [x] The same prompt asked twice gets another reply from the same intent when one
   exists, prefixed "More on that:"; the variation stays as grounded as the first answer.
+  The earlier answer is read for the fact it started from even when it was decorated,
+  a variation already given as support is not new, and when nothing new is left the
+  reply is not framed as "more" and the support is not repeated.
 - [x] A fallback echoes the subject it could not answer (when the prompt has one) and
   offers the topics the prompt came closest to first, with email as the exit.
 - [x] "Give me that link" resolves against the most recent topic even when an unrelated

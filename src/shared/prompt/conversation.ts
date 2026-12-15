@@ -419,7 +419,15 @@ function decide(
   // intent has another reply to give, give it.
   const previousTurn = lastTurn(turns);
   if (previousTurn && normalize(previousTurn.prompt) === normalize(text)) {
-    const alternate = alternateReply(result.match?.id ?? '', previousTurn.reply, options);
+    // The stored reply is composed (frame, support), so re-derive the fact
+    // it started from: the matcher is deterministic on the same prompt.
+    const previousFact = answer(previousTurn.prompt, options).text;
+    const alternate = alternateReply(
+      result.match?.id ?? '',
+      previousFact,
+      previousTurn.reply,
+      options,
+    );
     if (alternate) {
       record('Repeated the same prompt', 'answered a different way');
       return { ...result, text: `More on that: ${alternate}` };
@@ -473,12 +481,24 @@ function decide(
 /**
  * Another reply from the same intent, when the prompt was just asked: the
  * reply set is the only source, so the variation stays as grounded as the
- * first answer.
+ * first answer. `previous` is the fact the earlier answer started from and
+ * `said` the whole earlier answer: a variation already said as support is
+ * not new.
  */
-function alternateReply(id: string, previous: string, knowledge: Knowledge): string | null {
+function alternateReply(
+  id: string,
+  previous: string,
+  said: string,
+  knowledge: Knowledge,
+): string | null {
   const intent = [...intents, ...(knowledge.intents ?? [])].find((entry) => entry.id === id);
   if (!intent || intent.replies.length < 2) return null;
   const index = intent.replies.indexOf(previous);
   if (index === -1) return null;
-  return intent.replies[(index + 1) % intent.replies.length];
+  const spoken = normalize(said);
+  for (let step = 1; step < intent.replies.length; step += 1) {
+    const candidate = intent.replies[(index + step) % intent.replies.length];
+    if (!` ${spoken} `.includes(` ${normalize(candidate)} `)) return candidate;
+  }
+  return null;
 }
