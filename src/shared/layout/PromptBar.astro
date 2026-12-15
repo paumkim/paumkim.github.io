@@ -155,6 +155,7 @@ const links = generated.links as PromptLink[];
   import type { PageContext } from '../prompt/here';
   import type { Theme } from '../prompt/theme';
   import { countLabel, stepLine } from '../prompt/thought';
+  import { wheelScroll } from '../prompt/starter-row';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
@@ -229,6 +230,18 @@ const links = generated.links as PromptLink[];
     const suggestions = form.querySelector<HTMLElement>('[data-prompt-suggestions]');
     if (suggestions) {
       suggestions.hidden = false;
+      // The row is one line that scrolls sideways: a mouse wheel over it
+      // should move it, not nothing. At either edge the page keeps scrolling.
+      suggestions.addEventListener(
+        'wheel',
+        (event) => {
+          const result = wheelScroll(event, suggestions);
+          if (!result.prevent) return;
+          event.preventDefault();
+          suggestions.scrollLeft = result.left;
+        },
+        { passive: false },
+      );
       suggestions
         .querySelectorAll<HTMLButtonElement>('[data-prompt-suggestion]')
         .forEach((button) => {
