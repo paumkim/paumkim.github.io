@@ -1144,6 +1144,21 @@
       "submittedAt": "2026-12-15T18:12:51Z",
       "mergedAt": "2026-12-15T18:12:55Z",
       "mergedInto": "dev"
+    },
+    "multipart-plus-arithmetic": {
+      "agent": "build",
+      "paths": "src/shared/prompt/shape.ts,tests/prompt-shape.test.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/multipart-plus-arithmetic",
+      "worktree": "worktree/wt-multipart-plus-arithmetic",
+      "status": "done",
+      "createdAt": "2026-12-15T18:21:16Z",
+      "activityAt": "2026-12-15T18:23:07Z",
+      "activity": "submitted multipart-plus-arithmetic — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T18:21:16Z",
+      "submittedAt": "2026-12-15T18:23:07Z",
+      "mergedAt": "2026-12-15T18:23:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
