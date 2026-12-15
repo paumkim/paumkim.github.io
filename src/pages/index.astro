@@ -3,8 +3,10 @@ import Base from '../shared/layout/Base.astro';
 import ExternalLink from '../shared/ui/ExternalLink.astro';
 import { href } from '../shared/url';
 import { getProjects, ProjectList } from '../features/work/index';
+import { CelebrationRibbon, getCelebrations } from '../features/celebration/index';
 
 const projects = await getProjects();
+const celebrations = await getCelebrations();
 const selected = projects.slice(0, 3);
 const email = 'paukim.portfolio@gmail.com';
 const mailto = (subject: string) =>
@@ -27,6 +29,8 @@ const mailto = (subject: string) =>
     <a href={mailto('Hello Pau')}>Email me →</a>
     <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
   </p>
+
+  <CelebrationRibbon celebrations={celebrations} />
 
   <section aria-labelledby="selected-work">
     <h2 class="label" id="selected-work">Selected work</h2>

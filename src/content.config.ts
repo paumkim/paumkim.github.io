@@ -25,6 +25,17 @@ const privacy = defineCollection({
   loader: glob({ pattern: 'privacy.md', base: './content' }),
 });
 
+const celebrations = defineCollection({
+  loader: file('content/celebrations.json'),
+  schema: z.object({
+    id: z.string().min(1),
+    month: z.number().int().min(1).max(12),
+    day: z.number().int().min(1).max(31),
+    title: z.string().min(1),
+    note: z.string().optional(),
+  }),
+});
+
 const record = defineCollection({
   loader: file('content/record.json'),
   schema: z.object({
@@ -51,4 +62,4 @@ const record = defineCollection({
   }),
 });
 
-export const collections = { projects, faq, about, privacy, record };
+export const collections = { projects, faq, about, privacy, record, celebrations };

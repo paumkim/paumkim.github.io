@@ -61,6 +61,17 @@ Adding a project = adding a file. No layout edits.
 
 Global footer: a Prompt bar (with suggested prompts that fill the field but do
 not submit), GitHub, email.
+
+### Celebration
+
+A quiet one-line ribbon on the home page on a celebration day (a birthday, an
+anniversary), driven by `content/celebrations.json`: each entry is a month, a
+day, a title, and an optional note, and repeats every year. The day is decided
+in the reader's browser from the device clock (the site is static, so a
+build-time date would be wrong the next day), and only that line is revealed:
+no popup, no dismiss button, no call to action, no motion, nothing stored. No
+year and no age is published; without JavaScript nothing shows and no other
+content is hidden. Adding an event is one JSON entry.
   Colophon line optional ("Built with Astro").
 
 ## Design

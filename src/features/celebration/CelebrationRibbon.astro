@@ -1,0 +1,52 @@
+---
+/**
+ * The celebration ribbon: one quiet line on the day itself, then it is gone.
+ *
+ * Every listed event renders as a hidden line; a small script reveals the
+ * ones whose month and day match the reader's clock. That check has to run in
+ * the browser: the site is static, so a build-time date would only be right
+ * on the day it was built. No popup, no dismiss button, no call to action, no
+ * motion, and nothing stored: a sentence in the page flow, nothing more.
+ * Without JavaScript no line shows, and no other content is hidden.
+ */
+import type { Celebration } from './celebrations';
+
+interface Props {
+  celebrations: Celebration[];
+}
+
+const { celebrations } = Astro.props;
+---
+
+{
+  celebrations.length > 0 && (
+    <aside class="celebration" aria-label="Celebration" data-celebration hidden>
+      {celebrations.map((event) => (
+        <p data-celebration-day data-month={event.month} data-day={event.day} hidden>
+          <span class="celebration-mark" aria-hidden="true">✦</span>{' '}
+          <span class="celebration-title">{event.title}</span>
+          {event.note && <span class="celebration-note"> {event.note}</span>}
+        </p>
+      ))}
+    </aside>
+  )
+}
+
+<script>
+  import { isToday } from './celebrations';
+
+  const ribbon = document.querySelector<HTMLElement>('[data-celebration]');
+  if (ribbon) {
+    const now = new Date();
+    let shown = 0;
+    for (const line of ribbon.querySelectorAll<HTMLElement>('[data-celebration-day]')) {
+      const month = Number(line.dataset.month);
+      const day = Number(line.dataset.day);
+      if (isToday(now, { month, day })) {
+        line.hidden = false;
+        shown += 1;
+      }
+    }
+    ribbon.hidden = shown === 0;
+  }
+</script>
