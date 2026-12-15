@@ -63,6 +63,12 @@ deploy anywhere else, for example `SITE_URL=https://example.com npm run deploy`.
 Wrangler is only the uploader; `cf` manages the rest of the Cloudflare account
 (DNS, email routing, analytics) once a domain is attached.
 
+Pushes to `main` also deploy the Worker: `.github/workflows/deploy-workers.yml`
+runs the tests and `npm run deploy`. It needs two repository secrets,
+`CLOUDFLARE_API_TOKEN` (a token with Workers Scripts: Edit) and
+`CLOUDFLARE_ACCOUNT_ID`. Without them the deploy step fails and the GitHub Pages
+workflow is unaffected.
+
 ### GitHub Pages (fallback)
 
 Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
