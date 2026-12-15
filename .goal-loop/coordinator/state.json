@@ -979,6 +979,21 @@
       "submittedAt": "2026-12-15T14:46:11Z",
       "mergedAt": "2026-12-15T14:46:14Z",
       "mergedInto": "dev"
+    },
+    "workers-deploy-action": {
+      "agent": "build",
+      "paths": ".github/workflows/deploy-workers.yml,README.md",
+      "branch": "wt/workers-deploy-action",
+      "worktree": "worktree/wt-workers-deploy-action",
+      "status": "done",
+      "createdAt": "2026-12-15T14:59:49Z",
+      "activityAt": "2026-12-15T15:00:39Z",
+      "activity": "submitted workers-deploy-action — awaiting merge",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T14:59:49Z",
+      "submittedAt": "2026-12-15T15:00:39Z",
+      "mergedAt": "2026-12-15T15:00:43Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
