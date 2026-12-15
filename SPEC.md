@@ -64,7 +64,10 @@ Adding a project = adding a file. No layout edits.
   `tests/privacy-policy.test.ts` keeps the promises from drifting. The Prompt
   bar answers privacy questions from the page's own text too: its sections
   become intents in the generated knowledge, with keywords only for words no
-  other answer already routes on (a keyword, link name, or topic).
+  other answer already routes on (a keyword, link name, or topic) and that can
+  identify the page: a word ordinary prose uses anyway ("one", "like", "any",
+  "value") is not a privacy keyword, while a word the page actually names its
+  subject with ("cookies", "analytics", "evidence", "mailing list") stays.
 - `/llms.txt` a plain-text map for language models, generated at build time
   from the site and the projects: pages, starter offers, availability, contact,
   and each project's page and repository. `robots.txt` points at it and at the

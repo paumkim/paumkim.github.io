@@ -155,6 +155,25 @@ const EARLIER_MATCHERS = [
 ];
 
 /**
+ * Ordinary prose words that name no subject of their own: pronouns,
+ * quantifiers, light verbs, and generic adjectives. The privacy page is the
+ * one source that turns every word of its prose into a keyword, so
+ * "stores one value" would make "one more" a privacy question and "like any
+ * web server" would answer "do you like it". They are dropped from the
+ * prose-derived keywords only: a heading or a bold label still keeps its own
+ * words, because those are chosen to name the section.
+ */
+const GENERIC_PROSE = new Set([
+  'again', 'against', 'also', 'any', 'anyone', 'anywhere', 'apart', 'behind',
+  'changes', 'come', 'comes', 'covers', 'each', 'else', 'even', 'every',
+  'found', 'get', 'here', 'into', 'just', 'like', 'line', 'mean', 'means',
+  'never', 'new', 'one', 'ones', 'only', 'other', 'others', 'over', 'own',
+  'people', 'per', 'personal', 'personally', 'purpose', 'quiet', 'same',
+  'say', 'says', 'side', 'small', 'something', 'stays', 'still', 'such',
+  'true', 'type', 'under', 'value', 'via', 'want', 'without', 'wrong',
+]);
+
+/**
  * One intent per privacy section, plus a general one for "privacy" itself.
  *
  * The privacy page is a promise the footer makes on every page, so the bar
@@ -162,7 +181,9 @@ const EARLIER_MATCHERS = [
  * heading, the section's bold labels, and the words only this page uses:
  * `shared` is the vocabulary the rest of the site already routes on, so a
  * word that also drives another answer (a keyword, a link name, a topic) is
- * not a privacy word and cannot steal another prompt's match.
+ * not a privacy word and cannot steal another prompt's match. A word the
+ * page shares with ordinary English (see GENERIC_PROSE) identifies nothing
+ * either, however unique it is to the page.
  */
 export function privacyIntents(
   source: string,
@@ -196,7 +217,7 @@ export function privacyIntents(
     facts.push(sentences[0]);
 
     const labels = [...text.matchAll(/\*\*([^*]+)\*\*/g)].flatMap((match) => words(match[1]));
-    const distinctive = words(text).filter((word) => !taken(word));
+    const distinctive = words(text).filter((word) => !taken(word) && !GENERIC_PROSE.has(word));
     // Adjacent heading words as a phrase too: "keep track" hits where the
     // single word "keep" is owned by the rest of the site.
     const headingWords = words(heading);
@@ -216,7 +237,9 @@ export function privacyIntents(
   intents.unshift({
     id: 'privacy',
     origin: 'privacy',
-    keywords: ['privacy', 'privacy policy', 'policies'],
+    // "newsletter" is the reader's word for the mailing list the page says it
+    // does not keep; the page's own prose supplies the rest of the keywords.
+    keywords: ['privacy', 'privacy policy', 'policies', 'newsletter'],
     replies: [[firstSentence(body(source), 400), ...facts.slice(0, 2)].join(' ')],
   });
 
