@@ -94,3 +94,7 @@ Do NOT call it: salary field, earnings table, budget
 ### The command that adds, lists, and removes Income ledger entries instead of editing JSON by hand
 Canonical: Income CLI
 Do NOT call it: payroll script, salary editor
+
+### One day-of-year event shown as a quiet line on that day, from content/celebrations.json
+Canonical: Celebration
+Do NOT call it: birthday popup, confetti, banner, event card
