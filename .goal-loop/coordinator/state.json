@@ -1450,12 +1450,15 @@
       "paths": "workers/ci-gateway,.github/workflows/agent.yml,.github/workflows/deploy-workers.yml,package.json,tests/ci-gateway.test.ts,README.md",
       "branch": "wt/ci-gateway",
       "worktree": "worktree/wt-ci-gateway",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T22:01:10Z",
-      "activityAt": "2026-12-15T22:01:10Z",
-      "activity": "claimed ci-gateway — ready for work",
+      "activityAt": "2026-12-15T22:07:06Z",
+      "activity": "submitted ci-gateway — awaiting merge",
       "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
-      "sessionAt": "2026-12-15T22:01:10Z"
+      "sessionAt": "2026-12-15T22:01:10Z",
+      "submittedAt": "2026-12-15T22:07:06Z",
+      "mergedAt": "2026-12-15T22:07:09Z",
+      "mergedInto": "dev"
     },
     "single-part-keeps-answer": {
       "agent": "build",
