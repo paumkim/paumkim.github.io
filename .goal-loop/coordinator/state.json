@@ -320,6 +320,21 @@
       "submittedAt": "2026-12-15T01:56:33Z",
       "mergedAt": "2026-12-15T01:56:36Z",
       "mergedInto": "dev"
+    },
+    "sitemap-check": {
+      "agent": "subq-savant",
+      "paths": "script,package.json,SPEC.md,tests",
+      "branch": "wt/sitemap-check",
+      "worktree": "worktree/wt-sitemap-check",
+      "status": "done",
+      "createdAt": "2026-12-15T02:14:50Z",
+      "activityAt": "2026-12-15T02:17:11Z",
+      "activity": "submitted sitemap-check — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T02:14:50Z",
+      "submittedAt": "2026-12-15T02:17:11Z",
+      "mergedAt": "2026-12-15T02:17:14Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
