@@ -1566,6 +1566,26 @@
       "submittedAt": "2026-12-15T23:40:51Z",
       "mergedAt": "2026-12-15T23:40:55Z",
       "mergedInto": "dev"
+    },
+    "ci-gateway-request-path": {
+      "agent": "subq-savant",
+      "paths": "workers/ci-gateway,tests/ci-gateway.test.ts,tests/ci-gateway-request.test.ts",
+      "branch": "wt/ci-gateway-request-path",
+      "worktree": "worktree/wt-ci-gateway-request-path",
+      "status": "done",
+      "createdAt": "2026-12-15T23:50:11Z",
+      "activityAt": "2026-12-15T23:55:02Z",
+      "activity": "submitted ci-gateway-request-path — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T23:54:55Z",
+      "forcedOverlapWith": [
+        "zomi-curation"
+      ],
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T23:50:11Z",
+      "submittedAt": "2026-12-15T23:55:02Z",
+      "mergedAt": "2026-12-15T23:55:08Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
