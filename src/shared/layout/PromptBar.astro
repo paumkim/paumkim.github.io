@@ -4,6 +4,14 @@
 // email for anything else. Without JavaScript it is a plain mailto form.
 import { generated } from '../prompt/generated-knowledge';
 import type { PromptLink } from '../prompt/links';
+import type { PageContext } from '../prompt/here';
+
+interface Props {
+  /** The page this bar is rendered on: path, title, and description. */
+  page: PageContext;
+}
+
+const { page } = Astro.props;
 
 const email = 'paukim.portfolio@gmail.com';
 const subject = 'Prompt from paumkim.github.io';
@@ -25,6 +33,7 @@ const links = generated.links as PromptLink[];
   data-prompt-base={basePath}
   data-prompt-links={JSON.stringify(links)}
   data-prompt-knowledge={JSON.stringify({ intents: generated.intents, topics: generated.topics })}
+  data-prompt-page={JSON.stringify(page)}
   aria-label="Prompt"
 >
   <div
@@ -35,6 +44,14 @@ const links = generated.links as PromptLink[];
     data-prompt-transcript
   ></div>
   <div class="prompt-suggestions" data-prompt-suggestions hidden>
+    <button
+      class="prompt-suggestion"
+      type="button"
+      data-prompt-suggestion="What is this page about?"
+      aria-label="Ask: What is this page about?"
+    >
+      What is this page about?
+    </button>
     <button
       class="prompt-suggestion"
       type="button"
@@ -127,6 +144,7 @@ const links = generated.links as PromptLink[];
   import { converse } from '../prompt/conversation';
   import type { PromptLink } from '../prompt/links';
   import type { GeneratedIntent, GeneratedKnowledge } from '../prompt/knowledge';
+  import type { PageContext } from '../prompt/here';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
@@ -151,9 +169,11 @@ const links = generated.links as PromptLink[];
     const email = form.getAttribute('data-prompt-email');
     let links: PromptLink[] = [];
     let knowledge: { intents?: GeneratedIntent[]; topics?: GeneratedTopic[] } = {};
+    let page: PageContext | undefined;
     try {
       links = JSON.parse(form.getAttribute('data-prompt-links') ?? '[]') as PromptLink[];
       knowledge = JSON.parse(form.getAttribute('data-prompt-knowledge') ?? '{}');
+      page = JSON.parse(form.getAttribute('data-prompt-page') ?? 'null') ?? undefined;
     } catch {
       links = [];
     }
@@ -352,7 +372,8 @@ const links = generated.links as PromptLink[];
       const history = toTurns(entries);
       const turn = nextTurn(entries);
       addEntry({ role: 'prompt', text: prompt, turn });
-      const result = converse(prompt, history, { links, email, ...knowledge });
+      // The page is fixed at render time; the clock is read now, at submit.
+      const result = converse(prompt, history, { links, email, page, now: new Date(), ...knowledge });
       if (result.fallback) {
         addEntry({ role: 'fallback', text: result.text, turn });
         const mail =

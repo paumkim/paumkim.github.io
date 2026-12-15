@@ -42,7 +42,7 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
     pattern: /\b(?:what can you do|what do you know|help|commands?)\b/,
     reply:
-      'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. Anything I do not know goes to email.',
+      'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. I also know which page you are on and the local time from your device. Anything I do not know goes to email.',
   },
 ];
 

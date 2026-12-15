@@ -23,6 +23,7 @@ import {
 } from './memory.ts';
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
+import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import type { Turn } from './session.ts';
 
 export interface ConversationAnswer extends Answer {
@@ -34,6 +35,10 @@ export interface ConverseOptions extends Knowledge {
   links?: PromptLink[];
   /** The site's email, used when nothing else matches. */
   email?: string;
+  /** The page the reader is on, so "what is this page about?" resolves exactly. */
+  page?: PageContext;
+  /** The device clock, read at submit time. */
+  now?: Date;
 }
 
 const EMAIL = 'paukim.portfolio@gmail.com';
@@ -58,6 +63,17 @@ export function converse(
   // answer before any keyword matching.
   const talk = smallTalk(text);
   if (talk) return { fallback: false, text: talk };
+
+  // "What is this page about?" and "what time is it?" are about where the
+  // reader is, not about the site's content: answer from the page the bar
+  // was rendered on and from the device clock.
+  if (isHereQuestion(text) && options.page) {
+    return { fallback: false, text: hereAnswer(options.page) };
+  }
+  if (isTimeQuestion(text)) {
+    const now = options.now ?? new Date();
+    return { fallback: false, text: timeAnswer(now, { prompt: text }) };
+  }
 
   // "Say that again" / "what did you mean" is about the last exchange.
   if (isRepeat(text)) {

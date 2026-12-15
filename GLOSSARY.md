@@ -51,6 +51,14 @@ Do NOT call it: training data, dataset dump, hard-coded replies
 Canonical: Reply composition
 Do NOT call it: template, paraphrase, prompt engineering
 
+### The page the Prompt bar is rendered on (path, title, description), passed in by the layout
+Canonical: Page context
+Do NOT call it: current URL, route guess, crawled page
+
+### The reader's local time, formatted from the device clock with nothing sent
+Canonical: Local time
+Do NOT call it: server time, geolocated time, timezone lookup
+
 ### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
 Canonical: Local docs
 Do NOT call it: local-documentation download, docs API, hosted docs
