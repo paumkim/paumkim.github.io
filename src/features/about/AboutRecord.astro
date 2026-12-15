@@ -38,6 +38,8 @@ const {
 const age = ageOn(bornOn, now);
 const birthday = formatBirthday(bornOn);
 const summary = summarizeIncome(income);
+const salaryEntries = income.filter((entry) => entry.kind === 'salary');
+const projectEntries = income.filter((entry) => entry.kind === 'project');
 const notListed = 'Not listed yet';
 ---
 
@@ -46,79 +48,109 @@ const notListed = 'Not listed yet';
     <h2 id="record-title">Personal record</h2>
     <p>Published by me. Only what is listed here is public.</p>
   </div>
-  <dl>
-    <div class="record-row">
-      <dt>Full name</dt>
-      <dd>{fullName}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Born</dt>
-      <dd><time datetime={bornOn}>{birthday}</time> · age {age}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Born in</dt>
-      <dd>{bornIn}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Lives in</dt>
-      <dd>{livesIn}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Family</dt>
-      <dd>{family.length > 0 ? family.join(', ') : notListed}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Siblings</dt>
-      <dd>{siblings ?? notListed}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Marriage</dt>
-      <dd>{marriage ?? notListed}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Children</dt>
-      <dd>{children ?? notListed}</dd>
-    </div>
-    <div class="record-row">
-      <dt>Income</dt>
-      <dd>
+
+  <div class="record-groups">
+    <section class="record-group" aria-labelledby="record-identity">
+      <h3 id="record-identity">Identity</h3>
+      <dl>
+        <div class="record-row">
+          <dt>Full name</dt>
+          <dd>{fullName}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Born</dt>
+          <dd><time datetime={bornOn}>{birthday}</time> · age {age}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Born in</dt>
+          <dd>{bornIn}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Lives in</dt>
+          <dd>{livesIn}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="record-group" aria-labelledby="record-family">
+      <h3 id="record-family">Family</h3>
+      <dl>
+        <div class="record-row">
+          <dt>Parents</dt>
+          <dd>{family.length > 0 ? family.join(', ') : notListed}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Siblings</dt>
+          <dd>{siblings ?? notListed}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Marriage</dt>
+          <dd>{marriage ?? notListed}</dd>
+        </div>
+        <div class="record-row">
+          <dt>Children</dt>
+          <dd>{children ?? notListed}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="record-group" aria-labelledby="record-work">
+      <h3 id="record-work">Work &amp; income</h3>
+      <dl>
         {
           summary.empty ? (
-            'None at the moment'
+            <div class="record-row">
+              <dt>Income</dt>
+              <dd>None at the moment</dd>
+            </div>
           ) : (
-            <ul class="record-income">
-              {summary.recurring.map((total) => (
-                <li class="record-income-total">
-                  Salary · ≈ {formatMoney(total.annual, total.currency)} a year · ≈{' '}
-                  {formatMoney(total.monthly, total.currency)} a month
-                </li>
-              ))}
-              {income
-                .filter((entry) => entry.kind === 'salary')
-                .map((entry) => (
-                  <li class="record-income-entry">
-                    {entry.source} · {formatMoney(entry.amount, entry.currency)} /{' '}
-                    {entry.cadence}
-                    {entry.cadence === 'hour' &&
-                      ` at ${entry.hoursPerWeek ?? DEFAULT_HOURS_PER_WEEK} h/week`}
-                  </li>
-                ))}
-              {summary.projects.map((total) => (
-                <li class="record-income-total">
-                  Projects · {formatMoney(total.total, total.currency)} total
-                </li>
-              ))}
-              {income
-                .filter((entry) => entry.kind === 'project')
-                .map((entry) => (
-                  <li class="record-income-entry">
-                    {entry.source} · {formatMoney(entry.amount, entry.currency)}
-                  </li>
-                ))}
-            </ul>
+            <>
+              {summary.recurring.length > 0 && (
+                <div class="record-row">
+                  <dt>Salary</dt>
+                  <dd>
+                    {summary.recurring.map((total) => (
+                      <p class="record-income-total">
+                        ≈ {formatMoney(total.annual, total.currency)} a year · ≈{' '}
+                        {formatMoney(total.monthly, total.currency)} a month
+                      </p>
+                    ))}
+                    <ul class="record-income">
+                      {salaryEntries.map((entry) => (
+                        <li class="record-income-entry">
+                          {entry.source} · {formatMoney(entry.amount, entry.currency)} /{' '}
+                          {entry.cadence}
+                          {entry.cadence === 'hour' &&
+                            ` at ${entry.hoursPerWeek ?? DEFAULT_HOURS_PER_WEEK} h/week`}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+              {summary.projects.length > 0 && (
+                <div class="record-row">
+                  <dt>Projects</dt>
+                  <dd>
+                    {summary.projects.map((total) => (
+                      <p class="record-income-total">
+                        {formatMoney(total.total, total.currency)} total
+                      </p>
+                    ))}
+                    <ul class="record-income">
+                      {projectEntries.map((entry) => (
+                        <li class="record-income-entry">
+                          {entry.source} · {formatMoney(entry.amount, entry.currency)}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
+            </>
           )
         }
-      </dd>
-    </div>
-  </dl>
+      </dl>
+    </section>
+  </div>
 </section>
