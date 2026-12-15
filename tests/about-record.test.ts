@@ -155,3 +155,25 @@ test('the income CLI adds, lists, and removes entries', () => {
   saved = JSON.parse(readFileSync(file, 'utf8')).record.income;
   assert.deepEqual(saved, []);
 });
+
+test('the record is grouped by what the facts are about', () => {
+  const component = readFileSync(
+    new URL('../src/features/about/AboutRecord.astro', import.meta.url),
+    'utf8',
+  );
+  for (const group of ['record-identity', 'record-family', 'record-work']) {
+    assert.match(component, new RegExp(`id="${group}"`));
+  }
+  // Real group sections, not just styled rows.
+  assert.match(component, /<section class="record-group"/);
+  // Salary and project income get their own rows instead of one mixed list.
+  assert.match(component, /<dt>Salary<\/dt>/);
+  assert.match(component, /<dt>Projects<\/dt>/);
+  assert.match(component, /<dt>Parents<\/dt>/);
+
+  const css = readFileSync(
+    new URL('../src/shared/styles/global.css', import.meta.url),
+    'utf8',
+  );
+  assert.match(css, /\.record-group h3::after/);
+});

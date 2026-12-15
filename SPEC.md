@@ -168,6 +168,8 @@ not submit), GitHub, email.
 - [x] `npm run income -- add|list|remove|clear` is the write path (the Income CLI), so
   the ledger is updated by command, not by hand-editing JSON.
 - [x] Unpublished fields render "Not listed yet"; nothing is inferred or invented.
+- [x] The record is grouped by subject (Identity, Family, Work & income) with a
+  heading per group; salary and project income are separate rows, not one mixed list.
 - [x] No client-side script: the age is as of the build, and the next deploy
   refreshes it.
 
