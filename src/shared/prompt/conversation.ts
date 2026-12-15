@@ -22,6 +22,7 @@ import {
   repeatAnswer,
 } from './memory.ts';
 import { findLink, type PromptLink } from './links.ts';
+import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import type { Turn } from './session.ts';
 
 export interface ConversationAnswer extends Answer {
@@ -37,9 +38,8 @@ export interface ConverseOptions extends Knowledge {
 
 const EMAIL = 'paukim.portfolio@gmail.com';
 
-function previousPrompt(turns: Turn[]): string {
-  return lastTurn(turns)?.prompt ?? '';
-}
+/** A score this low is a keyword coincidence, not a real match. */
+export const CONFIDENT_SCORE = 3;
 
 /** Answer one prompt in the context of the turns before it. */
 export function converse(
@@ -51,6 +51,13 @@ export function converse(
   if (!text) {
     return { fallback: false, text: 'Ask me anything about my work.' };
   }
+
+  const topics = (options.topics ?? []).map((topic) => topic.title);
+
+  // Questions about the bar itself ("are you a person?") get an honest
+  // answer before any keyword matching.
+  const talk = smallTalk(text);
+  if (talk) return { fallback: false, text: talk };
 
   // "Say that again" / "what did you mean" is about the last exchange.
   if (isRepeat(text)) {
@@ -74,7 +81,7 @@ export function converse(
   // "Give me that link" pulls a real link: named in the prompt, or from the
   // topic of the previous turn.
   if (isLinkRequest(text)) {
-    const link = findLink(text, options.links ?? [], previousPrompt(turns));
+    const link = findLink(text, options.links ?? [], lastTurn(turns)?.prompt ?? '');
     if (link) {
       return {
         fallback: false,
@@ -90,19 +97,36 @@ export function converse(
 
   // "Why?" / "Tell me more" borrows the previous question, then falls back
   // to the prompt on its own if that combination matches nothing.
+  const previousPrompt = lastTurn(turns)?.prompt;
+  const compose = (reply: string, confident = true) =>
+    composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
+
   const expanded = expandFollowUp(text, turns);
   if (expanded) {
     const contextual = answer(expanded, options);
-    if (!contextual.fallback) return contextual;
+    if (!contextual.fallback) return { ...contextual, text: compose(contextual.text) };
   }
 
   // A prompt that names a project gets that project's page link appended,
   // so "tell me about goal-loop" ends with where to read more.
   const result = answer(text, options);
-  const topic = result.fallback ? null : projectMatch(text, options.topics ?? []);
+  if (result.fallback) {
+    return { fallback: true, text: fallbackReply({ topics, email: options.email }) };
+  }
+
+  // Greetings and thanks are complete answers on their own; only a topical
+  // match can be too thin to trust.
+  const conversational = result.match?.id === 'hello' || result.match?.id === 'thanks';
+  const confident =
+    conversational ||
+    (result.match?.phrase ?? false) ||
+    (result.match?.score ?? CONFIDENT_SCORE) >= CONFIDENT_SCORE;
+  const topic = projectMatch(text, options.topics ?? []);
   if (topic) {
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
-    if (page) return { ...result, href: page.url };
+    if (page) {
+      return { ...result, text: compose(result.text, confident), href: page.url };
+    }
   }
-  return result;
+  return { ...result, text: compose(result.text, confident) };
 }

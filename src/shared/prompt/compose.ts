@@ -1,0 +1,108 @@
+/**
+ * Composes the final reply: the matched answer, shaped to the prompt that
+ * asked for it.
+ *
+ * The responder picks what to say; this module decides how it reads back:
+ * a greeting is greeted, a vague follow-up names the topic it continues, a
+ * weak match is labeled as the closest thing instead of pretending, a
+ * fallback suggests the subjects this site actually has, and questions
+ * about being a person or a model are answered honestly. Pure and
+ * deterministic, and it never adds a fact that is not already in the reply,
+ * the prompt, or the site knowledge.
+ */
+
+import { normalize } from './memory.ts';
+
+export interface ComposeContext {
+  /** The prompt before this one, for a follow-up that continues it. */
+  previousPrompt?: string;
+  /** False when the match was thin: offer a rephrase instead of pretending. */
+  confident?: boolean;
+  /** Project titles, for a fallback that suggests real subjects. */
+  topics?: string[];
+  email?: string;
+}
+
+/** Appended to a thin match: the answer stands, but the door stays open. */
+const HEDGE = ' If that missed, name a project or ask what I have built.';
+
+const GREETING = /^(?:hi|hello|hey|yo|hola|good (?:morning|afternoon|evening))\b/;
+
+const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
+  {
+    pattern: /\b(?:real person|human|a person|are you (?:an? )?(?:ai|bot|robot|model|llm))\b/,
+    reply:
+      'I am not a person: I am a small script running in your browser, answering from what this site says about Pau. No model, no server, no network.',
+  },
+  {
+    pattern: /\b(?:how are you|how are you doing|how s it going|what s up|how do you feel)\b/,
+    reply:
+      'I have no mood to report, but the conversation is going fine. What would you like to know about my work?',
+  },
+  {
+    pattern: /\b(?:what can you do|what do you know|help|commands?)\b/,
+    reply:
+      'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. Anything I do not know goes to email.',
+  },
+];
+
+/** A prompt that is only a greeting: "hi", "hello!" */
+export function isGreetingOnly(prompt: string): boolean {
+  const rest = normalize(prompt).replace(GREETING, '').trim();
+  return GREETING.test(normalize(prompt)) && rest === '';
+}
+
+/** A short honest answer to questions about the Prompt bar itself, or null. */
+export function smallTalk(prompt: string): string | null {
+  const text = normalize(prompt);
+  for (const entry of SMALL_TALK) {
+    if (entry.pattern.test(text)) return entry.reply;
+  }
+  return null;
+}
+
+/** "On “what was goal-loop”: ..." for a follow-up that continues the last prompt. */
+function continuation(previousPrompt: string): string {
+  const short = previousPrompt.replace(/\s+/g, ' ').trim();
+  const clipped = short.length > 60 ? `${short.slice(0, 57)}…` : short;
+  return `On “${clipped}”: `;
+}
+
+/**
+ * Shape a reply to the prompt. The reply is always kept as the body; the
+ * only additions are an honest frame around it.
+ */
+export function composeReply(prompt: string, reply: string, context: ComposeContext = {}): string {
+  if (!reply.trim()) return reply;
+
+  const talk = smallTalk(prompt);
+  if (talk) return talk;
+
+  if (isGreetingOnly(prompt) && !/^(?:hi|hello|hey|yo|hola)\b/i.test(reply)) {
+    return `Hello. ${reply}`;
+  }
+
+  if (context.confident === false && !reply.endsWith(HEDGE.trim())) {
+    return `${reply}${HEDGE}`;
+  }
+
+  if (context.previousPrompt && /^(?:and|so|but|then|also)\b|^(?:what about|how about)\b/.test(normalize(prompt))) {
+    return `${continuation(context.previousPrompt)}${reply}`;
+  }
+
+  return reply;
+}
+
+/**
+ * The reply when nothing matched: say what is known, offer real subjects,
+ * and keep email as the honest exit.
+ */
+export function fallbackReply(context: ComposeContext = {}): string {
+  const topics = (context.topics ?? []).slice(0, 3);
+  const email = context.email ?? 'paukim.portfolio@gmail.com';
+  const offer =
+    topics.length > 0
+      ? ` I can talk about ${topics.length === 1 ? topics[0] : `${topics.slice(0, -1).join(', ')}, or ${topics.at(-1)}`}.`
+      : '';
+  return `I only know what is written on this site, and that did not match.${offer} Email me at ${email} for anything else.`;
+}

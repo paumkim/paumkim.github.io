@@ -62,7 +62,11 @@ not submit), GitHub, email.
   JavaScript it runs a small scripted session: the Responder answers from what this site says
   about Pau, the conversation is replayed turn by turn so it can recall what was asked before,
   repeat the last exchange, resolve "that link" to a real link, and expand a bare follow-up
-  onto the previous topic. Anything it does not know falls back to a prefilled email. Enter
+  onto the previous topic. Each reply is composed to the prompt: a greeting is greeted,
+  a thin keyword match keeps its answer but offers a rephrase, a follow-up names the topic
+  it continues, a fallback lists real subjects, and questions about the bar itself
+  ("are you a person?") get an honest answer. Anything it does not know falls back to a
+  prefilled email. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
   field (`type="button"`, accessible labels) and never auto-submit.
 - The Responder is deterministic and local: no network, no model, no API key, no backend.
@@ -103,8 +107,9 @@ Run in the early-career / Model Lab worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints.
 - [x] `npm run build` succeeds: 8 static pages built (`/`, `/about/`, `/faq/`, `/work/`,
   `/work/goal-loop/`, `/work/model-lab/`, `/work/this-site/`, `/404.html`).
-- [x] `npm test` passes: 72 tests, 0 failures (conversation memory, generated
-  knowledge pipeline, links, and turn grouping alongside the Responder intents).
+- [x] `npm test` passes: 82 tests, 0 failures (conversation memory, generated
+  knowledge pipeline, reply composition, links, and turn grouping alongside the
+  Responder intents).
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
 - [x] Built output spot-checked: `dist/social-card.svg` present, `og:image` and `knowsAbout`
