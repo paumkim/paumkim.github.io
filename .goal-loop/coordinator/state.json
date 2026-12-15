@@ -905,6 +905,33 @@
       "submittedAt": "2026-12-15T14:07:30Z",
       "mergedAt": "2026-12-15T14:07:33Z",
       "mergedInto": "dev"
+    },
+    "link-request-topic-first": {
+      "agent": "build",
+      "paths": "src/shared/prompt/conversation.ts,tests/prompt-conversation.test.ts,SPEC.md,src/shared/prompt/links.ts",
+      "branch": "wt/link-request-topic-first",
+      "worktree": "worktree/wt-link-request-topic-first",
+      "status": "done",
+      "createdAt": "2026-12-15T14:21:23Z",
+      "activityAt": "2026-12-15T14:33:04Z",
+      "activity": "submitted link-request-topic-first — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T14:21:23Z",
+      "submittedAt": "2026-12-15T14:33:04Z",
+      "mergedAt": "2026-12-15T14:33:08Z",
+      "mergedInto": "dev"
+    },
+    "workers-static-hosting": {
+      "agent": "build",
+      "paths": "wrangler.jsonc,package.json,README.md,.gitignore,package-lock.json",
+      "branch": "wt/workers-static-hosting",
+      "worktree": "worktree/wt-workers-static-hosting",
+      "status": "claimed",
+      "createdAt": "2026-12-15T14:30:26Z",
+      "activityAt": "2026-12-15T14:32:17Z",
+      "activity": "widened workers-static-hosting — claimed paths extended via --add-paths",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T14:30:26Z"
     }
   },
   "mergeLock": null
