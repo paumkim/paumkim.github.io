@@ -16,6 +16,11 @@ export interface Answer {
   text: string;
   /** True when nothing matched and the prompt should go to email instead. */
   fallback: boolean;
+  /**
+   * The intent that matched, its score, and whether a multi-word keyword
+   * phrase hit (a phrase is a real question, not a keyword coincidence).
+   */
+  match?: { id: string; score: number; phrase: boolean };
 }
 
 /** Extra knowledge from the site content, generated at build time. */
@@ -54,7 +59,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'projects',
-    keywords: ['project', 'built', 'portfolio', 'case study', 'show me', 'examples', 'model lab', 'lab'],
+    keywords: ['project', 'projects', 'built', 'what have you built', 'what did you build', 'portfolio', 'case study', 'show me', 'examples', 'model lab', 'lab'],
     replies: [
       'Three things so far: goal-loop, a workspace generator for agents; Model Lab, self-directed sustained multi-model testing and loop-breaking field notes, not client work; and this site, a static Astro portfolio with a local Prompt bar and no backend. The Work page lists them.',
     ],
@@ -107,14 +112,14 @@ export const intents: Intent[] = [
   },
   {
     id: 'contact',
-    keywords: ['contact', 'email', 'reach', 'talk', 'write', 'message', 'touch', 'github'],
+    keywords: ['contact', 'email', 'reach', 'how do i reach you', 'get in touch', 'talk', 'write', 'message', 'touch', 'github'],
     replies: [
       `Email is best: ${EMAIL}. I read everything and reply personally. GitHub is ${GITHUB}.`,
     ],
   },
   {
     id: 'skills',
-    keywords: ['skill', 'stack', 'language', 'tech', 'tools', 'know', 'experience'],
+    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know'],
     replies: [
       'Early-career, with sustained hands-on agent work: supervising and correcting agents through long sessions, breaking loops, building goal-loop and this site in TypeScript and Astro, and testing many models on real tasks by task success, retries, tool use, time, and cost per successful task.',
     ],
@@ -170,23 +175,27 @@ export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
   const tokens = words(prompt);
   const tokenSet = new Set(tokens);
 
-  let best: { intent: Intent; score: number } | null = null;
+  let best: { intent: Intent; score: number; phrase: boolean } | null = null;
 
   for (const intent of [...intents, ...(knowledge.intents ?? [])]) {
     let score = 0;
+    let phrase = false;
     for (const keyword of intent.keywords) {
-      const phrase = normalize(keyword);
-      if (phrase.includes(' ')) {
-        if (hasPhrase(normalized, phrase)) score += 3;
+      const phraseKeyword = normalize(keyword);
+      if (phraseKeyword.includes(' ')) {
+        if (hasPhrase(normalized, phraseKeyword)) {
+          score += 3;
+          phrase = true;
+        }
         continue;
       }
-      if (tokenSet.has(phrase)) {
+      if (tokenSet.has(phraseKeyword)) {
         score += 2;
-      } else if (tokens.some((token) => token.startsWith(phrase) || phrase.startsWith(token))) {
+      } else if (tokens.some((token) => token.startsWith(phraseKeyword) || phraseKeyword.startsWith(token))) {
         score += 1;
       }
     }
-    if (score > 0 && (!best || score > best.score)) best = { intent, score };
+    if (score > 0 && (!best || score > best.score)) best = { intent, score, phrase };
   }
 
   if (!best) {
@@ -199,7 +208,7 @@ export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
   // Vary the reply within an intent so repeated prompts do not repeat verbatim.
   const replies = best.intent.replies;
   const index = Math.abs(hash(normalized)) % replies.length;
-  return { fallback: false, text: replies[index] };
+  return { fallback: false, text: replies[index], match: { id: best.intent.id, score: best.score, phrase: best.phrase } };
 }
 
 /**

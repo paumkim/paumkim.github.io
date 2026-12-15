@@ -76,6 +76,9 @@ test('a bare follow-up is recognized and expanded onto the last topic', () => {
   assert.equal(isFollowUp('why?'), true);
   assert.equal(isFollowUp('tell me more'), true);
   assert.equal(isFollowUp('what about cost?'), false);
+  // A connector plus real content is a question of its own.
+  assert.equal(isFollowUp('and how much does it cost?'), false);
+  assert.equal(isFollowUp('and then?'), true);
   assert.equal(
     expandFollowUp('why?', turns),
     'Are you open to work? why?',

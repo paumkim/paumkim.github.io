@@ -22,6 +22,8 @@ const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+)\b/;
 
 const QUESTIONISH = /\b(?:question|one|ask|asked|prompt)s?\b/;
 
+const CONNECTIVE = new Set(['and', 'so', 'but', 'then', 'also']);
+
 /** Words that carry no topic on their own; a prompt made only of these is a follow-up. */
 const FILLER = new Set([
   'a', 'about', 'again', 'an', 'and', 'also', 'are', 'but', 'can', 'could', 'did',
@@ -51,13 +53,16 @@ export function isLinkRequest(prompt: string): boolean {
   return LINK.test(normalize(prompt));
 }
 
-/** True when the prompt is a bare follow-up: only filler words, or a connective plus filler. */
+/**
+ * True when the prompt is a bare follow-up: it carries no topic of its own
+ * beyond connectives and filler ("why?", "tell me more", "and then?").
+ * A connector plus real content ("and how much does it cost?") is a
+ * question in its own right and keeps its own topic.
+ */
 export function isFollowUp(prompt: string): boolean {
   const tokens = normalize(prompt).split(' ').filter(Boolean);
   if (tokens.length === 0) return false;
-  const content = tokens.filter((token) => !FILLER.has(token));
-  if (content.length === 0) return true;
-  return /^(?:and|so|but|then|also)\b/.test(normalize(prompt)) && content.length <= 1;
+  return tokens.every((token) => FILLER.has(token) || CONNECTIVE.has(token));
 }
 
 export function lastTurn(turns: Turn[]): Turn | null {

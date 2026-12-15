@@ -46,3 +46,7 @@ Do NOT call it: citation, source, URL list
 ### The Prompt bar's intents, links, and topics derived from content/ at build time
 Canonical: Generated knowledge
 Do NOT call it: training data, dataset dump, hard-coded replies
+
+### Shaping a matched reply to the prompt that asked it (greeting, hedge, continuation, fallback)
+Canonical: Reply composition
+Do NOT call it: template, paraphrase, prompt engineering

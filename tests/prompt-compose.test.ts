@@ -1,0 +1,85 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  composeReply,
+  fallbackReply,
+  isGreetingOnly,
+  smallTalk,
+} from '../src/shared/prompt/compose.ts';
+import { converse } from '../src/shared/prompt/conversation.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
+import type { Turn } from '../src/shared/prompt/session.ts';
+
+// A reply should read back like an answer to the question that was asked:
+// greet a greeting, name the topic a follow-up continues, admit a weak
+// match, offer real subjects on a fallback, and never invent a fact.
+
+const options = generated;
+
+test('a bare greeting is greeted', () => {
+  assert.equal(isGreetingOnly('hi'), true);
+  assert.equal(isGreetingOnly('hello there'), false);
+  assert.match(composeReply('hi', 'Ask me about my work.'), /^Hello\. Ask me/);
+});
+
+test('a greeting with a question is not treated as a bare greeting', () => {
+  const result = converse('hi, are you open to work?', [], options);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /junior automation role/i);
+});
+
+test('questions about the bar get an honest answer', () => {
+  assert.match(smallTalk('are you a real person?') ?? '', /not a person/);
+  assert.match(smallTalk('how are you?') ?? '', /no mood/);
+  const result = converse('are you an AI?', [], options);
+  assert.match(result.text, /small script running in your browser/);
+});
+
+test('a thin match keeps its answer but offers a rephrase', () => {
+  const text = composeReply('zzz', 'Some reply.', { confident: false });
+  assert.match(text, /^Some reply\. If that missed, name a project/);
+});
+
+test('a thin match from the responder is hedged in the conversation', () => {
+  // "fast" alone is one keyword hit: a coincidence, not a real question.
+  const result = converse('fast', [], options);
+  assert.match(result.text, /If that missed/);
+});
+
+test('a strong match is not hedged', () => {
+  assert.doesNotMatch(converse('How do you choose models?', [], options).text, /If that missed/);
+  assert.doesNotMatch(converse('what have you built?', [], options).text, /If that missed/);
+  assert.doesNotMatch(converse('how do I reach you?', [], options).text, /If that missed/);
+  assert.doesNotMatch(converse('hello', [], options).text, /If that missed/);
+  assert.doesNotMatch(converse('thanks', [], options).text, /If that missed/);
+});
+
+test('a follow-up that continues the last prompt names it', () => {
+  const turns: Turn[] = [
+    { index: 0, prompt: 'What is goal-loop?', reply: 'A workspace generator.', fallback: false },
+  ];
+  const text = composeReply('and what about cost?', 'Cheap first.', {
+    previousPrompt: turns[0].prompt,
+  });
+  assert.match(text, /^On “What is goal-loop\?”: Cheap first\.$/);
+});
+
+test('a long previous prompt is clipped before it is quoted', () => {
+  const long = 'x'.repeat(100);
+  const text = composeReply('and then?', 'More.', { previousPrompt: long });
+  assert.match(text, /^On “x+…”/);
+});
+
+test('a fallback offers the real subjects and the email', () => {
+  const text = fallbackReply({ topics: ['goal-loop', 'Model Lab', 'This site'], email: 'me@example.com' });
+  assert.match(text, /goal-loop, Model Lab, or This site/);
+  assert.match(text, /me@example\.com/);
+  assert.match(fallbackReply({ topics: ['goal-loop'] }), /talk about goal-loop/);
+});
+
+test('the conversation fallback uses the generated topics', () => {
+  const result = converse('what is the airspeed of an unladen swallow?', [], options);
+  assert.equal(result.fallback, true);
+  assert.match(result.text, /goal-loop/);
+  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+});
