@@ -1279,6 +1279,21 @@
       "submittedAt": "2026-12-15T20:03:15Z",
       "mergedAt": "2026-12-15T20:03:18Z",
       "mergedInto": "dev"
+    },
+    "multipart-link-parts": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/conversation.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/multipart-link-parts",
+      "worktree": "worktree/wt-multipart-link-parts",
+      "status": "done",
+      "createdAt": "2026-12-15T20:09:23Z",
+      "activityAt": "2026-12-15T20:12:37Z",
+      "activity": "submitted multipart-link-parts — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T20:09:24Z",
+      "submittedAt": "2026-12-15T20:12:37Z",
+      "mergedAt": "2026-12-15T20:12:41Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
