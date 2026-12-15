@@ -198,10 +198,8 @@ export const generated: GeneratedKnowledge = {
         "third-party",
         "scripts",
         "fonts",
+        "hosted",
         "cloudflare",
-        "serves",
-        "primary",
-        "copy",
         "fallback",
         "host",
         "processes",
@@ -238,7 +236,7 @@ export const generated: GeneratedKnowledge = {
         "stored"
       ],
       "replies": [
-        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: Cloudflare Workers serves the primary copy of the site and GitHub Pages serves the fallback. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
+        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: The site is hosted on Cloudflare Workers, with GitHub Pages as the fallback. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
       ]
     },
     {

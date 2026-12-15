@@ -426,3 +426,12 @@ test('a named link request with no link falls through to the answer', () => {
   assert.equal(unknown.fallback, true);
   assert.match(unknown.text, /do not have a link/);
 });
+
+test('a hosting question falls through to the hosting answer', () => {
+  // "hosted" is the privacy page's own word for what happens to the site:
+  // the named request is a question, not a missing link.
+  const result = converse('where is the site hosted', [], generated);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /hosted on Cloudflare Workers/);
+  assert.match(result.text, /GitHub Pages as the fallback/);
+});
