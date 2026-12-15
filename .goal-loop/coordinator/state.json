@@ -1519,6 +1519,21 @@
       "submittedAt": "2026-12-15T22:53:52Z",
       "mergedAt": "2026-12-15T22:53:56Z",
       "mergedInto": "dev"
+    },
+    "prompt-edge-pins": {
+      "agent": "build",
+      "paths": "tests",
+      "branch": "wt/prompt-edge-pins",
+      "worktree": "worktree/wt-prompt-edge-pins",
+      "status": "done",
+      "createdAt": "2026-12-15T23:07:06Z",
+      "activityAt": "2026-12-15T23:13:56Z",
+      "activity": "submitted prompt-edge-pins — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T23:07:06Z",
+      "submittedAt": "2026-12-15T23:13:56Z",
+      "mergedAt": "2026-12-15T23:14:01Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
