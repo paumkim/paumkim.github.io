@@ -9,6 +9,27 @@ test('answers a question about identity', () => {
   assert.match(result.text, /Pau Kim/);
 });
 
+test('answers a question about Pau by name', () => {
+  // The site's own copy names "who is Pau" as a question this bar answers,
+  // so the name must reach the identity intent, not the email fallback.
+  for (const prompt of ['Who is Pau?', 'Tell me about Pau', 'Pau Kim']) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'who', prompt);
+    assert.match(result.text, /Pau Kim/, prompt);
+  }
+});
+
+test('naming Pau does not steal a question another intent owns', () => {
+  for (const [prompt, id] of [
+    ['How do I contact Pau?', 'contact'],
+    ["What are Pau's skills?", 'skills'],
+    ['Is Pau available for hire?', 'hire'],
+  ] as const) {
+    assert.equal(answer(prompt).match?.id, id, prompt);
+  }
+});
+
 test('answers a question about goal-loop', () => {
   const result = answer('What is goal-loop?');
   assert.equal(result.fallback, false);

@@ -285,6 +285,10 @@ export interface RawRecord {
  */
 const LOCATION_WORDS = [
   'where do you live', 'where are you based', 'where are you located', 'where are you from',
+  // The same questions in the third person: the name alone answers as
+  // identity, so a where-question that names Pau keeps its own answer.
+  'where is pau', 'where does pau live', 'where is pau based', 'where is pau located',
+  'where is pau from',
   'location', 'located', 'live', 'lives', 'based', 'residence', 'country',
 ];
 
