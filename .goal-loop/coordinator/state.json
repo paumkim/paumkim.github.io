@@ -448,15 +448,18 @@
     },
     "prompt-calc-steps": {
       "agent": "subq-savant",
-      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md,src/shared/layout",
       "branch": "wt/prompt-calc-steps",
       "worktree": "worktree/wt-prompt-calc-steps",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T05:07:32Z",
-      "activityAt": "2026-12-15T05:07:32Z",
-      "activity": "claimed prompt-calc-steps — ready for work",
+      "activityAt": "2026-12-15T05:24:16Z",
+      "activity": "submitted prompt-calc-steps — awaiting merge",
       "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
-      "sessionAt": "2026-12-15T05:07:32Z"
+      "sessionAt": "2026-12-15T05:07:32Z",
+      "submittedAt": "2026-12-15T05:24:16Z",
+      "mergedAt": "2026-12-15T05:26:31Z",
+      "mergedInto": "dev"
     },
     "about-personal-record": {
       "agent": "subq-savant",
@@ -477,6 +480,23 @@
       "submittedAt": "2026-12-15T05:15:46Z",
       "mergedAt": "2026-12-15T05:17:39Z",
       "mergedInto": "dev"
+    },
+    "about-income-ledger": {
+      "agent": "subq-savant",
+      "paths": "content,src/features/about,src/pages/about.astro,src/content.config.ts,src/shared/styles/global.css,script,package.json,tests,SPEC.md,GLOSSARY.md,docs/adr",
+      "branch": "wt/about-income-ledger",
+      "worktree": "worktree/wt-about-income-ledger",
+      "status": "claimed",
+      "createdAt": "2026-12-15T05:26:23Z",
+      "activityAt": "2026-12-15T05:26:23Z",
+      "activity": "claimed about-income-ledger — ready for work",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T05:26:23Z",
+      "forcedOverlapWith": [
+        "prompt-calc-steps"
+      ],
+      "session": "ses_d87e61bdcffeHsVL1p4A2GWUIW",
+      "sessionAt": "2026-12-15T05:26:23Z"
     }
   },
   "mergeLock": null
