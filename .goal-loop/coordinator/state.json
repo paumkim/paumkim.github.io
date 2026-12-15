@@ -1054,6 +1054,21 @@
       "submittedAt": "2026-12-15T16:44:58Z",
       "mergedAt": "2026-12-15T16:45:02Z",
       "mergedInto": "dev"
+    },
+    "prompt-self-answers": {
+      "agent": "build",
+      "paths": "src/shared/prompt/compose.ts,tests/prompt-compose.test.ts",
+      "branch": "wt/prompt-self-answers",
+      "worktree": "worktree/wt-prompt-self-answers",
+      "status": "done",
+      "createdAt": "2026-12-15T16:53:31Z",
+      "activityAt": "2026-12-15T16:55:07Z",
+      "activity": "submitted prompt-self-answers — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T16:53:31Z",
+      "submittedAt": "2026-12-15T16:55:07Z",
+      "mergedAt": "2026-12-15T16:55:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
