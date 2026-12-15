@@ -174,9 +174,7 @@ export const generated: GeneratedKnowledge = {
       "keywords": [
         "privacy",
         "privacy policy",
-        "policies",
-        "newsletter",
-        "mailing list"
+        "policies"
       ],
       "replies": [
         "This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
@@ -379,10 +377,12 @@ export const generated: GeneratedKnowledge = {
       "origin": "privacy",
       "keywords": [
         "with my email",
-        "my email"
+        "my email",
+        "newsletter",
+        "mailing list"
       ],
       "replies": [
-        "If you write to me, I receive your address and your message, and I use them only to reply."
+        "If you write to me, I receive your address and your message, and I use them only to reply. There is no mailing list."
       ]
     }
   ],

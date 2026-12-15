@@ -115,7 +115,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'contact',
-    keywords: ['contact', 'email', 'reach', 'how do i reach you', 'get in touch', 'talk', 'write', 'message', 'touch', 'github'],
+    keywords: ['contact', 'email', 'email address', 'reach', 'how do i reach you', 'get in touch', 'talk', 'write', 'message', 'touch', 'github'],
     replies: [
       `Email is best: ${EMAIL}. I read everything and reply personally. GitHub is ${GITHUB}.`,
     ],
