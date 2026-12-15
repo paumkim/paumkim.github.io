@@ -30,7 +30,8 @@ test('the trace records a theme request as a change, not a search', () => {
     'Recognized a theme request',
   ]);
   assert.match(result.steps[1].detail ?? '', /light → dark/);
-  assert.equal(result.tool?.theme, 'dark');
+  assert.equal(result.tool?.name, 'theme');
+  assert.equal(result.tool?.name === 'theme' ? result.tool.theme : undefined, 'dark');
 });
 
 test('the trace records the page read, the fallback, and the hedge', () => {

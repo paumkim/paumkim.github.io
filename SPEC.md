@@ -96,7 +96,11 @@ content is hidden. Adding an event is one JSON entry.
   cannot resolve is not passed off as local). The theme is the one prompt that
   changes the page: a clear request ("use dark mode", "switch to light theme",
   "toggle the theme") applies it through the header toggle, so the fade,
-  storage, and aria state stay in one code path. Look-alikes never act:
+  storage, and aria state stay in one code path. The second tool is page play:
+  "tilt" leans the page, "barrel roll" spins it once, and "reset" undoes it,
+  as one attribute on the page with no popup, no sound, and nothing stored;
+  a mention ("what is a barrel roll?") or a negation never acts, and
+  reduced motion turns both off. Look-alikes never act:
   questions, opinions, negations, and color words about something else
   ("make the text light gray") get guidance or a normal answer instead. Every
   reply's decisions are recorded as real Thought steps (which checks ran, in

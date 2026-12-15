@@ -59,9 +59,13 @@ Do NOT call it: current URL, route guess, crawled page
 Canonical: Local time
 Do NOT call it: server time, geolocated time, timezone lookup
 
-### A prompt that changes the page instead of only answering; today the light/dark theme
+### A prompt that changes the page instead of only answering; the light/dark theme and the page play
 Canonical: Prompt tool
 Do NOT call it: command, action, side effect, theme button
+
+### The Prompt bar's small nostalgic jokes on the page: a lean ("tilt"), one spin ("barrel roll"), and "reset"
+Canonical: Page play
+Do NOT call it: easter egg, prank, gimmick, win95 mode
 
 ### Exact arithmetic computed in the browser from the prompt itself, with the expression shown
 Canonical: Calculator
