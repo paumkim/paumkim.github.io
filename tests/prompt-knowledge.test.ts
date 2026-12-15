@@ -158,6 +158,26 @@ test('the privacy page answers from its own text', () => {
   assert.equal(policy.match?.id, 'privacy');
 });
 
+test('privacy answers words the page uses that nothing else routes on', () => {
+  // A word in the privacy page's prose but in no other keyword, link name, or
+  // topic is owned by nobody: excluding it from the privacy keywords would
+  // leave the question unanswerable ("analytics", "evidence", "mailing list")
+  // without protecting another answer. Only routeable vocabulary is shared.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of [
+    'do you use analytics',
+    'mailing list',
+    'do you have a newsletter',
+    'what evidence do you have',
+    'do you keep my data',
+    'do you share my data',
+  ]) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.fallback, false, prompt);
+    assert.match(result.match?.id ?? '', /^privacy/, prompt);
+  }
+});
+
 test('the privacy intents do not steal prompts other pages own', () => {
   // Words the rest of the site uses stay out of the privacy keywords, so a
   // project question, a link, or a page fact still reaches its own answer.
