@@ -35,7 +35,10 @@ const ACTION =
   /\b(?:make|switch|set|change|use|apply|enable|disable|turn|go|toggle|flip|give|put|try|choose|pick)\b/;
 const POLITE = /\b(?:please|pls|for me)\b|\b(?:can|could|would|will) you\b/;
 const NEGATION = /\b(?:don t|do not|never|stop)\b|^(?:no|nope)\b/;
-const QUESTION = /^(?:what|why|how|where|when|which|who|is|are|was|were|does|do|did|has|have)\b/;
+// A yes/no auxiliary opens a question too ("should I use dark mode?"), except
+// when it is the polite request form ("can you …"), which the caller rescues.
+const QUESTION =
+  /^(?:what|why|how|where|when|which|who|is|are|was|were|does|do|did|has|have|am|can|could|would|will|should|shall|may|might|must)\b/;
 const OFF = /\b(?:turn off|switch off|disable|remove)\b/;
 const ON_OFF = /\b(?:dark|light) (?:mode|theme) (on|off)\b/;
 /** "go dark", "switch it to light": a verb aimed at a color, no mode word needed. */
@@ -88,7 +91,7 @@ export function themeRequest(prompt: string): ThemeRequest | null {
 
   // No "mode"/"theme": only an aimed verb or a polite ask counts, and never
   // when the color word describes something else ("make the text light gray").
-  if (QUESTION.test(text) || ADJECTIVE.test(text)) return null;
+  if ((QUESTION.test(text) && !POLITE.test(text)) || ADJECTIVE.test(text)) return null;
   if (AIMED.test(text) || (POLITE.test(text) && wants)) {
     if (OFF.test(text) && wants) return wants === 'dark' ? 'light' : 'dark';
     return wants;
