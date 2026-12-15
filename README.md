@@ -1,7 +1,7 @@
 # Pau Kim portfolio
 
-Personal portfolio for Pau Kim, Automation Engineering. Static Astro site, deployed
-to GitHub Pages and Cloudflare Workers.
+Personal portfolio for Pau Kim, Automation Engineering. Static Astro site;
+Cloudflare Workers is the primary host and GitHub Pages is the fallback.
 
 ## Run
 
@@ -45,13 +45,10 @@ Edit `content/about.md`.
 
 ## Deploy
 
-Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
-GitHub Pages. For a project site (not `paumkim.github.io`) the workflow sets the
-base path from the repository name.
+Cloudflare Workers is the primary host; GitHub Pages is the fallback. Both serve
+the same static build.
 
-### Cloudflare Workers
-
-The same static build also deploys to Cloudflare Workers:
+### Cloudflare Workers (primary)
 
 ```sh
 npm run deploy
@@ -65,3 +62,9 @@ deploy anywhere else, for example `SITE_URL=https://example.com npm run deploy`.
 
 Wrangler is only the uploader; `cf` manages the rest of the Cloudflare account
 (DNS, email routing, analytics) once a domain is attached.
+
+### GitHub Pages (fallback)
+
+Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
+GitHub Pages. For a project site (not `paumkim.github.io`) the workflow sets the
+base path from the repository name.
