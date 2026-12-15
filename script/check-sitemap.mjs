@@ -54,6 +54,19 @@ export function sitemapPaths(dist) {
   return paths.sort();
 }
 
+/**
+ * Strip a deploy base path from sitemap paths, so they compare against the
+ * built files: on a GitHub Pages project site the sitemap URLs carry
+ * "/<repo>" while dist/ does not. "/" and an empty base are left alone.
+ */
+export function stripBase(paths, base) {
+  const prefix = (base || '').replace(/\/$/, '');
+  if (!prefix || prefix === '/') return paths;
+  return paths.map((path) =>
+    path === prefix ? '/' : path.startsWith(`${prefix}/`) ? path.slice(prefix.length) : path,
+  );
+}
+
 /** Differences in both directions, as a list of readable problems. */
 export function compare(pages, sitemap) {
   const pageSet = new Set(pages);
@@ -76,7 +89,10 @@ function main() {
     process.exit(1);
   }
 
-  const problems = compare(pagePaths(dist), sitemapPaths(dist));
+  // dist/ holds files without the deploy base path; the sitemap URLs include
+  // it on a project site, so strip it before the two are compared.
+  const base = process.env.BASE_PATH || '';
+  const problems = compare(pagePaths(dist), stripBase(sitemapPaths(dist), base));
 
   const robotsPath = join(dist, 'robots.txt');
   const llmsPath = join(dist, 'llms.txt');
