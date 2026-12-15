@@ -7,6 +7,11 @@
  * name, expand a bare follow-up onto the previous topic, and otherwise fall
  * back to the deterministic Responder. Still no network, no model, no
  * backend: every branch is a pure function of the conversation.
+ *
+ * Every decision is recorded as a Thought step (see thought.ts), so the bar
+ * can show what actually ran in an expandable block instead of cluttering the
+ * transcript. A step is recorded only when a check decided something: the
+ * trace is the real path, not a script of what a model might do.
  */
 
 import { answer, projectMatch, type Answer, type Knowledge } from './responder.ts';
@@ -31,6 +36,7 @@ import {
   type PromptTool,
   type Theme,
 } from './theme.ts';
+import type { ThoughtRecorder, ThoughtStep } from './thought.ts';
 import type { Turn } from './session.ts';
 
 export interface ConversationAnswer extends Answer {
@@ -38,6 +44,8 @@ export interface ConversationAnswer extends Answer {
   href?: string;
   /** A change the page should make, when the prompt asked for one. */
   tool?: PromptTool;
+  /** The decisions taken, in order, for the Thought block. */
+  steps: ThoughtStep[];
 }
 
 export interface ConverseOptions extends Knowledge {
@@ -52,21 +60,39 @@ export interface ConverseOptions extends Knowledge {
   theme?: Theme;
 }
 
+/** What the decision script returns before the trace is attached. */
+type Decision = Answer & { href?: string; tool?: PromptTool };
+
 const EMAIL = 'paukim.portfolio@gmail.com';
 
 /** A score this low is a keyword coincidence, not a real match. */
 export const CONFIDENT_SCORE = 3;
 
-/** Answer one prompt in the context of the turns before it. */
+/** Answer one prompt in the context of the turns before it, with its trace. */
 export function converse(
   prompt: string,
   turns: Turn[] = [],
   options: ConverseOptions = {},
 ): ConversationAnswer {
-  const text = prompt.trim();
+  const steps: ThoughtStep[] = [];
+  const record: ThoughtRecorder = (title, detail) =>
+    steps.push(detail ? { title, detail } : { title });
+  const result = decide(prompt.trim(), turns, options, record);
+  return { ...result, steps, text: result.text };
+}
+
+/** The decision script itself: checks in a fixed order, first decisive one wins. */
+function decide(
+  text: string,
+  turns: Turn[],
+  options: ConverseOptions,
+  record: ThoughtRecorder,
+): Decision {
   if (!text) {
+    record('Read the prompt', 'it was empty');
     return { fallback: false, text: 'Ask me anything about my work.' };
   }
+  record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
 
   const topics = (options.topics ?? []).map((topic) => topic.title);
 
@@ -77,6 +103,7 @@ export function converse(
   const theme = themeRequest(text);
   if (theme) {
     const next = resolveTheme(theme, options.theme);
+    record('Recognized a theme request', `${options.theme ?? 'unknown'} → ${next}`);
     return {
       fallback: false,
       text:
@@ -87,28 +114,39 @@ export function converse(
     };
   }
   const guidance = themeGuidance(text, options.theme);
-  if (guidance) return { fallback: false, text: guidance };
+  if (guidance) {
+    record('The theme was mentioned, not requested', 'answered with guidance');
+    return { fallback: false, text: guidance };
+  }
 
   // Questions about the bar itself ("are you a person?") get an honest
   // answer before any keyword matching.
   const talk = smallTalk(text);
-  if (talk) return { fallback: false, text: talk };
+  if (talk) {
+    record('Answered about the bar itself');
+    return { fallback: false, text: talk };
+  }
 
   // "What is this page about?" and "what time is it?" are about where the
   // reader is, not about the site's content: answer from the page the bar
   // was rendered on and from the device clock.
   if (isHereQuestion(text) && options.page) {
+    record('Read the current page', `${options.page.path} · ${options.page.title}`);
     return { fallback: false, text: hereAnswer(options.page) };
   }
   if (isTimeQuestion(text)) {
     const now = options.now ?? new Date();
+    record('Read the device clock', now.toISOString());
     return { fallback: false, text: timeAnswer(now, { prompt: text }) };
   }
 
   // "Say that again" / "what did you mean" is about the last exchange.
   if (isRepeat(text)) {
     const repeated = repeatAnswer(turns);
-    if (repeated) return { fallback: false, text: repeated };
+    if (repeated) {
+      record('Repeated the last exchange');
+      return { fallback: false, text: repeated };
+    }
   }
 
   // "What was the second question?" picks one turn; a plain "what have I
@@ -116,12 +154,16 @@ export function converse(
   if (isRecall(text) || /\b(?:first|second|third|fourth|fifth|last)\b/.test(normalize(text))) {
     const picked = pickTurn(turns, text);
     if (picked) {
+      record('Recalled a turn', `“${picked.prompt.slice(0, 48)}”`);
       return {
         fallback: false,
         text: `You asked: “${picked.prompt}”\n\nI answered: ${picked.reply || '(no answer yet)'}`,
       };
     }
-    if (isRecall(text)) return { fallback: false, text: recallAnswer(turns) };
+    if (isRecall(text)) {
+      record('Recalled the conversation', `${turns.length} turns`);
+      return { fallback: false, text: recallAnswer(turns) };
+    }
   }
 
   // "Give me that link" pulls a real link: named in the prompt, or from the
@@ -129,12 +171,14 @@ export function converse(
   if (isLinkRequest(text)) {
     const link = findLink(text, options.links ?? [], lastTurn(turns)?.prompt ?? '');
     if (link) {
+      record('Found a link', `${link.label} · ${link.url}`);
       return {
         fallback: false,
         href: link.url,
         text: `Here it is: ${link.label}${link.note ? ` (${link.note})` : ''}.`,
       };
     }
+    record('Looked for a link', 'none matched');
     return {
       fallback: true,
       text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
@@ -150,15 +194,23 @@ export function converse(
   const expanded = expandFollowUp(text, turns);
   if (expanded) {
     const contextual = answer(expanded, options);
-    if (!contextual.fallback) return { ...contextual, text: compose(contextual.text) };
+    if (!contextual.fallback) {
+      record('Expanded the follow-up', `onto “${expanded.slice(0, 48)}”`);
+      return { ...contextual, text: compose(contextual.text) };
+    }
   }
 
   // A prompt that names a project gets that project's page link appended,
   // so "tell me about goal-loop" ends with where to read more.
   const result = answer(text, options);
   if (result.fallback) {
+    record('Matched the site content', 'no match');
     return { fallback: true, text: fallbackReply({ topics, email: options.email }) };
   }
+  record(
+    'Matched the site content',
+    `intent “${result.match?.id ?? 'unknown'}”, score ${result.match?.score ?? 0}${result.match?.phrase ? ', phrase hit' : ''}`,
+  );
 
   // Greetings and thanks are complete answers on their own; only a topical
   // match can be too thin to trust.
@@ -167,10 +219,13 @@ export function converse(
     conversational ||
     (result.match?.phrase ?? false) ||
     (result.match?.score ?? CONFIDENT_SCORE) >= CONFIDENT_SCORE;
+  if (!confident) record('Hedged the reply', 'the match was thin');
+
   const topic = projectMatch(text, options.topics ?? []);
   if (topic) {
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
+      record('Attached the project page', page.url);
       return { ...result, text: compose(result.text, confident), href: page.url };
     }
   }
