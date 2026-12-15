@@ -18,7 +18,8 @@
     "check": "astro check",
     "test": "node --test 'tests/*.test.ts'",
     "postbuild": "node script/check-sitemap.mjs",
-    "deploy": "SITE_URL=${SITE_URL:-https://pau-portfolio.paumkim.workers.dev} npm run build && wrangler deploy"
+    "deploy": "SITE_URL=${SITE_URL:-https://pau-portfolio.paumkim.workers.dev} npm run build && wrangler deploy",
+    "deploy:gateway": "wrangler deploy --config workers/ci-gateway/wrangler.jsonc"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

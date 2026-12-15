@@ -1,0 +1,33 @@
+name: Agent handshake
+
+# Proves this repository's identity to the ci-gateway Worker with a
+# short-lived GitHub OIDC token. No long-lived secret is stored in GitHub.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  session:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Request a GitHub OIDC token
+        run: |
+          token=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=ci-gateway" | jq -r .value)
+          if [ -z "$token" ] || [ "$token" = "null" ]; then
+            echo "GitHub did not return an OIDC token" >&2
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          echo "OIDC_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Exchange it at the gateway
+        run: |
+          curl -sS --fail-with-body -X POST "$GATEWAY_URL/session" \
+            -H "Authorization: Bearer $OIDC_TOKEN"
+        env:
+          GATEWAY_URL: https://ci-gateway.paumkim.workers.dev
