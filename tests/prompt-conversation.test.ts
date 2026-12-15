@@ -275,6 +275,22 @@ test('a clear part never clears in the middle of a multi-part answer', () => {
   assert.doesNotMatch(result.text, /cookies/);
 });
 
+test('one answered part keeps its answer over a thin whole-prompt match', () => {
+  const result = converse('2+2 and clear', [], generated);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.doesNotMatch(result.text, /cookies/);
+  assert.equal(result.tool, undefined);
+});
+
+test('one answered part keeps its tool over a mere mention of the theme or a play', () => {
+  const theme = converse('dark mode and clear', [], generated);
+  assert.deepEqual(theme.tool, { name: 'theme', theme: 'dark' });
+  assert.match(theme.text, /Switched to dark mode/);
+  const play = converse('tilt and clear', [], generated);
+  assert.deepEqual(play.tool, { name: 'play', effect: 'tilt' });
+});
+
 test('a link request inside a multi-part prompt hands back the link', () => {
   const result = converse('2+2 and give me the goal-loop link', [], { links });
   assert.equal(result.fallback, false);
