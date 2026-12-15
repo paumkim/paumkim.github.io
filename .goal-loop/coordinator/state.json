@@ -1384,6 +1384,21 @@
       "submittedAt": "2026-12-15T21:13:12Z",
       "mergedAt": "2026-12-15T21:13:15Z",
       "mergedInto": "dev"
+    },
+    "cookie-tie-specificity": {
+      "agent": "build",
+      "paths": "src/shared/prompt/responder.ts,tests/responder.test.ts",
+      "branch": "wt/cookie-tie-specificity",
+      "worktree": "worktree/wt-cookie-tie-specificity",
+      "status": "done",
+      "createdAt": "2026-12-15T21:18:49Z",
+      "activityAt": "2026-12-15T21:21:03Z",
+      "activity": "submitted cookie-tie-specificity — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T21:18:49Z",
+      "submittedAt": "2026-12-15T21:21:03Z",
+      "mergedAt": "2026-12-15T21:21:06Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
