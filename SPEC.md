@@ -199,7 +199,9 @@ content is hidden. Adding an event is one JSON entry.
   reported, not crashed, and overflow is told apart from it: a result too large
   for a number says so instead of blaming a zero divisor, and a zero divisor
   that yields NaN (0/0, 1%0) is still named a zero divisor. Number words scale
-  past a million (billion, trillion). A question frame or a trailing "equals"
+  past a million (billion, trillion), and a written number before a scale word
+  multiplies it the same way ("1 billion", "1.5 million", "100 thousand"). A
+  question frame or a trailing "equals"
   does not hide the math ("what is the square root of 16", "2 plus 2 equals"),
   and "negative" reads as a sign.
 - [x] Multi-operation answers show the working: the expression is reduced one

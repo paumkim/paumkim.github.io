@@ -94,6 +94,20 @@ test('number words scale past a million', () => {
   assert.equal(calcAnswer('one thousand and one plus 1')?.value, 1002);
 });
 
+test('a written number multiplies the scale word after it', () => {
+  // The same sentence with digits instead of words reads the same way.
+  assert.equal(calcAnswer('1 billion plus 2')?.value, 1e9 + 2);
+  assert.equal(calcAnswer('100 thousand plus 1')?.value, 100001);
+  assert.equal(calcAnswer('2 thousand times 2')?.value, 4000);
+  assert.equal(calcAnswer('1.5 billion plus 1')?.value, 1.5e9 + 1);
+  assert.equal(calcAnswer('1,000 thousand plus 1')?.value, 1000001);
+  assert.equal(calcAnswer('1 million two hundred thousand plus 1')?.value, 1200001);
+  // A written zero is a zero, not a bare scale's one.
+  assert.equal(calcAnswer('0 million plus 1')?.value, 1);
+  // Two numbers in a row still do not merge into one.
+  assert.equal(calcAnswer('1 2 plus 3'), null);
+});
+
 test('a sentence with a number in it is not arithmetic', () => {
   assert.equal(calcAnswer('i have 3 apples'), null);
   assert.equal(calcAnswer('how are you'), null);

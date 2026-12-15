@@ -133,6 +133,9 @@ const SCALES: Record<string, number> = { thousand: 1e3, million: 1e6, billion: 1
 /** Every scale word, for the "and" between them ("one hundred and one"). */
 const SCALE_WORDS = ['hundred', ...Object.keys(SCALES)];
 
+/** A written number token: digits, grouped thousands, and a decimal part ("1", "1,000", "1.5"). */
+const NUMBER_TOKEN = /^\d+(?:,\d{3})*(?:\.\d+)?$/;
+
 /** Replace "one hundred twenty three" with "123", leaving other words alone. */
 function wordsToNumbers(text: string): string {
   const tokens = text.split(/\s+/);
@@ -157,12 +160,18 @@ function wordsToNumbers(text: string): string {
       current += TENS[token];
       inRun = true;
     } else if (token in SCALES || token === 'hundred') {
-      // A unit before a scale multiplies it ("two hundred"), a bare scale is one.
+      // A number before a scale multiplies it, spelled out ("two hundred")
+      // or written as digits ("1.5 billion"); a bare scale is one.
       const scale = token === 'hundred' ? 100 : SCALES[token];
+      const last = !inRun ? out[out.length - 1] : undefined;
+      const written = last !== undefined && NUMBER_TOKEN.test(last)
+        ? Number(out.pop()!.replace(/,/g, ''))
+        : null;
+      const amount = written ?? (current || 1);
       if (scale === 100) {
-        current = (current || 1) * scale;
+        current = amount * scale;
       } else {
-        total += (current || 1) * scale;
+        total += amount * scale;
         current = 0;
       }
       inRun = true;
