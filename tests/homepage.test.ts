@@ -23,8 +23,9 @@ test('homepage has no repeated or decorative blocks', () => {
   assert.doesNotMatch(page, /field-note/);
   assert.doesNotMatch(page, /id="model-lab"/);
   assert.doesNotMatch(page, /#model-lab/);
-  // One email CTA in the hero; no second CTA under the offers.
+  // One email CTA in the hero; the offers end in a sentence, not a button.
   assert.equal(page.match(/Email me/g)?.length, 1);
+  assert.match(page, /offers-bridge/);
 });
 
 test('removed homepage blocks take their CSS with them', () => {

@@ -13,13 +13,13 @@ export const generated: GeneratedKnowledge = {
         "loop",
         "workspace",
         "generator",
-        "creates",
-        "project",
-        "rules",
-        "spec"
+        "turns",
+        "spec",
+        "into",
+        "bounded"
       ],
       "replies": [
-        "Workspace generator that creates project rules, a spec, and a task loop in milliseconds.",
+        "Workspace generator that turns a spec into a bounded task loop with rules and docs in milliseconds.",
         "Starting agent work from zero wastes the first part of every session.",
         "goal-loop generates that workspace.",
         "Every project begins with the same structure, so I can move between them without re-learning the setup each time.",
@@ -33,15 +33,15 @@ export const generated: GeneratedKnowledge = {
         "model lab",
         "model",
         "lab",
-        "multi-model",
-        "testing",
-        "loop-breaking",
-        "field",
-        "notes",
-        "long"
+        "many",
+        "models",
+        "tested",
+        "same",
+        "real",
+        "tasks"
       ],
       "replies": [
-        "Multi-model testing and loop-breaking field notes from long agent sessions.",
+        "Many models tested on the same real tasks, with loop-breaking field notes from 12-hour sessions.",
         "The hardest failure pattern in these sessions is a lucid loop."
       ]
     },
@@ -242,12 +242,14 @@ export const generated: GeneratedKnowledge = {
         "goal-loop",
         "workspace",
         "generator",
-        "creates",
-        "project",
-        "rules",
+        "turns",
         "spec",
+        "into",
+        "bounded",
         "task",
         "loop",
+        "rules",
+        "docs",
         "milliseconds"
       ]
     },
@@ -257,13 +259,16 @@ export const generated: GeneratedKnowledge = {
       "words": [
         "model",
         "lab",
-        "multi-model",
-        "testing",
+        "many",
+        "models",
+        "tested",
+        "same",
+        "real",
+        "tasks",
         "loop-breaking",
         "field",
         "notes",
-        "long",
-        "agent",
+        "12-hour",
         "sessions"
       ]
     },

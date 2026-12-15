@@ -419,6 +419,13 @@ p {
   font-weight: 600;
 }
 
+/* Turns the offers into an action without a second CTA button. */
+.offers-bridge {
+  margin: 0.9rem 0 0;
+  color: var(--gray);
+  font-size: 0.875rem;
+}
+
 .pull-quote {
   margin: 0.5rem 0 1rem;
   padding-left: 1rem;
