@@ -445,6 +445,38 @@
       "submittedAt": "2026-12-15T04:50:18Z",
       "mergedAt": "2026-12-15T04:50:42Z",
       "mergedInto": "dev"
+    },
+    "prompt-calc-steps": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-calc-steps",
+      "worktree": "worktree/wt-prompt-calc-steps",
+      "status": "claimed",
+      "createdAt": "2026-12-15T05:07:32Z",
+      "activityAt": "2026-12-15T05:07:32Z",
+      "activity": "claimed prompt-calc-steps — ready for work",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T05:07:32Z"
+    },
+    "about-personal-record": {
+      "agent": "subq-savant",
+      "paths": "content,src/features/about,src/pages/about.astro,src/content.config.ts,src/shared/styles/global.css,tests/about-record.test.ts,SPEC.md,GLOSSARY.md,docs/adr",
+      "branch": "wt/about-personal-record",
+      "worktree": "worktree/wt-about-personal-record",
+      "status": "done",
+      "createdAt": "2026-12-15T05:11:28Z",
+      "activityAt": "2026-12-15T05:15:46Z",
+      "activity": "submitted about-personal-record — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T05:11:28Z",
+      "forcedOverlapWith": [
+        "prompt-calc-steps"
+      ],
+      "session": "ses_d87e61bdcffeHsVL1p4A2GWUIW",
+      "sessionAt": "2026-12-15T05:11:28Z",
+      "submittedAt": "2026-12-15T05:15:46Z",
+      "mergedAt": "2026-12-15T05:17:39Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
