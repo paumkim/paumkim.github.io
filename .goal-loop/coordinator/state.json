@@ -1474,6 +1474,21 @@
       "submittedAt": "2026-12-15T22:06:19Z",
       "mergedAt": "2026-12-15T22:06:23Z",
       "mergedInto": "dev"
+    },
+    "dist-link-and-llms-guard": {
+      "agent": "build",
+      "paths": "script,tests,SPEC.md",
+      "branch": "wt/dist-link-and-llms-guard",
+      "worktree": "worktree/wt-dist-link-and-llms-guard",
+      "status": "done",
+      "createdAt": "2026-12-15T22:13:08Z",
+      "activityAt": "2026-12-15T22:18:00Z",
+      "activity": "submitted dist-link-and-llms-guard — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T22:13:08Z",
+      "submittedAt": "2026-12-15T22:18:00Z",
+      "mergedAt": "2026-12-15T22:18:04Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
