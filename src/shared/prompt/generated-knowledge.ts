@@ -144,6 +144,25 @@ export const generated: GeneratedKnowledge = {
       ]
     },
     {
+      "id": "record-location",
+      "origin": "record",
+      "keywords": [
+        "where do you live",
+        "where are you based",
+        "where are you located",
+        "location",
+        "located",
+        "live",
+        "lives",
+        "based",
+        "residence",
+        "country"
+      ],
+      "replies": [
+        "Pau Kim lives in United States of America."
+      ]
+    },
+    {
       "id": "privacy",
       "origin": "privacy",
       "keywords": [
@@ -246,7 +265,6 @@ export const generated: GeneratedKnowledge = {
         "sell",
         "lose",
         "value",
-        "lives",
         "only",
         "reader",
         "browser",

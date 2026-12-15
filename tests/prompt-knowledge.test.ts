@@ -31,6 +31,7 @@ const content = () => ({
   about: read('content/about.md'),
   faq: read('content/faq.md'),
   privacy: read('content/privacy.md'),
+  record: JSON.parse(read('content/record.json')).record,
 });
 
 test('frontmatter parses the simple key: value shape', () => {
@@ -175,6 +176,28 @@ test('privacy answers words the page uses that nothing else routes on', () => {
     const result = answer(prompt, knowledge);
     assert.equal(result.fallback, false, prompt);
     assert.match(result.match?.id ?? '', /^privacy/, prompt);
+  }
+});
+
+test('a published residence answers location questions, not privacy', () => {
+  // The record is the source for where Pau lives; the privacy page's "the
+  // theme value lives in the browser" must never answer it.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['where do you live', 'where are you based', 'where are you located']) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'record-location', prompt);
+    assert.match(result.text, /United States of America/, prompt);
+  }
+});
+
+test('an unpublished field is not answered as a privacy question', () => {
+  // Birthplace and income are not in the record: the bar says nothing rather
+  // than reciting the privacy page (ADR 0005).
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['where were you born', 'how much do you earn']) {
+    const result = answer(prompt, knowledge);
+    assert.doesNotMatch(result.match?.id ?? '', /^privacy/, prompt);
   }
 });
 

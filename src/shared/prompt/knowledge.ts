@@ -223,6 +223,38 @@ export function privacyIntents(
   return intents;
 }
 
+/** The Personal record's public fields, as the About page reads them. */
+export interface RawRecord {
+  fullName?: string;
+  livesIn?: string;
+}
+
+/**
+ * Words a location question owns, so the privacy page's incidental "the
+ * theme value lives in the browser" cannot answer "where do you live".
+ */
+const LOCATION_WORDS = [
+  'where do you live', 'where are you based', 'where are you located',
+  'location', 'located', 'live', 'lives', 'based', 'residence', 'country',
+];
+
+/**
+ * The record's published facts as intents. The record is the source: a field
+ * that is not published produces no intent, so the bar never states a fact
+ * the page leaves out (ADR 0005).
+ */
+export function recordIntents(record: RawRecord): GeneratedIntent[] {
+  if (!record.livesIn) return [];
+  return [
+    {
+      id: 'record-location',
+      origin: 'record',
+      keywords: LOCATION_WORDS,
+      replies: [`Pau Kim lives in ${record.livesIn}.`],
+    },
+  ];
+}
+
 /** Parse the bullet list under "## What I have actually done" on About. */
 export function doneItems(source: string): string[] {
   const text = sections(source).get('what i have actually done');
@@ -248,6 +280,8 @@ export function generateKnowledge(input: {
   faq: string;
   /** The privacy page's markdown, when the caller reads it. */
   privacy?: string;
+  /** The published fields of the Personal record, when the caller reads it. */
+  record?: RawRecord;
 }): GeneratedKnowledge {
   const intents: GeneratedIntent[] = [];
   const links: GeneratedLink[] = [];
@@ -307,6 +341,8 @@ export function generateKnowledge(input: {
       replies: [`What the About page says I have done: ${done.join(' ')}`],
     });
   }
+
+  intents.push(...recordIntents(input.record ?? {}));
 
   // Every page the layout links gets a name here, so a link request for one
   // is answered with its URL instead of the email fallback.
