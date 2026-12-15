@@ -1,7 +1,9 @@
 ---
 // The Prompt bar is a small scripted session: it answers from what this site
 // says about Pau, remembers the conversation, and falls back to a prefilled
-// email for anything else. Without JavaScript it is a plain mailto form.
+// email for anything else. Without JavaScript the send button still opens a
+// prefilled mail: the mailto lives on the button, not the form action, so the
+// form never carries a non-HTTPS action (Chrome logs that as mixed content).
 import { generated } from '../prompt/generated-knowledge';
 import type { PromptLink } from '../prompt/links';
 import type { PageContext } from '../prompt/here';
@@ -28,7 +30,6 @@ const links = generated.links as PromptLink[];
 
 <form
   class="prompt-bar"
-  action={`mailto:${email}?subject=${encodeURIComponent(subject)}`}
   method="post"
   enctype="text/plain"
   data-prompt-bar
@@ -118,7 +119,12 @@ const links = generated.links as PromptLink[];
       autocomplete="off"
       enterkeyhint="send"
       data-prompt-input></textarea>
-    <button class="prompt-send" type="submit" data-prompt-send>
+    <button
+      class="prompt-send"
+      type="submit"
+      formaction={`mailto:${email}?subject=${encodeURIComponent(subject)}`}
+      data-prompt-send
+    >
       <span>Send</span>
       <kbd aria-hidden="true">↵</kbd>
     </button>
