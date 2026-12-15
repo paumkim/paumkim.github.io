@@ -6,6 +6,7 @@
  */
 
 import { normalize } from './memory.ts';
+import { correctTypos } from './typo.ts';
 
 export interface PromptLink {
   /** Lowercase names a reader might use; the title is always included. */
@@ -29,7 +30,15 @@ export function findLink(
   links: PromptLink[],
   previousPrompt = '',
 ): PromptLink | null {
-  const search = ` ${normalize(`${prompt} ${previousPrompt}`)} `;
+  const known = new Set<string>();
+  for (const link of links) {
+    for (const name of [...link.names, link.label]) {
+      for (const token of normalize(name).split(' ')) {
+        if (token.length >= 4) known.add(token);
+      }
+    }
+  }
+  const search = ` ${correctTypos(normalize(`${prompt} ${previousPrompt}`), known)} `;
 
   let best: { link: PromptLink; score: number } | null = null;
   for (const link of links) {

@@ -43,7 +43,7 @@ const ROLL_BARE =
 const ROLL_PHRASE =
   /\bbarrel roll\b|\b(?:spin|roll) (?:the |this )?(?:page|site|it)\b|\bspin (?:it )?around\b|\b360 degrees?\b/;
 
-const HINT = /\b(?:tilt|askew|barrel roll)\b/;
+const HINT = /\b(?:tilt|askew|barrel roll|flip)\b/;
 
 /**
  * The effect a prompt asks for, or null when it asks nothing. Reset is

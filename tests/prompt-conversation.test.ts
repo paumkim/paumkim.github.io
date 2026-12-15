@@ -163,3 +163,38 @@ test('a reply after a fallback is framed from the transcript', () => {
   assert.equal(converse('who are you', history, { links }).text, result.text);
   assert.notEqual(converse('who are you', [], { links }).text, result.text);
 });
+
+test('clear empties the conversation instead of answering about it', () => {
+  const result = converse('clear', [], generated);
+  assert.deepEqual(result.tool, { name: 'clear' });
+  assert.doesNotMatch(result.text, /cookies/);
+});
+
+test('clear cookies is still a privacy question', () => {
+  const result = converse('clear cookies', [], generated);
+  assert.notDeepEqual(result.tool, { name: 'clear' });
+  assert.match(result.text, /cookies/i);
+});
+
+test('a one-letter typo still reaches the answer', () => {
+  const result = converse('give me emain', [], generated);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+});
+
+test('a theme word with on or off is guidance, not a fallback', () => {
+  const result = converse('light off', [], generated);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /switch it with the toggle/);
+});
+
+test('a repeated unknown prompt says the answer has not changed', () => {
+  const first = converse('zzz qqq', [], generated);
+  assert.equal(first.fallback, true);
+  const history: Turn[] = [
+    { index: 0, prompt: 'zzz qqq', reply: first.text, fallback: true },
+  ];
+  const again = converse('zzz qqq', history, generated);
+  assert.match(again.text, /^Still nothing/);
+  assert.notEqual(again.text, first.text);
+});

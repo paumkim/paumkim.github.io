@@ -47,7 +47,7 @@ test('the trace records the page read, the fallback, and the hedge', () => {
   assert.equal(miss.steps.at(-1)?.title, 'Matched the site content');
   assert.equal(miss.steps.at(-1)?.detail, 'no match');
 
-  const thin = converse('fast', [], options);
+  const thin = converse('lab', [], options);
   assert.ok(thin.steps.some((step) => step.title === 'Hedged the reply'));
 });
 

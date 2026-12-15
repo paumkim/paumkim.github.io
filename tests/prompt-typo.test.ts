@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { correctTypos } from '../src/shared/prompt/typo.ts';
+
+// Typo repair is deliberately narrow: only an unknown word, only four letters
+// or more, only one edit away (including an adjacent swap). These tests pin
+// that it helps a real typo and never rewrites a word the matcher already
+// knows.
+
+test('an unknown word one edit from a known word is read as that word', () => {
+  assert.equal(correctTypos('give me emain', ['email', 'github']), 'give me email');
+  assert.equal(correctTypos('open githb', ['email', 'github']), 'open github');
+  // A swapped pair is the most common typo of all.
+  assert.equal(correctTypos('emial please', ['email']), 'email please');
+});
+
+test('a known word is never rewritten', () => {
+  assert.equal(correctTypos('email me', ['email', 'mail']), 'email me');
+});
+
+test('short, distant, and non-word tokens are left alone', () => {
+  assert.equal(correctTypos('onn', ['on']), 'onn');
+  assert.equal(correctTypos('models here', ['modal']), 'models here');
+  assert.equal(correctTypos('1234', ['123']), '1234');
+  assert.equal(correctTypos('goal-loop', ['goal']), 'goal-loop');
+});

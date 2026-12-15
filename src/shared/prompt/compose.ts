@@ -21,6 +21,8 @@ export interface ComposeContext {
   previousPrompt?: string;
   /** False when the match was thin: offer a rephrase instead of pretending. */
   confident?: boolean;
+  /** True when the same prompt just got the same answer: say so, once. */
+  repeated?: boolean;
   /** Project titles, for a fallback that suggests real subjects. */
   topics?: string[];
   email?: string;
@@ -126,13 +128,16 @@ export function fallbackReply(context: ComposeContext = {}): string {
   const phrase = contentPhrase(context.prompt ?? '');
   // Echo the subject only when it reads like one: one short token is usually
   // noise ("asdf"), not a question about something.
-  const missed =
-    phrase && (phrase.includes(' ') || phrase.length >= 4)
-      ? ` I have nothing about “${phrase}”.`
-      : '';
+  const subject =
+    phrase && (phrase.includes(' ') || phrase.length >= 4) ? `“${phrase}”` : '';
   const offer =
     topics.length > 0
       ? ` I can talk about ${topics.length === 1 ? topics[0] : `${topics.slice(0, -1).join(', ')}, or ${topics.at(-1)}`}.`
       : '';
-  return `I only know what is written on this site, and that did not match.${missed}${offer} Email me at ${email} for anything else.`;
+  // Asking twice is a signal: say the answer has not changed instead of
+  // printing the same paragraph again.
+  const opening = context.repeated
+    ? `Still nothing${subject ? ` about ${subject}` : ' new'} on this site.`
+    : `I only know what is written on this site, and that did not match.${subject ? ` I have nothing about ${subject}.` : ''}`;
+  return `${opening}${offer} Email me at ${email} for anything else.`;
 }

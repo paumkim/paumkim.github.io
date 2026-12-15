@@ -55,3 +55,9 @@ test('ignores stop words that appear in many intents', () => {
   assert.equal(result.fallback, false);
   assert.match(result.text, /Pau Kim|automation engineer/i);
 });
+
+test('a one-letter typo still finds the intent', () => {
+  const result = answer('give me emain');
+  assert.equal(result.fallback, false);
+  assert.equal(result.match?.id, 'contact');
+});

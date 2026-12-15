@@ -6,6 +6,8 @@
  * strings; the bar renders them as text.
  */
 
+import { correctTypos } from './typo.ts';
+
 export interface Intent {
   id: string;
   keywords: string[];
@@ -166,18 +168,40 @@ function words(text: string): string[] {
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
 }
 
+/** A scored intent, best first: the shape the conversation reads confidence from. */
+export interface IntentMatch {
+  intent: Intent;
+  score: number;
+  phrase: boolean;
+}
+
+/** Every word the matcher could see, for one-edit typo repair. */
+function vocabulary(list: Intent[]): Set<string> {
+  const known = new Set<string>();
+  for (const intent of list) {
+    for (const keyword of intent.keywords) {
+      for (const token of normalize(keyword).split(' ')) {
+        if (token.length >= 4) known.add(token);
+      }
+    }
+  }
+  return known;
+}
+
 /**
- * Score each intent by keyword hits. Whole-word hits score higher than prefix
- * hits, and a hit on a long keyword phrase counts once.
+ * Score each intent by keyword hits, best first. Whole-word hits score higher
+ * than prefix hits, a hit on a long keyword phrase counts once, and an unknown
+ * word one edit from a known one is read as that word first. Ties keep the
+ * intent order, so the first registered intent still wins.
  */
-export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
-  const normalized = normalize(prompt);
-  const tokens = words(prompt);
+export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMatch[] {
+  const all = [...intents, ...(knowledge.intents ?? [])];
+  const normalized = correctTypos(normalize(prompt), vocabulary(all));
+  const tokens = normalized.split(' ').filter((word) => word.length > 1 && !STOP_WORDS.has(word));
   const tokenSet = new Set(tokens);
 
-  let best: { intent: Intent; score: number; phrase: boolean } | null = null;
-
-  for (const intent of [...intents, ...(knowledge.intents ?? [])]) {
+  const ranked: IntentMatch[] = [];
+  for (const intent of all) {
     let score = 0;
     let phrase = false;
     for (const keyword of intent.keywords) {
@@ -195,8 +219,14 @@ export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
         score += 1;
       }
     }
-    if (score > 0 && (!best || score > best.score)) best = { intent, score, phrase };
+    if (score > 0) ranked.push({ intent, score, phrase });
   }
+  return ranked.sort((a, b) => b.score - a.score);
+}
+
+/** The single best answer for a prompt, or the honest fallback. */
+export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
+  const [best] = rankIntents(prompt, knowledge);
 
   if (!best) {
     return {
@@ -207,7 +237,7 @@ export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
 
   // Vary the reply within an intent so repeated prompts do not repeat verbatim.
   const replies = best.intent.replies;
-  const index = Math.abs(hash(normalized)) % replies.length;
+  const index = Math.abs(hash(normalize(prompt))) % replies.length;
   return { fallback: false, text: replies[index], match: { id: best.intent.id, score: best.score, phrase: best.phrase } };
 }
 

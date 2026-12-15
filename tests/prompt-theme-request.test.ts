@@ -96,3 +96,14 @@ test('converse carries the tool alongside the reply', () => {
   assert.equal(question.fallback, false);
   assert.match(question.text, /toggle in the header/);
 });
+
+test('a theme word with on or off gets guidance instead of silence', () => {
+  assert.match(themeGuidance('light off', 'dark') ?? '', /switch it with the toggle/);
+  assert.match(themeGuidance('light onn', 'dark') ?? '', /use light mode/);
+  assert.match(themeGuidance('dark', 'light') ?? '', /light mode right now/);
+});
+
+test('a compound that only contains a theme word is not theme guidance', () => {
+  assert.equal(themeGuidance('speed of light', 'dark'), null);
+  assert.equal(themeGuidance('light year', 'dark'), null);
+});

@@ -14,7 +14,7 @@
  * trace is the real path, not a script of what a model might do.
  */
 
-import { answer, intents, projectMatch, type Answer, type Knowledge } from './responder.ts';
+import { answer, intents, projectMatch, rankIntents, type Answer, type Knowledge } from './responder.ts';
 import {
   expandFollowUp,
   isFollowUp,
@@ -43,6 +43,7 @@ import {
   type Theme,
 } from './theme.ts';
 import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
+import { CLEAR_REPLY, clearRequest, type ClearTool } from './clear.ts';
 import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
 
@@ -50,7 +51,7 @@ export interface ConversationAnswer extends Answer {
   /** A link the reply points at, when the reader asked for one. */
   href?: string;
   /** A change the page should make, when the prompt asked for one. */
-  tool?: PromptTool | PlayTool;
+  tool?: PromptTool | PlayTool | ClearTool;
   /** The decisions taken, in order, for the Trace block. */
   steps: TraceStep[];
 }
@@ -72,7 +73,7 @@ export interface ConverseOptions extends Knowledge {
 }
 
 /** What the decision script returns before the trace is attached. */
-type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool };
+type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool | ClearTool };
 
 const EMAIL = 'paukim.portfolio@gmail.com';
 
@@ -195,6 +196,13 @@ function decide(
   if (playHint) {
     record('The page play was mentioned, not requested', 'answered with guidance');
     return { fallback: false, text: playHint };
+  }
+
+  // Clearing the transcript is a real tool request: it empties the
+  // conversation instead of answering about a word in it.
+  if (clearRequest(text)) {
+    record('Recognized a clear request', 'the transcript will be emptied');
+    return { fallback: false, text: CLEAR_REPLY, tool: { name: 'clear' } };
   }
 
   // Questions about the bar itself ("are you a person?") get an honest
@@ -326,9 +334,13 @@ function decide(
   const result = answer(text, options);
   if (result.fallback) {
     record('Matched the site content', 'no match');
+    const last = lastTurn(turns);
+    const repeated = Boolean(
+      last && last.fallback && normalize(last.prompt) === normalize(text),
+    );
     return {
       fallback: true,
-      text: fallbackReply({ prompt: text, topics, email: options.email }),
+      text: fallbackReply({ prompt: text, topics, email: options.email, repeated }),
     };
   }
   record(
@@ -348,12 +360,16 @@ function decide(
   }
 
   // Greetings and thanks are complete answers on their own; only a topical
-  // match can be too thin to trust.
+  // match can be too thin to trust. A thin score is still answered directly
+  // when nothing else competes: one clear keyword is a specific question.
   const conversational = result.match?.id === 'hello' || result.match?.id === 'thanks';
+  const runnerUp = rankIntents(text, options)[1];
+  const score = result.match?.score ?? 0;
   const confident =
     conversational ||
     (result.match?.phrase ?? false) ||
-    (result.match?.score ?? CONFIDENT_SCORE) >= CONFIDENT_SCORE;
+    score >= CONFIDENT_SCORE ||
+    (score >= 2 && (runnerUp?.score ?? 0) < score);
   if (!confident) record('Hedged the reply', 'the match was thin');
 
   // A confident answer is assembled in layers (a frame from the transcript,
