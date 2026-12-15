@@ -4,6 +4,7 @@ import {
   expandFollowUp,
   isFollowUp,
   isLinkRequest,
+  isOrdinalRecall,
   isRecall,
   pickTurn,
   recallAnswer,
@@ -59,6 +60,18 @@ test('ordinal recall picks the named turn', () => {
   assert.equal(pickTurn(turns, 'question 3')?.prompt, 'Are you open to work?');
   assert.equal(pickTurn(turns, 'the last question')?.prompt, 'Are you open to work?');
   assert.equal(pickTurn(turns, 'the ninth question'), null);
+});
+
+test('ordinal recall reads digits and suffixes the recap advertises', () => {
+  // The recap tells the reader to say "question 2", so that exact form works.
+  assert.equal(pickTurn(turns, 'question 2')?.prompt, 'What is goal-loop?');
+  assert.equal(pickTurn(turns, 'the 2nd question')?.prompt, 'What is goal-loop?');
+  assert.equal(pickTurn(turns, 'my 3rd one')?.prompt, 'Are you open to work?');
+  assert.equal(pickTurn(turns, 'the latest question')?.prompt, 'Are you open to work?');
+  assert.equal(isOrdinalRecall('question 2'), true);
+  // An ordinal alone is still not a recall: it needs a question word.
+  assert.equal(isOrdinalRecall('2'), false);
+  assert.equal(pickTurn(turns, '2'), null);
 });
 
 test('repeat returns the latest exchange', () => {

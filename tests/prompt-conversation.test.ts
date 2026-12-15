@@ -66,6 +66,11 @@ test('recall answers from the transcript', () => {
 
   const second = converse('what was my second question?', history, { links });
   assert.match(second.text, /What is goal-loop\?/);
+
+  // The recap's own suggestion ("question 2") picks the same turn back up.
+  const numbered = converse('question 2', history, { links });
+  assert.equal(numbered.fallback, false);
+  assert.match(numbered.text, /What is goal-loop\?/);
 });
 
 test('repeat replays the last exchange', () => {

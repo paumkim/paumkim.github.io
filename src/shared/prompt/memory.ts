@@ -18,7 +18,7 @@ const REPEAT =
 
 const LINK = /\b(?:link|links|url|href|where (?:is|can i find)|open the)\b/;
 
-const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+)\b/;
+const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+(?:st|nd|rd|th)?)\b/;
 
 const QUESTIONISH = /\b(?:question|one|ask|asked|prompt)s?\b/;
 
@@ -72,11 +72,22 @@ export function lastTurn(turns: Turn[]): Turn | null {
   return null;
 }
 
+/**
+ * True when the prompt asks for one earlier turn by ordinal ("the second
+ * one", "question 3", "the 2nd question"). The same words pickTurn reads, so
+ * the conversation's gate and the picker cannot drift apart.
+ */
+export function isOrdinalRecall(prompt: string): boolean {
+  const normalized = normalize(prompt);
+  if (!normalized.match(ORDINAL)) return false;
+  return isRecall(prompt) || QUESTIONISH.test(normalized);
+}
+
 /** Pick an earlier turn by ordinal: "first", "second", "3", "last". */
 export function pickTurn(turns: Turn[], prompt: string): Turn | null {
   if (turns.length === 0) return null;
+  if (!isOrdinalRecall(prompt)) return null;
   const normalized = normalize(prompt);
-  if (!isRecall(prompt) && !QUESTIONISH.test(normalized)) return null;
   const match = normalized.match(ORDINAL);
   if (!match) return null;
 
@@ -85,7 +96,7 @@ export function pickTurn(turns: Turn[], prompt: string): Turn | null {
   let index: number;
   if (word in named) index = named[word];
   else if (word === 'last' || word === 'latest') index = turns.length - 1;
-  else index = Number(word) - 1;
+  else index = Number(word.replace(/(?:st|nd|rd|th)$/, '')) - 1;
 
   if (!Number.isInteger(index) || index < 0 || index >= turns.length) return null;
   return turns[index];
