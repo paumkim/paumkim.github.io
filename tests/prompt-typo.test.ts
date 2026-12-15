@@ -45,6 +45,10 @@ test('a four-letter swapped pair is still repaired', () => {
 
 test('an ambiguous correction is not guessed', () => {
   // Two known words are equally close: taking either would be a coin flip.
+  // The token is not itself a word, so the English guard does not stop it
+  // first: the ambiguity is what leaves it alone.
+  assert.equal(correctTypos('agentt', ['agent', 'agents']), 'agentt');
+  // A real English word never reaches the ambiguity check: the guard keeps it.
   assert.equal(correctTypos('model', ['modal', 'motel']), 'model');
 });
 

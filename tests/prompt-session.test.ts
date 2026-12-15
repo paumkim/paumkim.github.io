@@ -90,3 +90,19 @@ test('blocked or broken storage degrades to an empty session', () => {
   assert.doesNotThrow(() => saveEntries([{ role: 'prompt', text: 'hi' }], throwing));
   assert.deepEqual(loadEntries(memoryStore('not json')), []);
 });
+
+test('a browser storage access that throws is no storage', () => {
+  // Private modes can throw on the access itself, before any method runs.
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    get() {
+      throw new Error('blocked');
+    },
+  });
+  try {
+    assert.deepEqual(loadEntries(), []);
+    assert.doesNotThrow(() => saveEntries([{ role: 'prompt', text: 'hi' }]));
+  } finally {
+    Reflect.deleteProperty(globalThis, 'sessionStorage');
+  }
+});
