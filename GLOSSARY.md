@@ -67,6 +67,10 @@ Do NOT call it: command, action, side effect, theme button
 Canonical: Calculator
 Do NOT call it: math model, LLM math, eval
 
+### The calculator's real intermediate lines, one per operation, in the order they ran
+Canonical: Calculation steps
+Do NOT call it: chain of thought, reasoning trace, scratch work
+
 ### The real decisions a reply took, recorded in order and shown collapsed above it
 Canonical: Thought block
 Do NOT call it: chain of thought, reasoning tokens, scratch pad, hidden prompt

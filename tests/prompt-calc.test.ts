@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calcAnswer, evaluate, formatValue, readExpression } from '../src/shared/prompt/calc.ts';
+import {
+  calcAnswer,
+  evaluate,
+  explainText,
+  formatValue,
+  isStepsRequest,
+  readExpression,
+  stripStepsRequest,
+} from '../src/shared/prompt/calc.ts';
 import { converse } from '../src/shared/prompt/conversation.ts';
 
 // The calculator is real arithmetic, parsed here and never eval()'d. These
@@ -15,7 +23,8 @@ test('a prompt in words is arithmetic', () => {
 
 test('a bare expression is arithmetic', () => {
   assert.equal(calcAnswer('1+1')?.text, '1 + 1 = 2');
-  assert.equal(calcAnswer('2 * 3 + 4')?.text, '2 * 3 + 4 = 10');
+  // More than one operation shows the working by default.
+  assert.equal(calcAnswer('2 * 3 + 4')?.text, '2 * 3 + 4\n= 6 + 4\n= 10');
   assert.equal(calcAnswer('100 / 4')?.value, 25);
 });
 
@@ -76,4 +85,52 @@ test('converse answers arithmetic with a real Thought step', () => {
     'Calculated the arithmetic',
   ]);
   assert.equal(result.steps[1].detail, '1 + 1');
+});
+
+test('the steps are the real reductions, in operation order', () => {
+  // Multiply before add, and the parentheses first inside them.
+  assert.deepEqual(calcAnswer('2 * 3 + 4')?.steps, [{ expression: '6 + 4' }]);
+  assert.deepEqual(calcAnswer('2*(3+4)')?.steps, [{ expression: '2 * 7' }]);
+  assert.deepEqual(calcAnswer('(1+2)^2')?.steps, [{ expression: '3 ^ 2' }]);
+  // Right-associative power reduces the exponent first.
+  assert.deepEqual(calcAnswer('2^3^2')?.steps, [{ expression: '2 ^ 9' }]);
+  // Percent-of is a division then a product.
+  assert.deepEqual(calcAnswer('15% of 80')?.steps, [
+    { expression: '0.15 * 80' },
+  ]);
+});
+
+test('a single operation has no steps to explain', () => {
+  assert.deepEqual(calcAnswer('1+1')?.steps, []);
+  assert.equal(calcAnswer('1+1')?.text, '1 + 1 = 2');
+  assert.equal(explainText(calcAnswer('1+1')!), '1 + 1\n= 2');
+});
+
+test('a steps request is recognized and stripped', () => {
+  assert.equal(isStepsRequest('explain step by step'), true);
+  assert.equal(isStepsRequest('show your work'), true);
+  assert.equal(isStepsRequest('why?'), true);
+  assert.equal(isStepsRequest('what is 2+2'), false);
+  assert.equal(stripStepsRequest('what is 2 * 3 + 4 step by step'), 'what is 2 * 3 + 4');
+});
+
+test('a steps request in converse explains the arithmetic', () => {
+  const asked = converse('what is 2 * 3 + 4 step by step', []);
+  assert.equal(asked.text, '2 * 3 + 4\n= 6 + 4\n= 10');
+  assert.ok(asked.steps.some((step) => step.title === 'Explained the steps'));
+
+  // "why?" after a calculation redoes that calculation in the open.
+  const history = [
+    { index: 0, prompt: 'what is 12 * (3 + 4)', reply: '12 * (3 + 4)\n= 12 * 7\n= 84', fallback: false },
+  ];
+  const followed = converse('why?', history, {});
+  assert.equal(followed.text, '12 * (3 + 4)\n= 12 * 7\n= 84');
+});
+
+test('a steps request with its own topic is not about the math', () => {
+  const history = [
+    { index: 0, prompt: '1+1', reply: '1 + 1 = 2', fallback: false },
+  ];
+  const result = converse('explain goal-loop', history, {});
+  assert.doesNotMatch(result.text, /^1 \+ 1/);
 });
