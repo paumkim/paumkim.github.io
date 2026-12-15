@@ -1084,6 +1084,21 @@
       "submittedAt": "2026-12-15T17:12:22Z",
       "mergedAt": "2026-12-15T17:12:25Z",
       "mergedInto": "dev"
+    },
+    "calc-scaled-numbers": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts,SPEC.md",
+      "branch": "wt/calc-scaled-numbers",
+      "worktree": "worktree/wt-calc-scaled-numbers",
+      "status": "done",
+      "createdAt": "2026-12-15T17:25:08Z",
+      "activityAt": "2026-12-15T17:28:31Z",
+      "activity": "submitted calc-scaled-numbers — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T17:25:08Z",
+      "submittedAt": "2026-12-15T17:28:31Z",
+      "mergedAt": "2026-12-15T17:28:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
