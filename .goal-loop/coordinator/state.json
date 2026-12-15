@@ -635,6 +635,21 @@
       "submittedAt": "2026-12-15T07:50:27Z",
       "mergedAt": "2026-12-15T07:50:36Z",
       "mergedInto": "dev"
+    },
+    "trace-block": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests,GLOSSARY.md,SPEC.md",
+      "branch": "wt/trace-block",
+      "worktree": "worktree/wt-trace-block",
+      "status": "done",
+      "createdAt": "2026-12-15T07:53:10Z",
+      "activityAt": "2026-12-15T07:53:15Z",
+      "activity": "submitted trace-block — awaiting merge",
+      "session": "ses_d87547006ffeis6FyxNnxP3GTx",
+      "sessionAt": "2026-12-15T07:53:10Z",
+      "submittedAt": "2026-12-15T07:53:15Z",
+      "mergedAt": "2026-12-15T07:53:37Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
