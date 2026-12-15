@@ -85,10 +85,17 @@ test('a link request returns the link it names', () => {
   assert.match(repo.text, /goal-loop source/);
 });
 
-test('a link request with nothing to point at falls back to email', () => {
-  const result = converse('give me that link', [], { links });
-  assert.equal(result.fallback, true);
-  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
+test('a link request that names something keeps its own words', () => {
+  // A named request must not borrow an earlier turn's topic: after a
+  // goal-loop turn, "where is my data stored" is still not a goal-loop link.
+  const history = transcript(['Tell me about goal-loop', 'A workspace generator.']);
+  const named = converse('where is my data stored', history, { links, topics: generated.topics });
+  assert.equal(named.href, undefined);
+  assert.doesNotMatch(named.text, /goal-loop/);
+
+  // A bare request still borrows it.
+  const bare = converse('give me that link', history, { links, topics: generated.topics });
+  assert.equal(bare.href, '/work/goal-loop/');
 });
 
 test('turns group a prompt with its answer and number the next one', () => {
@@ -197,4 +204,10 @@ test('a repeated unknown prompt says the answer has not changed', () => {
   const again = converse('zzz qqq', history, generated);
   assert.match(again.text, /^Still nothing/);
   assert.notEqual(again.text, first.text);
+});
+
+test('a link request with nothing to point at falls back to email', () => {
+  const result = converse('give me that link', [], { links });
+  assert.equal(result.fallback, true);
+  assert.match(result.text, /paukim\.portfolio@gmail\.com/);
 });

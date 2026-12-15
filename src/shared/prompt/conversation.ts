@@ -31,7 +31,7 @@ import {
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import { assembleReply } from './procedural.ts';
-import { questionParts } from './shape.ts';
+import { contentWords, questionParts } from './shape.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
 import { matchScript, recite, type PageScript } from './page-script.ts';
@@ -298,7 +298,11 @@ function decide(
   if (isLinkRequest(text)) {
     const links = options.links ?? [];
     const lastPrompt = lastTurn(turns)?.prompt ?? '';
-    let link = findLink(text, links, lastPrompt);
+    // A bare request ("give me that link") borrows the earlier topic; a
+    // prompt with its own subject ("where is my data stored") keeps its own
+    // words, so an unrelated previous turn cannot hijack the name.
+    const bare = contentWords(text).every((word) => ['link', 'links', 'url', 'href'].includes(word));
+    let link = bare ? findLink(text, links, lastPrompt) : findLink(text, links);
     if (!link && turns.length > 1) {
       const earlier = recentTopicPrompt(turns.slice(0, -1), options.topics ?? []);
       if (earlier) link = findLink(text, links, earlier);
