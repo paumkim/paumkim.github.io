@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { checkClaims, OIDC_ISSUER, type ExpectedClaims, type OidcClaims } from '../workers/ci-gateway/src/claims.ts';
-import { verifyJwt } from '../workers/ci-gateway/src/jwt.ts';
+import { decodeBase64Url, verifyJwt } from '../workers/ci-gateway/src/jwt.ts';
 
 const NOW = 1_800_000_000;
 
@@ -84,4 +84,57 @@ test('verifyJwt rejects a tampered payload', async () => {
 test('verifyJwt rejects an unknown key id', async () => {
   const { token } = signedToken(validClaims);
   await assert.rejects(() => verifyJwt(token, { keys: [] }), /no published key/);
+});
+
+test('checkClaims rejects a token from another issuer', () => {
+  const errors = checkClaims({ ...validClaims, iss: 'https://evil.example' }, expected);
+  assert.ok(errors.some((error) => error.startsWith('issuer:')));
+});
+
+test('checkClaims accepts the expected audience inside an audience array', () => {
+  assert.deepEqual(checkClaims({ ...validClaims, aud: ['other-service', 'ci-gateway'] }, expected), []);
+});
+
+test('checkClaims treats a token without expiry as expired', () => {
+  const errors = checkClaims({ ...validClaims, exp: undefined }, expected);
+  assert.ok(errors.some((error) => error.includes('expired')));
+});
+
+test('checkClaims tolerates nbf inside the 60s skew allowance', () => {
+  assert.deepEqual(checkClaims({ ...validClaims, nbf: NOW + 30 }, expected), []);
+});
+
+test('checkClaims only checks ref and environment when expected names them', () => {
+  const loose: ExpectedClaims = { repository: 'paumkim/paumkim.github.io', audience: 'ci-gateway', now: NOW };
+  assert.deepEqual(checkClaims({ ...validClaims, ref: 'refs/heads/other', environment: 'staging' }, loose), []);
+});
+
+function unsignedToken(header: object): string {
+  const encodedHeader = Buffer.from(JSON.stringify(header)).toString('base64url');
+  const encodedPayload = Buffer.from(JSON.stringify(validClaims)).toString('base64url');
+  return `${encodedHeader}.${encodedPayload}.${Buffer.from('signature').toString('base64url')}`;
+}
+
+test('verifyJwt rejects a token that is not three segments', async () => {
+  await assert.rejects(() => verifyJwt('not-a-jwt', { keys: [] }), /malformed token/);
+});
+
+test('verifyJwt rejects an alg-none token before looking at keys', async () => {
+  await assert.rejects(() => verifyJwt(unsignedToken({ alg: 'none' }), { keys: [] }), /unsupported algorithm: none/);
+});
+
+test('verifyJwt rejects an HS256 header: only RS256 is accepted', async () => {
+  await assert.rejects(
+    () => verifyJwt(unsignedToken({ alg: 'HS256', kid: 'test-key' }), { keys: [] }),
+    /unsupported algorithm: HS256/,
+  );
+});
+
+test('verifyJwt rejects an RS256 header that names no key id', async () => {
+  await assert.rejects(() => verifyJwt(unsignedToken({ alg: 'RS256' }), { keys: [] }), /no published key for kid \(none\)/);
+});
+
+test('decodeBase64Url reads unpadded base64url segments', () => {
+  const bytes = decodeBase64Url(Buffer.from('hi?').toString('base64url'));
+  assert.equal(new TextDecoder().decode(bytes), 'hi?');
 });
