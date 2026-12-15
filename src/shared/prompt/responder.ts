@@ -224,7 +224,7 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
       }
       if (tokenSet.has(phraseKeyword)) {
         score += 2;
-      } else if (tokens.some((token) => token.startsWith(phraseKeyword) || phraseKeyword.startsWith(token))) {
+      } else if (tokens.some((token) => sharesPrefix(token, phraseKeyword))) {
         score += 1;
       }
     }
@@ -274,6 +274,14 @@ export function projectMatch(
 
 function hasPhrase(text: string, phrase: string): boolean {
   return ` ${text} `.includes(` ${phrase} `);
+}
+
+/**
+ * A prefix hit needs three shared letters: "site" for "sitemap" is evidence,
+ * "no" for "nothing" is a coincidence.
+ */
+function sharesPrefix(a: string, b: string): boolean {
+  return Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a));
 }
 
 function hash(text: string): number {
