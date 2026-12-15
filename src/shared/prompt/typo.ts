@@ -21,9 +21,10 @@
  * The last guard is English itself: a token that is a real word is never
  * rewritten, however close it sits to a site word. "status" is one edit from
  * "states" and "county" from "country", but a reader who writes one meant it.
- * The word list is generated (script/generate-typo-guard.mjs) and ships only
- * the common English words that collide with the Prompt bar's vocabulary, so
- * it follows the content as it grows without carrying a dictionary.
+ * The word list is generated (script/generate-typo-guard.mjs) from common
+ * English plus a technical supplement, and ships only the words that collide
+ * with the Prompt bar's vocabulary, so it follows the content as it grows
+ * without carrying a dictionary.
  *
  * Pure and small: the edit distance runs on short tokens, and the vocabulary
  * is built by the caller from the words it already matches on.

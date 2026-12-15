@@ -7,6 +7,13 @@ It is build-time data for `script/generate-typo-guard.mjs`: typo repair must not
 rewrite a real English word into a site word, and only English itself can tell
 the two apart. The generated guard ships; this list does not.
 
+`technical-words.txt` is a small supplement for English the frequency list
+misses: it is a subtitles corpus, so technical terms and some inflections are
+absent ("modal", "const", "statics"). It holds lowercase words, one per line,
+authored here and read alongside the main list by the same generator. Add a
+word when typo repair rewrites it into a site word; the guard only ships the
+supplement words that actually collide, so extra entries cost nothing.
+
 FrequencyWords is MIT licensed:
 
 Copyright (c) 2016 Hermit Dave
