@@ -156,8 +156,8 @@ const EARLIER_MATCHERS = [
 
 /**
  * Ordinary prose words that name no subject of their own: pronouns,
- * quantifiers, light verbs, and generic adjectives. The privacy page is the
- * one source that turns every word of its prose into a keyword, so
+ * quantifiers, light verbs, filler nouns, and generic adjectives. The privacy
+ * page is the one source that turns every word of its prose into a keyword, so
  * "stores one value" would make "one more" a privacy question and "like any
  * web server" would answer "do you like it". They are dropped from the
  * prose-derived keywords only: a heading or a bold label still keeps its own
@@ -166,11 +166,12 @@ const EARLIER_MATCHERS = [
 const GENERIC_PROSE = new Set([
   'again', 'against', 'also', 'any', 'anyone', 'anywhere', 'apart', 'behind',
   'changes', 'come', 'comes', 'covers', 'each', 'else', 'even', 'every',
-  'found', 'get', 'here', 'into', 'just', 'like', 'line', 'mean', 'means',
-  'never', 'new', 'one', 'ones', 'only', 'other', 'others', 'over', 'own',
-  'people', 'per', 'personal', 'personally', 'purpose', 'quiet', 'same',
-  'say', 'says', 'side', 'small', 'something', 'stays', 'still', 'such',
-  'true', 'type', 'under', 'value', 'via', 'want', 'without', 'wrong',
+  'fixed', 'found', 'get', 'here', 'into', 'just', 'like', 'line', 'mean',
+  'means', 'message', 'never', 'new', 'one', 'ones', 'only', 'other', 'others',
+  'over', 'own', 'people', 'per', 'personal', 'personally', 'purpose', 'quiet',
+  'receive', 'reply', 'same', 'say', 'says', 'sent', 'side', 'small',
+  'something', 'stays', 'still', 'such', 'true', 'type', 'under', 'value',
+  'via', 'want', 'without', 'wrong',
 ]);
 
 /**
