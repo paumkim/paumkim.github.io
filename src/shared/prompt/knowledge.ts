@@ -144,14 +144,25 @@ export function faqPairs(source: string): { question: string; answer: string }[]
 }
 
 /**
+ * Words the checks before keyword matching own: a theme request, a page play,
+ * or a clock question is decided in conversation.ts before any intent is
+ * scored, so the privacy page must not also claim their vocabulary.
+ */
+const EARLIER_MATCHERS = [
+  'dark', 'light', 'mode', 'theme', 'toggle', 'switch', 'turn', 'make', 'use',
+  'tilt', 'askew', 'roll', 'spin', 'reset', 'undo', 'barrel',
+  'time', 'date', 'clock', 'today', 'page',
+];
+
+/**
  * One intent per privacy section, plus a general one for "privacy" itself.
  *
  * The privacy page is a promise the footer makes on every page, so the bar
  * should answer from it instead of falling back to email. Keywords are the
  * heading, the section's bold labels, and the words only this page uses:
- * `shared` is the vocabulary the rest of the site already owns, so a word
- * that also appears elsewhere (a project, the FAQ, a link name) is not a
- * privacy word and cannot steal another prompt's match.
+ * `shared` is the vocabulary the rest of the site already routes on, so a
+ * word that also drives another answer (a keyword, a link name, a topic) is
+ * not a privacy word and cannot steal another prompt's match.
  */
 export function privacyIntents(
   source: string,
@@ -311,17 +322,24 @@ export function generateKnowledge(input: {
   );
 
   // The privacy page answers from its own text, with keywords only for words
-  // the rest of the site does not already use (see privacyIntents): every
-  // word of the other pages, the generated keywords, the link names, and the
-  // project topics count as taken.
+  // the rest of the site does not already use (see privacyIntents): the
+  // generated keywords, the link names, the project topics, and the
+  // hand-written intents count as taken.
+  //
+  // Only what the matcher can actually route on counts: a word that appears
+  // in a page's prose but in no keyword, link name, or topic is owned by
+  // nobody, so excluding it would leave the privacy answer unreachable
+  // ("analytics", "evidence", "mailing list") without protecting any other
+  // answer.
   if (input.privacy) {
     const shared = new Set<string>();
-    for (const doc of [...input.projects.map((project) => project.source), input.about, input.faq]) {
-      for (const word of words(doc)) shared.add(word);
-    }
     for (const intent of intents) for (const keyword of intent.keywords) shared.add(keyword.toLowerCase());
     for (const link of links) for (const name of link.names) shared.add(name.toLowerCase());
     for (const topic of topics) for (const word of topic.words) shared.add(word);
+    // The checks before keyword matching own their own words too: a theme
+    // request ("use dark mode"), a page play ("tilt the page"), or a clock
+    // question must not be answered from the privacy page instead.
+    for (const word of EARLIER_MATCHERS) shared.add(word);
     intents.push(...privacyIntents(input.privacy, shared));
   }
 
