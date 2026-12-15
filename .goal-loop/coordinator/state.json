@@ -1324,6 +1324,21 @@
       "submittedAt": "2026-12-15T20:40:06Z",
       "mergedAt": "2026-12-15T20:40:09Z",
       "mergedInto": "dev"
+    },
+    "privacy-prose-verbs": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests/prompt-knowledge.test.ts",
+      "branch": "wt/privacy-prose-verbs",
+      "worktree": "worktree/wt-privacy-prose-verbs",
+      "status": "done",
+      "createdAt": "2026-12-15T20:44:35Z",
+      "activityAt": "2026-12-15T20:46:02Z",
+      "activity": "submitted privacy-prose-verbs — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T20:44:35Z",
+      "submittedAt": "2026-12-15T20:46:02Z",
+      "mergedAt": "2026-12-15T20:46:05Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
