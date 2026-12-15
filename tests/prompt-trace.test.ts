@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { converse } from '../src/shared/prompt/conversation.ts';
-import { countLabel, stepLine } from '../src/shared/prompt/thought.ts';
+import { countLabel, stepLine } from '../src/shared/prompt/trace.ts';
 import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 import { parseEntries, toTurns } from '../src/shared/prompt/session.ts';
 
-// The Thought block shows the decisions converse() actually took: real steps,
+// The Trace block shows the decisions converse() actually took: real steps,
 // in order, kept out of the transcript. These tests pin that the trace is
 // honest (records what ran) and that it never becomes the conversation.
 
@@ -50,8 +50,8 @@ test('the trace records the page read, the fallback, and the hedge', () => {
 });
 
 test('the label counts steps and the line joins title and detail', () => {
-  assert.equal(countLabel(1), 'Thought · 1 step');
-  assert.equal(countLabel(6), 'Thought · 6 steps');
+  assert.equal(countLabel(1), 'Trace · 1 step');
+  assert.equal(countLabel(6), 'Trace · 6 steps');
   assert.equal(stepLine({ title: 'Matched the site content' }), 'Matched the site content');
   assert.equal(
     stepLine({ title: 'Found a link', detail: 'GitHub · https://github.com/paumkim' }),
@@ -59,13 +59,13 @@ test('the label counts steps and the line joins title and detail', () => {
   );
 });
 
-test('thought entries survive storage, are validated, and stay out of the turns', () => {
+test('trace entries survive storage, are validated, and stay out of the turns', () => {
   const raw = JSON.stringify([
     { role: 'prompt', text: 'Who are you?', turn: 0 },
-    { role: 'thought', text: 'Thought · 2 steps', steps: ['Read the prompt', 'Matched'], turn: 0 },
+    { role: 'trace', text: 'Trace · 2 steps', steps: ['Read the prompt', 'Matched'], turn: 0 },
     { role: 'reply', text: 'Pau Kim.', turn: 0 },
-    { role: 'thought', text: 'no steps' },
-    { role: 'thought', text: 'bad step', steps: [1] },
+    { role: 'trace', text: 'no steps' },
+    { role: 'trace', text: 'bad step', steps: [1] },
   ]);
   const parsed = parseEntries(raw);
   assert.equal(parsed.length, 3);

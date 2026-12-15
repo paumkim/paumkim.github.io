@@ -1,6 +1,6 @@
 /**
- * The Prompt bar's Thought trace: the decisions converse() actually took,
- * in order, so the reasoning can be shown in an expandable block instead of
+ * The Prompt bar's trace: the decisions converse() actually took,
+ * in order, so they can be shown in an expandable block instead of
  * cluttering the transcript.
  *
  * These are real steps from the decision script, not a model's free-form
@@ -9,10 +9,10 @@
  * decided something, plus the final composition.
  *
  * The bar renders the steps as a collapsed <details> labeled
- * "Thought · N steps", so the transcript stays the conversation only.
+ * "Trace · N steps", so the transcript stays the conversation only.
  */
 
-export interface ThoughtStep {
+export interface TraceStep {
   /** What the script did, short: "Matched the site content". */
   title: string;
   /** What it found: 'intent "who", 3 keyword hits'. */
@@ -20,14 +20,14 @@ export interface ThoughtStep {
 }
 
 /** Records one step; passed into the decision script so it stays pure. */
-export type ThoughtRecorder = (title: string, detail?: string) => void;
+export type TraceRecorder = (title: string, detail?: string) => void;
 
-/** "Thought · 6 steps", the block's summary label. */
+/** "Trace · 6 steps", the block's summary label. */
 export function countLabel(count: number): string {
-  return `Thought · ${count} ${count === 1 ? 'step' : 'steps'}`;
+  return `Trace · ${count} ${count === 1 ? 'step' : 'steps'}`;
 }
 
 /** One step as one readable line: "Matched the site content: intent …". */
-export function stepLine(step: ThoughtStep): string {
+export function stepLine(step: TraceStep): string {
   return step.detail ? `${step.title}: ${step.detail}` : step.title;
 }

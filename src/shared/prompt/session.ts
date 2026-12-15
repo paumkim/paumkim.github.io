@@ -11,14 +11,14 @@
  * can throw on access.
  */
 
-export type PromptRole = 'prompt' | 'reply' | 'fallback' | 'mail' | 'thought';
+export type PromptRole = 'prompt' | 'reply' | 'fallback' | 'mail' | 'trace';
 
 export interface PromptEntry {
   role: PromptRole;
   text: string;
   /** Only for mail entries: the prefilled mailto URL. */
   href?: string;
-  /** Only for thought entries: the decision steps, one line each. */
+  /** Only for trace entries: the decision steps, one line each. */
   steps?: string[];
   /** The exchange this entry belongs to; a prompt and its answer share one. */
   turn?: number;
@@ -34,7 +34,7 @@ export const SESSION_KEY = 'pau-prompt-session';
 /** Oldest entries fall off once a conversation gets this long. */
 export const MAX_ENTRIES = 40;
 
-const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail', 'thought']);
+const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail', 'trace']);
 
 function isEntry(value: unknown): value is PromptEntry {
   if (!value || typeof value !== 'object') return false;
@@ -48,7 +48,7 @@ function isEntry(value: unknown): value is PromptEntry {
   if (entry.role === 'mail') {
     return typeof entry.href === 'string' && entry.href.startsWith('mailto:');
   }
-  if (entry.role === 'thought') {
+  if (entry.role === 'trace') {
     return (
       Array.isArray(entry.steps) &&
       entry.steps.length > 0 &&
@@ -130,8 +130,8 @@ export function toTurns(entries: PromptEntry[]): Turn[] {
       turns.set(pending.index, pending);
       continue;
     }
-    // The thought trace and the mail link are side notes, not the reply.
-    if (!pending || entry.role === 'mail' || entry.role === 'thought') continue;
+    // The trace and the mail link are side notes, not the reply.
+    if (!pending || entry.role === 'mail' || entry.role === 'trace') continue;
     pending.reply = entry.text;
     pending.fallback = entry.role === 'fallback';
     pending = null;

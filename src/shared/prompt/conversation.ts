@@ -8,7 +8,7 @@
  * back to the deterministic Responder. Still no network, no model, no
  * backend: every branch is a pure function of the conversation.
  *
- * Every decision is recorded as a Thought step (see thought.ts), so the bar
+ * Every decision is recorded as a Trace step (see trace.ts), so the bar
  * can show what actually ran in an expandable block instead of cluttering the
  * transcript. A step is recorded only when a check decided something: the
  * trace is the real path, not a script of what a model might do.
@@ -40,7 +40,7 @@ import {
   type Theme,
 } from './theme.ts';
 import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
-import type { ThoughtRecorder, ThoughtStep } from './thought.ts';
+import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
 
 export interface ConversationAnswer extends Answer {
@@ -48,8 +48,8 @@ export interface ConversationAnswer extends Answer {
   href?: string;
   /** A change the page should make, when the prompt asked for one. */
   tool?: PromptTool | PlayTool;
-  /** The decisions taken, in order, for the Thought block. */
-  steps: ThoughtStep[];
+  /** The decisions taken, in order, for the Trace block. */
+  steps: TraceStep[];
 }
 
 export interface ConverseOptions extends Knowledge {
@@ -82,8 +82,8 @@ export function converse(
   turns: Turn[] = [],
   options: ConverseOptions = {},
 ): ConversationAnswer {
-  const steps: ThoughtStep[] = [];
-  const record: ThoughtRecorder = (title, detail) =>
+  const steps: TraceStep[] = [];
+  const record: TraceRecorder = (title, detail) =>
     steps.push(detail ? { title, detail } : { title });
   const result = decide(prompt.trim(), turns, options, record);
   return { ...result, steps, text: result.text };
@@ -94,7 +94,7 @@ function decide(
   text: string,
   turns: Turn[],
   options: ConverseOptions,
-  record: ThoughtRecorder,
+  record: TraceRecorder,
 ): Decision {
   if (!text) {
     record('Read the prompt', 'it was empty');
