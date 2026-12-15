@@ -7,6 +7,7 @@
     "check:boundaries": "node script/check-boundaries.mjs",
     "knowledge": "node script/generate-knowledge.mjs",
     "knowledge:check": "node script/generate-knowledge.mjs --check",
+    "income": "node script/income.ts",
     "predev": "npm run knowledge",
     "dev": "astro dev",
     "prebuild": "npm run knowledge",
