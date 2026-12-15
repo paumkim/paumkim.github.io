@@ -126,3 +126,11 @@ Do NOT call it: reset (that is the page play), new chat model
 ### A prompt that only answers yes/no/ok instead of asking; it gets one short honest line, never a keyword match
 Canonical: Acknowledgement
 Do NOT call it: small talk, confirmation, filler
+
+### The Zomi (Tedim) corpus from the public CC0 dataset: prose shards, translation pairs, and YouTube comments
+Canonical: Zomi dataset
+Do NOT call it: Zomi corpus, Tedim dataset, zomi_src, raw download
+
+### The streaming script that normalizes, deduplicates, filters, rewraps, splits, and reports on the Zomi dataset
+Canonical: Data curation pipeline
+Do NOT call it: data curriated, cleaning script, filter only, preprocessing
