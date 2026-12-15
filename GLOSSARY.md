@@ -63,6 +63,10 @@ Do NOT call it: server time, geolocated time, timezone lookup
 Canonical: Prompt tool
 Do NOT call it: command, action, side effect, theme button
 
+### Exact arithmetic computed in the browser from the prompt itself, with the expression shown
+Canonical: Calculator
+Do NOT call it: math model, LLM math, eval
+
 ### The real decisions a reply took, recorded in order and shown collapsed above it
 Canonical: Thought block
 Do NOT call it: chain of thought, reasoning tokens, scratch pad, hidden prompt
