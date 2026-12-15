@@ -395,6 +395,21 @@
       "submittedAt": "2026-12-15T04:13:34Z",
       "mergedAt": "2026-12-15T04:13:38Z",
       "mergedInto": "dev"
+    },
+    "prompt-starters-wheel": {
+      "agent": "subq-savant",
+      "paths": "src/shared/layout,tests,SPEC.md,src/shared/prompt",
+      "branch": "wt/prompt-starters-wheel",
+      "worktree": "worktree/wt-prompt-starters-wheel",
+      "status": "done",
+      "createdAt": "2026-12-15T04:17:50Z",
+      "activityAt": "2026-12-15T04:20:43Z",
+      "activity": "submitted prompt-starters-wheel — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T04:17:50Z",
+      "submittedAt": "2026-12-15T04:20:43Z",
+      "mergedAt": "2026-12-15T04:20:46Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
