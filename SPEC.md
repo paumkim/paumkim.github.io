@@ -97,8 +97,9 @@ not submit), GitHub, email.
   are one labeled row ("Start with") of short chips, each carrying the full
   question for the ask; they appear when the bar is engaged and leave once a
   conversation exists, so the transcript is what stays in view. The row scrolls
-  sideways on touch and with the mouse wheel (a vertical wheel moves it while it
-  can, then the page scrolls at either edge).
+  sideways on touch and with the mouse wheel. While the wheel is aimed at the
+  row it only moves the row: at either edge the event is still consumed, so the
+  page underneath never scrolls by accident.
 - The Responder is deterministic and local: no network, no model, no API key, no backend.
   Intents cover identity, work, projects, availability, contact, skills, goal-loop, this
   site, model testing / early access, model choice and cost, and the lucid loop.
