@@ -866,12 +866,27 @@
       "paths": "src/shared/prompt/typo.ts,src/shared/prompt/responder.ts,src/shared/prompt/links.ts,src/shared/prompt/theme.ts,src/shared/prompt/play.ts,src/shared/prompt/clear.ts,src/shared/prompt/conversation.ts,src/shared/prompt/compose.ts,src/shared/layout/PromptBar.astro,tests/prompt-typo.test.ts,tests/responder.test.ts,tests/prompt-theme-request.test.ts,tests/prompt-play.test.ts,tests/prompt-compose.test.ts,tests/prompt-conversation.test.ts,tests/prompt-trace.test.ts,SPEC.md,GLOSSARY.md",
       "branch": "wt/prompt-conversation-polish",
       "worktree": "worktree/wt-prompt-conversation-polish",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T13:29:00Z",
-      "activityAt": "2026-12-15T13:29:00Z",
-      "activity": "claimed prompt-conversation-polish — ready for work",
+      "activityAt": "2026-12-15T13:37:46Z",
+      "activity": "submitted prompt-conversation-polish — awaiting merge",
       "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
-      "sessionAt": "2026-12-15T13:29:00Z"
+      "sessionAt": "2026-12-15T13:29:00Z",
+      "submittedAt": "2026-12-15T13:37:46Z",
+      "mergedAt": "2026-12-15T13:37:50Z",
+      "mergedInto": "dev"
+    },
+    "privacy-policy-vocabulary": {
+      "agent": "build",
+      "paths": "src/shared/prompt/knowledge.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/privacy-policy-vocabulary",
+      "worktree": "worktree/wt-privacy-policy-vocabulary",
+      "status": "claimed",
+      "createdAt": "2026-12-15T13:36:40Z",
+      "activityAt": "2026-12-15T13:36:40Z",
+      "activity": "claimed privacy-policy-vocabulary — ready for work",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T13:36:40Z"
     }
   },
   "mergeLock": null
