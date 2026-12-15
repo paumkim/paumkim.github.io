@@ -74,3 +74,9 @@ workflow is unaffected.
 Push to `main`. `.github/workflows/deploy.yml` builds the site and publishes it to
 GitHub Pages. For a project site (not `paumkim.github.io`) the workflow sets the
 base path from the repository name.
+
+### Agent gateway
+
+`workers/ci-gateway` is a small Worker that verifies GitHub Actions OIDC tokens,
+so automation can prove its identity without a stored secret. See
+`workers/ci-gateway/README.md`.

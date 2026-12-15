@@ -1,0 +1,13 @@
+{
+  "name": "ci-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "REPOSITORY": "paumkim/paumkim.github.io",
+    "AUDIENCE": "ci-gateway",
+    "ENVIRONMENT": "production"
+  }
+}
