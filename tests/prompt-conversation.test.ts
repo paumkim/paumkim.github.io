@@ -260,6 +260,21 @@ test('one tool per reply: a second request is told how instead of claimed', () =
   assert.doesNotMatch(result.text, /Switched to light mode/);
 });
 
+test('a theme part after a switch reads the new mode, not the one being left', () => {
+  const result = converse('use dark mode and what is the theme', [], { links });
+  assert.deepEqual(result.tool, { name: 'theme', theme: 'dark' });
+  assert.match(result.text, /Switched to dark mode/);
+  assert.match(result.text, /This page is in dark mode right now/);
+  assert.doesNotMatch(result.text, /This page is in light mode right now/);
+});
+
+test('a theme mention before the request still reads the mode on at ask time', () => {
+  const result = converse('what is the theme and use dark mode', [], { links, theme: 'light' });
+  assert.deepEqual(result.tool, { name: 'theme', theme: 'dark' });
+  assert.match(result.text, /This page is in light mode right now/);
+  assert.match(result.text, /Switched to dark mode/);
+});
+
 test('a theme mention in a multi-part prompt gets guidance, not a keyword coincidence', () => {
   const result = converse('what is dark mode and who are you', [], { links });
   assert.equal(result.tool, undefined);
