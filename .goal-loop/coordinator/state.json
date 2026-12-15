@@ -680,6 +680,21 @@
       "submittedAt": "2026-12-15T08:33:04Z",
       "mergedAt": "2026-12-15T08:33:07Z",
       "mergedInto": "dev"
+    },
+    "spec-privacy-page": {
+      "agent": "build",
+      "paths": "SPEC.md",
+      "branch": "wt/spec-privacy-page",
+      "worktree": "worktree/wt-spec-privacy-page",
+      "status": "done",
+      "createdAt": "2026-12-15T08:33:57Z",
+      "activityAt": "2026-12-15T08:34:12Z",
+      "activity": "submitted spec-privacy-page — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T08:33:57Z",
+      "submittedAt": "2026-12-15T08:34:12Z",
+      "mergedAt": "2026-12-15T08:34:15Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
