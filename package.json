@@ -10,6 +10,8 @@
     "typo-guard": "node script/generate-typo-guard.mjs",
     "typo-guard:check": "node script/generate-typo-guard.mjs --check",
     "income": "node script/income.ts",
+    "zomi:curate": "node script/curate-zomi.ts",
+    "zomi:curate:check": "node script/curate-zomi.ts --check",
     "predev": "npm run knowledge && npm run typo-guard",
     "dev": "astro dev",
     "prebuild": "npm run knowledge && npm run typo-guard",

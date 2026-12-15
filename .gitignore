@@ -27,3 +27,7 @@ dist/
 .goal-loop/approvals.md
 
 .wrangler/
+
+data/zomi/
+data/zomi-src/
+data/zomi-curated/

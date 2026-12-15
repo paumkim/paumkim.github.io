@@ -17,6 +17,23 @@ npm run check
 npm run build
 ```
 
+## Curate the Zomi dataset
+
+The Zomi (Tedim) snapshot is raw research data, not site content.
+`script/curate-zomi.ts` streams it, normalizes and deduplicates records, drops
+non-Latin, too-short, too-long, and corrupt lines, rewraps padded sources, and
+writes split-ready JSONL plus a report and manifest. The raw snapshot and curated
+output are gitignored (`data/zomi/`, `data/zomi-src/`, `data/zomi-curated/`).
+
+```sh
+node script/curate-zomi.ts --input /path/to/zomi-dataset --out data/zomi-curated
+node script/curate-zomi.ts --input /path/to/zomi-dataset --out data/zomi-curated --check
+```
+
+On the current snapshot this yields 2,055,387 prose records, 499,922 translation
+records (249,961 pairs, both directions), and 517 comments. See
+`docs/adr/0006-zomi-curation-pipeline.md` for filters, limits, and the split rule.
+
 ## Add a project
 
 Create `content/projects/<slug>.md`:
