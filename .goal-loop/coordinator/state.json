@@ -1429,6 +1429,21 @@
       "submittedAt": "2026-12-15T21:42:19Z",
       "mergedAt": "2026-12-15T21:42:22Z",
       "mergedInto": "dev"
+    },
+    "privacy-contact-routing": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/**,tests/prompt-knowledge.test.ts",
+      "branch": "wt/privacy-contact-routing",
+      "worktree": "worktree/wt-privacy-contact-routing",
+      "status": "done",
+      "createdAt": "2026-12-15T21:50:34Z",
+      "activityAt": "2026-12-15T21:54:28Z",
+      "activity": "submitted privacy-contact-routing — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T21:50:34Z",
+      "submittedAt": "2026-12-15T21:54:28Z",
+      "mergedAt": "2026-12-15T21:54:32Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
