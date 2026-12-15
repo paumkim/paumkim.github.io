@@ -506,7 +506,7 @@
       "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests/prompt-starters-wheel.test.ts,SPEC.md",
       "branch": "wt/prompt-starters-wheel-edge",
       "worktree": "worktree/wt-prompt-starters-wheel-edge",
-      "status": "submitted",
+      "status": "done",
       "createdAt": "2026-12-15T05:33:12Z",
       "activityAt": "2026-12-15T05:34:57Z",
       "activity": "submitted prompt-starters-wheel-edge — awaiting merge",
@@ -517,7 +517,9 @@
       ],
       "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
       "sessionAt": "2026-12-15T05:33:12Z",
-      "submittedAt": "2026-12-15T05:34:57Z"
+      "submittedAt": "2026-12-15T05:34:57Z",
+      "mergedAt": "2026-12-15T05:36:16Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
