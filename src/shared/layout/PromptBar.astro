@@ -145,6 +145,7 @@ const links = generated.links as PromptLink[];
   import type { PromptLink } from '../prompt/links';
   import type { GeneratedIntent, GeneratedKnowledge } from '../prompt/knowledge';
   import type { PageContext } from '../prompt/here';
+  import type { Theme } from '../prompt/theme';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
@@ -373,7 +374,16 @@ const links = generated.links as PromptLink[];
       const turn = nextTurn(entries);
       addEntry({ role: 'prompt', text: prompt, turn });
       // The page is fixed at render time; the clock is read now, at submit.
-      const result = converse(prompt, history, { links, email, page, now: new Date(), ...knowledge });
+      const root = document.documentElement;
+      const theme = (root.dataset.theme === 'dark' ? 'dark' : 'light') as Theme;
+      const result = converse(prompt, history, {
+        links,
+        email,
+        page,
+        now: new Date(),
+        theme,
+        ...knowledge,
+      });
       if (result.fallback) {
         addEntry({ role: 'fallback', text: result.text, turn });
         const mail =
@@ -384,12 +394,34 @@ const links = generated.links as PromptLink[];
         setStatus('not in my notes · email available');
       } else {
         addEntry({ role: 'reply', text: result.text, turn });
+        // A tool request is applied through the header toggle, which already
+        // owns the fade, the storage, and the aria state: one code path,
+        // so a prompt switch and a click switch cannot drift apart.
+        if (result.tool && result.tool.theme !== theme) {
+          const switchButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+          if (switchButton) {
+            switchButton.click();
+          } else {
+            root.dataset.theme = result.tool.theme;
+            try {
+              localStorage.setItem('theme', result.tool.theme);
+            } catch {
+              // Storage can be unavailable (private mode); the change lasts the page.
+            }
+          }
+        }
         if (result.href) {
           keepInputAnchored(() => {
             transcript.append(renderLink(result.href as string, result.href as string));
           });
         }
-        setStatus(result.href ? 'answered with a link' : 'answered from the conversation');
+        setStatus(
+          result.tool
+            ? `changed the theme to ${result.tool.theme}`
+            : result.href
+              ? 'answered with a link'
+              : 'answered from the conversation',
+        );
       }
 
       input.value = '';

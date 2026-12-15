@@ -59,6 +59,10 @@ Do NOT call it: current URL, route guess, crawled page
 Canonical: Local time
 Do NOT call it: server time, geolocated time, timezone lookup
 
+### A prompt that changes the page instead of only answering; today the light/dark theme
+Canonical: Prompt tool
+Do NOT call it: command, action, side effect, theme button
+
 ### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
 Canonical: Local docs
 Do NOT call it: local-documentation download, docs API, hosted docs

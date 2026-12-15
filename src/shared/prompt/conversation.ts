@@ -24,11 +24,20 @@ import {
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
+import {
+  resolveTheme,
+  themeGuidance,
+  themeRequest,
+  type PromptTool,
+  type Theme,
+} from './theme.ts';
 import type { Turn } from './session.ts';
 
 export interface ConversationAnswer extends Answer {
   /** A link the reply points at, when the reader asked for one. */
   href?: string;
+  /** A change the page should make, when the prompt asked for one. */
+  tool?: PromptTool;
 }
 
 export interface ConverseOptions extends Knowledge {
@@ -39,6 +48,8 @@ export interface ConverseOptions extends Knowledge {
   page?: PageContext;
   /** The device clock, read at submit time. */
   now?: Date;
+  /** The theme currently on, so "toggle the theme" flips instead of guessing. */
+  theme?: Theme;
 }
 
 const EMAIL = 'paukim.portfolio@gmail.com';
@@ -58,6 +69,25 @@ export function converse(
   }
 
   const topics = (options.topics ?? []).map((topic) => topic.title);
+
+  // A theme request is the one prompt that changes the page: decide the
+  // theme here (pure), and let the bar apply it through the header toggle.
+  // Anything merely about the theme ("what is dark mode?", "don't") gets
+  // guidance instead of an action.
+  const theme = themeRequest(text);
+  if (theme) {
+    const next = resolveTheme(theme, options.theme);
+    return {
+      fallback: false,
+      text:
+        options.theme === next
+          ? `It is already ${next} mode.`
+          : `Switched to ${next} mode.`,
+      tool: { name: 'theme', theme: next },
+    };
+  }
+  const guidance = themeGuidance(text, options.theme);
+  if (guidance) return { fallback: false, text: guidance };
 
   // Questions about the bar itself ("are you a person?") get an honest
   // answer before any keyword matching.
