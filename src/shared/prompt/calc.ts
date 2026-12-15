@@ -126,8 +126,11 @@ const TENS: Record<string, number> = {
   ninety: 90,
 };
 
-/** Scales, and how much a bare unit before them is worth ("hundred" = 100). */
-const SCALES: Record<string, number> = { hundred: 100, thousand: 1000, million: 1e6 };
+/** Scales above a hundred, and what a bare unit before them is worth ("thousand" = 1000). */
+const SCALES: Record<string, number> = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+
+/** Every scale word, for the "and" between them ("one hundred and one"). */
+const SCALE_WORDS = ['hundred', ...Object.keys(SCALES)];
 
 /** Replace "one hundred twenty three" with "123", leaving other words alone. */
 function wordsToNumbers(text: string): string {
@@ -152,12 +155,15 @@ function wordsToNumbers(text: string): string {
     } else if (token in TENS) {
       current += TENS[token];
       inRun = true;
-    } else if (token === 'hundred') {
-      current = (current || 1) * 100;
-      inRun = true;
-    } else if (token === 'thousand' || token === 'million') {
-      total += (current || 1) * SCALES[token];
-      current = 0;
+    } else if (token in SCALES || token === 'hundred') {
+      // A unit before a scale multiplies it ("two hundred"), a bare scale is one.
+      const scale = token === 'hundred' ? 100 : SCALES[token];
+      if (scale === 100) {
+        current = (current || 1) * scale;
+      } else {
+        total += (current || 1) * scale;
+        current = 0;
+      }
       inRun = true;
     } else {
       flush();
@@ -172,7 +178,7 @@ function wordsToNumbers(text: string): string {
 function toSymbols(text: string): string {
   let out = text
     .replace(/(\p{L})-(\p{L})/gu, '$1 $2')
-    .replace(/\b(hundred|thousand|million)\s+and\b/g, '$1');
+    .replace(new RegExp(`\\b(${SCALE_WORDS.join('|')})\\s+and\\b`, 'g'), '$1');
   for (const [pattern, symbol] of WORD_OPS) out = out.replace(pattern, symbol);
   return out;
 }
@@ -466,7 +472,10 @@ export function calcAnswer(prompt: string): CalcResult | null {
   }
 
   if (Number.isNaN(value)) {
-    return { expression, value, text: `${expression} is not a real number.`, steps: [] };
+    // A NaN from a zero divisor (0 / 0, 1 % 0) is still a zero divisor: say so
+    // instead of blaming the number.
+    const cause = zeroDivision ? 'undefined: division by zero' : 'not a real number';
+    return { expression, value, text: `${expression} is ${cause}.`, steps: [] };
   }
   if (!Number.isFinite(value)) {
     const cause = zeroDivision

@@ -58,6 +58,22 @@ test('division by zero is reported, not a crash', () => {
   assert.match(result?.text ?? '', /undefined: division by zero/);
 });
 
+test('a zero divisor that yields NaN keeps its real cause', () => {
+  // 0/0 and 1%0 are NaN, but the divisor was zero: say that, not "not a real number".
+  assert.match(calcAnswer('0 / 0')?.text ?? '', /undefined: division by zero/);
+  assert.match(calcAnswer('1 % 0')?.text ?? '', /undefined: division by zero/);
+  // A root of a negative number is NaN for another reason and keeps its own line.
+  assert.match(calcAnswer('sqrt -1')?.text ?? '', /not a real number/);
+  assert.doesNotMatch(calcAnswer('sqrt -1')?.text ?? '', /division by zero/);
+});
+
+test('number words scale past a million', () => {
+  assert.equal(calcAnswer('one billion plus 1')?.value, 1e9 + 1);
+  assert.equal(calcAnswer('two trillion minus 1')?.value, 2e12 - 1);
+  assert.equal(calcAnswer('one million two hundred thousand plus 1')?.value, 1200001);
+  assert.equal(calcAnswer('one thousand and one plus 1')?.value, 1002);
+});
+
 test('a sentence with a number in it is not arithmetic', () => {
   assert.equal(calcAnswer('i have 3 apples'), null);
   assert.equal(calcAnswer('how are you'), null);
