@@ -25,3 +25,5 @@ dist/
 .env.*
 !.env.example
 .goal-loop/approvals.md
+
+.wrangler/
