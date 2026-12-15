@@ -184,7 +184,9 @@ content is hidden. Adding an event is one JSON entry.
   parser with math precedence (-2^2 = -4, 2^3^2 = 512).
 - [x] Recognition is narrow: the whole prompt must be arithmetic, so a sentence
   with a number ("i have 3 apples"), a date (2024-2025), or 24/7 is answered as
-  before. Division by zero is reported, not crashed.
+  before, even framed as a question ("what is 24/7"). Division by zero is
+  reported, not crashed, and overflow is told apart from it: a result too large
+  for a number says so instead of blaming a zero divisor.
 - [x] Multi-operation answers show the working: the expression is reduced one
   real operation at a time ("2 * (3 + 4)" → "2 * 7" → "14"), in operation
   order, not a script written after the fact. A one-operation answer stays one

@@ -193,8 +193,7 @@ export function readExpression(prompt: string): string | null {
     .replace(/\s+/g, ' ')
     .trim();
 
-  const framed = FRAME.test(text);
-  if (framed) text = text.replace(FRAME, '');
+  if (FRAME.test(text)) text = text.replace(FRAME, '');
   text = text.replace(/^=\s*/, '').replace(/[\s=?]+$/, '').trim();
 
   // "20% of 50" is a share, not modulo; a lone "%" stays modulo.
@@ -209,7 +208,10 @@ export function readExpression(prompt: string): string | null {
   if (/^\d{4}\s*-\s*\d{4}$/.test(text)) return null;
   if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(text)) return null;
   if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text)) return null;
-  if (!framed && text === '24/7') return null;
+  // "24/7" is the around-the-clock idiom, not a division: it stays one after
+  // the question frame is stripped ("what is 24/7"), so the frame is not the
+  // test. A deliberate expression around it ("24/7 + 1") still calculates.
+  if (text === '24/7') return null;
 
   // Only arithmetic characters remain, once sqrt is set aside.
   if (!/^[0-9.+\-*/%^()\s]*$/.test(text.replace(/\bsqrt\b/g, ''))) return null;
@@ -389,10 +391,15 @@ function render(
   return needParens ? `(${text})` : text;
 }
 
-/** Evaluate while recording the expression after each operation. */
-function reduce(tree: Node): { value: number; steps: CalcStep[] } {
+/**
+ * Evaluate while recording the expression after each operation. A non-finite
+ * result is flagged with its real cause: dividing by zero is not the same as
+ * a number outgrowing what a double can hold (2 ^ 2000).
+ */
+function reduce(tree: Node): { value: number; steps: CalcStep[]; zeroDivision: boolean } {
   const values = new Map<Node, number>();
   const steps: CalcStep[] = [];
+  let zeroDivision = false;
 
   function run(node: Node): number {
     if (node.kind === 'number') return node.value;
@@ -406,13 +413,16 @@ function reduce(tree: Node): { value: number; steps: CalcStep[] } {
     }
     const left = run(node.left);
     const right = run(node.right);
+    if ((node.op === '/' || node.op === '%') && right === 0) zeroDivision = true;
+    if (node.op === '^' && left === 0 && right < 0) zeroDivision = true;
     const value = apply(node.op, left, right);
     values.set(node, value);
     steps.push({ expression: render(tree, values) });
     return value;
   }
 
-  return { value: run(tree), steps };
+  const value = run(tree);
+  return { value, steps, zeroDivision };
 }
 
 /** A value as a person reads it: exact integers grouped, the rest to 12 digits. */
@@ -436,7 +446,8 @@ function group(text: string): string {
 
 /**
  * The answer to an arithmetic prompt, or null when the prompt is not one.
- * Division by zero is still an answer: it is reported, not silently dropped.
+ * Division by zero and overflow are still answers: they are reported with
+ * their real cause, not silently dropped.
  */
 export function calcAnswer(prompt: string): CalcResult | null {
   const source = readExpression(prompt);
@@ -445,10 +456,11 @@ export function calcAnswer(prompt: string): CalcResult | null {
   let value: number;
   let steps: CalcStep[];
   let expression: string;
+  let zeroDivision: boolean;
   try {
     const tree = parse(source);
     expression = render(tree, new Map());
-    ({ value, steps } = reduce(tree));
+    ({ value, steps, zeroDivision } = reduce(tree));
   } catch {
     return null;
   }
@@ -457,7 +469,10 @@ export function calcAnswer(prompt: string): CalcResult | null {
     return { expression, value, text: `${expression} is not a real number.`, steps: [] };
   }
   if (!Number.isFinite(value)) {
-    return { expression, value, text: `${expression} is undefined: division by zero.`, steps: [] };
+    const cause = zeroDivision
+      ? 'undefined: division by zero'
+      : 'too large to represent as a number';
+    return { expression, value, text: `${expression} is ${cause}.`, steps: [] };
   }
 
   // The last operation always lands on the answer, and repeated renders say

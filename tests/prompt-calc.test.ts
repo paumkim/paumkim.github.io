@@ -69,6 +69,23 @@ test('dates and the 24/7 idiom are not arithmetic', () => {
   assert.equal(readExpression('2024-2025'), null);
   assert.equal(readExpression('2/3/2024'), null);
   assert.equal(readExpression('24/7'), null);
+  // The question frame does not turn the idiom into a division.
+  assert.equal(readExpression('what is 24/7'), null);
+  assert.equal(calcAnswer("what's 24/7"), null);
+  assert.equal(calcAnswer('calculate 24/7'), null);
+  // A deliberate expression around it still calculates.
+  assert.equal(calcAnswer('24/7 + 1')?.value, 31 / 7);
+});
+
+test('overflow is told apart from division by zero', () => {
+  // 2 ^ 2000 outgrows a double: the cause is size, not a zero divisor.
+  assert.match(calcAnswer('2 ^ 2000')?.text ?? '', /too large to represent/);
+  assert.doesNotMatch(calcAnswer('2 ^ 2000')?.text ?? '', /division by zero/);
+  // A real zero divisor keeps its own cause.
+  assert.match(calcAnswer('1 / 0')?.text ?? '', /undefined: division by zero/);
+  assert.match(calcAnswer('0 ^ -1')?.text ?? '', /undefined: division by zero/);
+  // A product that outgrows a double is size too, not a zero divisor.
+  assert.match(calcAnswer('10 ^ 308 * 10')?.text ?? '', /too large to represent/);
 });
 
 test('a lone number is not a calculation', () => {
