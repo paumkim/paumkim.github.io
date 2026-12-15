@@ -208,16 +208,21 @@ export function readExpression(prompt: string): string | null {
 
   // "20% of 50" is a share, not modulo; a lone "%" stays modulo.
   text = text.replace(/(\d+(?:\.\d+)?)\s*%\s*of\b/g, '$1/100*');
+
+  // Dates and idioms are numbers in a row, not arithmetic. Checked before
+  // grouping commas are stripped, so a written range ("2024-2025") is a date
+  // while a grouped expression ("1,000 - 2,000") is arithmetic: a comma is
+  // never part of a date, and the calculator's own step lines print grouped.
+  if (/^\d{4}\s*-\s*\d{4}$/.test(text)) return null;
+  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(text)) return null;
+  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text)) return null;
+
   // Grouping commas inside a number: 1,000 is a thousand.
   text = text.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
 
   text = wordsToNumbers(toSymbols(text)).replace(/\s+/g, ' ').trim();
   if (!text) return null;
 
-  // Dates and idioms are numbers in a row, not arithmetic.
-  if (/^\d{4}\s*-\s*\d{4}$/.test(text)) return null;
-  if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(text)) return null;
-  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text)) return null;
   // "24/7" is the around-the-clock idiom, not a division: it stays one after
   // the question frame is stripped ("what is 24/7"), so the frame is not the
   // test. A deliberate expression around it ("24/7 + 1") still calculates.
