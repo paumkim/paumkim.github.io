@@ -234,7 +234,9 @@ content is hidden. Adding an event is one JSON entry.
   "no thanks") is answered as the reply it is: "no" is not read as the privacy page
   and "yes" is not a cold fallback. It gets one short honest line, and a real
   question that follows the word keeps its own path ("no cookies" stays a privacy
-  question).
+  question). A short reply idiom keeps its meaning ("no way" is a no, "yes and no"
+  holds both, "of course" is a yes), and a two-letter word is never a prefix hit
+  for a longer keyword ("no" does not stand in for "nothing").
 - [x] A multi-part prompt is answered part by part when the parts land on different
   grounded sources (page, clock, page script, calculator, site content) or say
   different things from the same source ("2+2 and 3+3", "2 plus 2 and 3 plus 3":

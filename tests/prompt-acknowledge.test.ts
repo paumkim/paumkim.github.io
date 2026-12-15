@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { acknowledgement, acknowledgementReply } from '../src/shared/prompt/acknowledge.ts';
 import { converse } from '../src/shared/prompt/conversation.ts';
 import { generated } from '../src/shared/prompt/generated-knowledge.ts';
+import { rankIntents } from '../src/shared/prompt/responder.ts';
 
 // A bare yes/no reply has no subject of its own. These tests pin both sides:
 // the answer words are read as an answer, and any real subject after them
@@ -43,8 +44,37 @@ test('a prompt with a subject is not an answer', () => {
   }
 });
 
-test('a mixed yes and no is not read as one answer', () => {
+test('a bare yes no without and is not read as one answer', () => {
   assert.equal(acknowledgement('yes no'), null);
+});
+
+test('a short reply idiom keeps its meaning', () => {
+  const cases: [string, string][] = [
+    ['no way', 'no'],
+    ['no way, thanks', 'no'],
+    ['not really', 'no'],
+    ['yes and no', 'maybe'],
+    ['kind of', 'maybe'],
+    ['of course', 'yes'],
+    ['for sure', 'yes'],
+    ['sure thing', 'yes'],
+  ];
+  for (const [prompt, expected] of cases) {
+    assert.equal(acknowledgement(prompt), expected, prompt);
+  }
+});
+
+test('a short word is not evidence for a longer keyword', () => {
+  // "no" must not stand in for "nothing": a prefix hit needs three shared
+  // letters, while "site" for "sitemap" stays a real one.
+  assert.equal(
+    rankIntents('no way', knowledge).some((match) => match.intent.id.startsWith('privacy')),
+    false,
+  );
+  assert.equal(
+    rankIntents('nothing', knowledge)[0]?.intent.id.startsWith('privacy'),
+    true,
+  );
 });
 
 test('each polarity gets one short honest line', () => {
@@ -65,6 +95,14 @@ test('"yes" is a reply, not a cold fallback', () => {
   const result = converse('yes', [], knowledge);
   assert.equal(result.fallback, false);
   assert.doesNotMatch(result.text, /I only know what is written/i);
+});
+
+test('"no way" and "yes and no" are replies, not the privacy page', () => {
+  for (const prompt of ['no way', 'yes and no']) {
+    const result = converse(prompt, [], knowledge);
+    assert.equal(result.fallback, false, prompt);
+    assert.doesNotMatch(result.text, /cookies|analytics|hosting|trackers/i, prompt);
+  }
 });
 
 test('a real question that starts with no keeps its answer', () => {

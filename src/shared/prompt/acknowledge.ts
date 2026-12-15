@@ -23,6 +23,22 @@ const MAYBE = new Set(['maybe', 'perhaps', 'unsure']);
 /** Words that ride along with an answer without adding a subject. */
 const POLITE = new Set(['please', 'thanks', 'thank', 'you']);
 
+/**
+ * Short replies whose meaning is not the sum of their words: "no way" is a
+ * no, "yes and no" holds both, "of course" is a yes. Matched whole after
+ * polite words are set aside, so "no way to reach you" keeps its subject.
+ */
+const PHRASES: [string, Acknowledgement][] = [
+  ['no way', 'no'],
+  ['not really', 'no'],
+  ['yes and no', 'maybe'],
+  ['kind of', 'maybe'],
+  ['sort of', 'maybe'],
+  ['of course', 'yes'],
+  ['for sure', 'yes'],
+  ['sure thing', 'yes'],
+];
+
 function polarity(token: string): Acknowledgement | null {
   if (YES.has(token)) return 'yes';
   if (NO.has(token)) return 'no';
@@ -32,20 +48,20 @@ function polarity(token: string): Acknowledgement | null {
 
 /**
  * The polarity of a prompt that is only an answer, or null when it carries a
- * subject. Every word must be an answer word or a polite one: "no cookies" is
- * a privacy question and keeps its own path, while "no" is a reply.
+ * subject. A short idiom is matched whole ("no way" is a no), and every other
+ * word must be an answer word or a polite one: "no cookies" is a privacy
+ * question and keeps its own path, while "no" is a reply.
  */
 export function acknowledgement(prompt: string): Acknowledgement | null {
-  const tokens = normalize(prompt).split(' ').filter(Boolean);
+  const tokens = normalize(prompt).split(' ').filter((token) => token !== '' && !POLITE.has(token));
+  const phrase = PHRASES.find(([text]) => text === tokens.join(' '));
+  if (phrase) return phrase[1];
   let kind: Acknowledgement | null = null;
   for (const token of tokens) {
     const next = polarity(token);
-    if (next) {
-      if (kind && kind !== next) return null;
-      kind = next;
-      continue;
-    }
-    if (!POLITE.has(token)) return null;
+    if (!next) return null;
+    if (kind && kind !== next) return null;
+    kind = next;
   }
   return kind;
 }
