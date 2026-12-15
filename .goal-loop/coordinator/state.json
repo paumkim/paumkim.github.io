@@ -1309,6 +1309,21 @@
       "submittedAt": "2026-12-15T20:25:54Z",
       "mergedAt": "2026-12-15T20:25:57Z",
       "mergedInto": "dev"
+    },
+    "privacy-keyword-specificity": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests/prompt-knowledge.test.ts,SPEC.md",
+      "branch": "wt/privacy-keyword-specificity",
+      "worktree": "worktree/wt-privacy-keyword-specificity",
+      "status": "done",
+      "createdAt": "2026-12-15T20:32:18Z",
+      "activityAt": "2026-12-15T20:40:06Z",
+      "activity": "submitted privacy-keyword-specificity — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T20:32:18Z",
+      "submittedAt": "2026-12-15T20:40:06Z",
+      "mergedAt": "2026-12-15T20:40:09Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
