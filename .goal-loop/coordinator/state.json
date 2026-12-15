@@ -538,15 +538,18 @@
     },
     "prompt-page-scripts": {
       "agent": "subq-savant",
-      "paths": "src/shared/prompt,src/features/about/index.ts,tests,SPEC.md,GLOSSARY.md,src/shared,src/features/about,src/pages/about.astro",
+      "paths": "src/shared/prompt,src/features/about/index.ts,tests,SPEC.md,GLOSSARY.md,src/shared,src/features/about,src/pages/about.astro,src/pages/faq.astro",
       "branch": "wt/prompt-page-scripts",
       "worktree": "worktree/wt-prompt-page-scripts",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T05:49:53Z",
-      "activityAt": "2026-12-15T06:10:32Z",
-      "activity": "widened prompt-page-scripts — claimed paths extended via --add-paths",
+      "activityAt": "2026-12-15T06:41:33Z",
+      "activity": "submitted prompt-page-scripts — awaiting merge",
       "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
-      "sessionAt": "2026-12-15T05:49:53Z"
+      "sessionAt": "2026-12-15T05:49:53Z",
+      "submittedAt": "2026-12-15T06:41:33Z",
+      "mergedAt": "2026-12-15T06:42:31Z",
+      "mergedInto": "dev"
     },
     "about-record-privacy": {
       "agent": "subq-savant",
