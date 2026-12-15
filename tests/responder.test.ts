@@ -86,3 +86,14 @@ test('the cookies question is answered from the privacy page', () => {
   assert.equal(result.match?.id.startsWith('privacy'), true);
   assert.match(result.text, /no cookies/i);
 });
+
+test('a question frame yields to the prompt’s subject', () => {
+  // "what do you do" is all stop words: it opens the question but names
+  // nothing, so the content word decides ("models" is model choice).
+  assert.equal(rankIntents('what do you do with models', generated)[0].intent.id, 'model-choice');
+  // Alone it is still the work question, answered and not hedged away.
+  const alone = answer('what do you do');
+  assert.equal(alone.fallback, false);
+  assert.equal(alone.match?.id, 'what');
+  assert.equal(alone.match?.phrase, true);
+});

@@ -373,6 +373,16 @@ export const generated: GeneratedKnowledge = {
       "replies": [
         "Block local storage and the site still works; the theme follows your system preference. Block scripts or use reader mode; every page is readable without JavaScript."
       ]
+    },
+    {
+      "id": "privacy-email",
+      "origin": "privacy",
+      "keywords": [
+        "with my email"
+      ],
+      "replies": [
+        "If you write to me, I receive your address and your message, and I use them only to reply."
+      ]
     }
   ],
   "links": [

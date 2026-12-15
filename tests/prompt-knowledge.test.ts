@@ -170,6 +170,18 @@ test('the privacy page answers from its own text', () => {
   assert.equal(policy.match?.id, 'privacy');
 });
 
+test('the email promise answers what happens to my email', () => {
+  // "email" is the mail link's name, so plain email questions still get the
+  // address; asking what is done with it gets the privacy page's own promise.
+  const knowledge = generateKnowledge(content());
+  const handling = answer('what do you do with my email', knowledge);
+  assert.equal(handling.match?.id, 'privacy-email');
+  assert.match(handling.text, /only to reply/i);
+  const address = answer('what is your email', knowledge);
+  assert.equal(address.match?.id, 'contact');
+  assert.match(address.text, /paukim\.portfolio@gmail\.com/);
+});
+
 test('privacy answers words the page uses that nothing else routes on', () => {
   // A word in the privacy page's prose but in no other keyword, link name, or
   // topic is owned by nobody: excluding it from the privacy keywords would
