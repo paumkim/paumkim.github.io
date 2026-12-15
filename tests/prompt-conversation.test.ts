@@ -148,6 +148,21 @@ test('a multi-part question is not padded with a part that matched nothing', () 
   assert.ok(!result.steps.some((step) => step.title === 'Answered each part'));
 });
 
+test('two calculations in one prompt are both answered', () => {
+  const result = converse('what is 2+2 and 3+3', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /3 \+ 3 = 6/);
+});
+
+test('a steps request inside a multi-part prompt keeps its working', () => {
+  const result = converse('what is 2+2 step by step and what is 3+3', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2/);
+  assert.match(result.text, /= 4/);
+  assert.match(result.text, /3 \+ 3 = 6/);
+});
+
 test('the same prompt again is answered another way when it can be', () => {
   const first = converse('who are you', [], { links });
   const history: Turn[] = [
