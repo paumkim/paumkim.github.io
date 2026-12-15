@@ -207,6 +207,16 @@ export const generated: GeneratedKnowledge = {
     },
     {
       "names": [
+        "home page",
+        "home",
+        "homepage",
+        "front page"
+      ],
+      "label": "Home",
+      "url": "/"
+    },
+    {
+      "names": [
         "about page",
         "about",
         "bio"
@@ -232,6 +242,25 @@ export const generated: GeneratedKnowledge = {
       ],
       "label": "Work",
       "url": "/work/"
+    },
+    {
+      "names": [
+        "agents page",
+        "agents",
+        "for agents"
+      ],
+      "label": "For agents",
+      "url": "/agents/"
+    },
+    {
+      "names": [
+        "privacy page",
+        "privacy",
+        "privacy policy",
+        "policies"
+      ],
+      "label": "Privacy & policies",
+      "url": "/privacy/"
     }
   ],
   "topics": [

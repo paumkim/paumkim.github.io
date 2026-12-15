@@ -226,12 +226,17 @@ export function generateKnowledge(input: {
     });
   }
 
+  // Every page the layout links gets a name here, so a link request for one
+  // is answered with its URL instead of the email fallback.
   links.push(
     { names: ['github', 'code', 'repositories', 'repos', 'profile'], label: 'GitHub', url: GITHUB },
     { names: ['email', 'mail', 'contact', 'reach you'], label: 'Email', url: `mailto:${EMAIL}`, note: EMAIL },
+    { names: ['home page', 'home', 'homepage', 'front page'], label: 'Home', url: '/' },
     { names: ['about page', 'about', 'bio'], label: 'About', url: '/about/' },
     { names: ['faq', 'questions', 'answers'], label: 'FAQ', url: '/faq/' },
     { names: ['work page', 'work', 'projects', 'portfolio'], label: 'Work', url: '/work/' },
+    { names: ['agents page', 'agents', 'for agents'], label: 'For agents', url: '/agents/' },
+    { names: ['privacy page', 'privacy', 'privacy policy', 'policies'], label: 'Privacy & policies', url: '/privacy/' },
   );
 
   return { intents, links, topics };
