@@ -304,7 +304,11 @@ export function generateKnowledge(input: {
     intents.push({
       id: `project-${project.slug}`,
       origin: `project/${project.slug}`,
-      keywords: [lower, ...lower.split(/[\s-]+/), ...words(summary).slice(0, 6)],
+      // The slug is a name the project is known by (its URL), so it reads
+      // like the title: "model-lab" reaches Model Lab, not model choice.
+      keywords: [
+        ...new Set([lower, project.slug, ...lower.split(/[\s-]+/), ...words(summary).slice(0, 6)]),
+      ],
       replies: [...new Set(replies)],
     });
 

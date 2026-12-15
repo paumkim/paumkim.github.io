@@ -5,7 +5,7 @@
  * script/generate-knowledge.mjs); this module only matches a prompt to it.
  */
 
-import { normalize } from './memory.ts';
+import { slugWords } from './memory.ts';
 import { correctTypos } from './typo.ts';
 
 export interface PromptLink {
@@ -33,12 +33,12 @@ export function findLink(
   const known = new Set<string>();
   for (const link of links) {
     for (const name of [...link.names, link.label]) {
-      for (const token of normalize(name).split(' ')) {
+      for (const token of slugWords(name).split(' ')) {
         if (token.length >= 4) known.add(token);
       }
     }
   }
-  const search = ` ${correctTypos(normalize(`${prompt} ${previousPrompt}`), known)} `;
+  const search = ` ${correctTypos(slugWords(`${prompt} ${previousPrompt}`), known)} `;
 
   let best: { link: PromptLink; score: number } | null = null;
   for (const link of links) {
@@ -46,7 +46,7 @@ export function findLink(
     for (const name of link.names) {
       // Whole words only: "about" must not match inside another word, and a
       // longer name ("goal-loop repo") beats a shorter one ("goal-loop").
-      if (search.includes(` ${normalize(name)} `)) score = Math.max(score, name.length);
+      if (search.includes(` ${slugWords(name)} `)) score = Math.max(score, name.length);
     }
     if (score > 0 && (!best || score > best.score)) best = { link, score };
   }

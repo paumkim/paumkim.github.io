@@ -37,6 +37,15 @@ test('links are found by name, most specific first', () => {
   assert.equal(findLink('email please', links)?.url, 'mailto:paukim.portfolio@gmail.com');
 });
 
+test('a project slug names its link like the words in it', () => {
+  // The slug is how the project is named in its URL: "model-lab" must find
+  // the Model Lab page link, not fall through to a content answer.
+  assert.equal(findLink('give me the model-lab link', links)?.url, '/work/model-lab/');
+  assert.equal(findLink('give me the goal-loop link', links)?.url, '/work/goal-loop/');
+  const result = converse('give me the model-lab link', [], { links });
+  assert.equal(result.href, '/work/model-lab/');
+});
+
 test('a bare link request borrows the previous turn topic', () => {
   assert.equal(findLink('give me that link', links, 'Tell me about Model Lab')?.url, '/work/model-lab/');
   assert.equal(findLink('give me that link', links, 'nothing relevant'), null);
