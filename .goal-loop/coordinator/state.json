@@ -755,6 +755,21 @@
       "submittedAt": "2026-12-15T10:30:04Z",
       "mergedAt": "2026-12-15T10:30:07Z",
       "mergedInto": "dev"
+    },
+    "calculator-edges": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/calculator-edges",
+      "worktree": "worktree/wt-calculator-edges",
+      "status": "done",
+      "createdAt": "2026-12-15T10:55:29Z",
+      "activityAt": "2026-12-15T11:07:07Z",
+      "activity": "submitted calculator-edges — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T10:55:29Z",
+      "submittedAt": "2026-12-15T11:07:07Z",
+      "mergedAt": "2026-12-15T11:07:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
