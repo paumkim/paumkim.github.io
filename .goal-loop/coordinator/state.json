@@ -994,6 +994,21 @@
       "submittedAt": "2026-12-15T15:00:39Z",
       "mergedAt": "2026-12-15T15:00:43Z",
       "mergedInto": "dev"
+    },
+    "calc-grouped-date": {
+      "agent": "build",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts,SPEC.md",
+      "branch": "wt/calc-grouped-date",
+      "worktree": "worktree/wt-calc-grouped-date",
+      "status": "done",
+      "createdAt": "2026-12-15T15:05:49Z",
+      "activityAt": "2026-12-15T15:15:24Z",
+      "activity": "submitted calc-grouped-date — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T15:05:49Z",
+      "submittedAt": "2026-12-15T15:15:24Z",
+      "mergedAt": "2026-12-15T15:15:28Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
