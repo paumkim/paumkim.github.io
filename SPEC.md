@@ -51,6 +51,15 @@ Adding a project = adding a file. No layout edits.
 - `/agents` how agents should read this site (plain HTML, sitemap, llms.txt),
   what local docs is and its limits, and the published GitHub Pages limits and
   what keeps the site within GitHub's terms. Linked from the footer.
+- `/privacy` the footer's privacy and policy footnote. It states what is
+  tracked (nothing beyond GitHub's server logs, the browser-local theme value,
+  the local-only Prompt bar, and email), what is kept (the inbox only), the
+  search practices the site refuses (cloaking, keyword stuffing, doorway pages,
+  link schemes, scaled auto-generated pages), and the fact-checking rules
+  (claims need evidence; project summaries share their source with project
+  pages; corrections are named). The footer links it and adds the short line
+  "No cookies, no analytics, no ads". `llms.txt` lists it, and
+  `tests/privacy-policy.test.ts` keeps the promises from drifting.
 - `/llms.txt` a plain-text map for language models, generated at build time
   from the site and the projects: pages, starter offers, availability, contact,
   and each project's page and repository. `robots.txt` points at it and at the
