@@ -590,6 +590,21 @@
       "submittedAt": "2026-12-15T06:12:35Z",
       "mergedAt": "2026-12-15T06:12:40Z",
       "mergedInto": "dev"
+    },
+    "lighthouse-best-practices": {
+      "agent": "subq-savant",
+      "paths": "src/shared/layout/PromptBar.astro,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/lighthouse-best-practices",
+      "worktree": "worktree/wt-lighthouse-best-practices",
+      "status": "done",
+      "createdAt": "2026-12-15T06:45:03Z",
+      "activityAt": "2026-12-15T06:49:50Z",
+      "activity": "submitted lighthouse-best-practices — awaiting merge",
+      "session": "ses_d87ca323cffeAW8nTvO1E3nMEy",
+      "sessionAt": "2026-12-15T06:45:03Z",
+      "submittedAt": "2026-12-15T06:49:50Z",
+      "mergedAt": "2026-12-15T06:50:14Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
