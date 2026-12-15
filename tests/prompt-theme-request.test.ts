@@ -56,6 +56,18 @@ test('questions, opinions, and negations never act', () => {
     "don't make it dark",
     'no dark mode please',
     'what theme is this',
+    // A leading auxiliary is a question, not an ask: "should I" is advice
+    // wanted, and only "can you" (a polite request) is rescued.
+    'should I use dark mode',
+    'shall I toggle the theme',
+    'may I switch to dark mode',
+    'might dark mode be better',
+    'must I use dark mode',
+    'am I in dark mode',
+    'can I use dark mode',
+    'could I use dark mode',
+    'would a dark theme be nice',
+    'will dark mode look good',
   ]) {
     assert.equal(themeRequest(prompt), null, prompt);
   }
@@ -75,6 +87,7 @@ test('guidance explains instead of acting, and confirms a negation', () => {
   const question = themeGuidance('what is dark mode', 'light') ?? '';
   assert.match(question, /light mode right now/);
   assert.match(question, /toggle in the header/);
+  assert.match(themeGuidance('should I use dark mode', 'light') ?? '', /toggle in the header/);
   assert.match(themeGuidance("don't make it dark", 'light') ?? '', /leave the theme as it is/);
   assert.equal(themeGuidance('what is goal-loop', 'light'), null);
 });
@@ -95,6 +108,11 @@ test('converse carries the tool alongside the reply', () => {
   assert.equal(question.tool, undefined);
   assert.equal(question.fallback, false);
   assert.match(question.text, /toggle in the header/);
+
+  // A question with a leading auxiliary is guidance, not a switch.
+  const advice = converse('should I use dark mode', [], { theme: 'light' });
+  assert.equal(advice.tool, undefined);
+  assert.match(advice.text, /toggle in the header/);
 });
 
 test('a theme word with on or off gets guidance instead of silence', () => {

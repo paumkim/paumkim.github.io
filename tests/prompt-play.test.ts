@@ -41,6 +41,18 @@ test('questions, negations, and ordinary uses never act', () => {
     'roll out the feature',
     'tilt the camera in the photo',
     'how do I spin up a server',
+    // A leading auxiliary is a question, not an ask; "can you" is the
+    // polite request form and still acts (pinned below).
+    'should I tilt the page',
+    'shall I barrel roll',
+    'may I tilt',
+    'might I spin the page',
+    'must I tilt',
+    'am I tilted',
+    'can I barrel roll',
+    'could I tilt',
+    'would a barrel roll be fun',
+    'will a barrel roll work',
   ]) {
     assert.equal(playRequest(prompt), null, prompt);
   }
@@ -49,6 +61,8 @@ test('questions, negations, and ordinary uses never act', () => {
 test('a polite ask still works', () => {
   assert.equal(playRequest('can you do a barrel roll'), 'roll');
   assert.equal(playRequest('could you tilt the page please'), 'tilt');
+  assert.equal(playRequest('would you do a barrel roll'), 'roll');
+  assert.equal(playRequest('will you tilt the page'), 'tilt');
 });
 
 test('mentions get a hint, not an action', () => {
