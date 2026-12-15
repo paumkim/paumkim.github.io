@@ -410,6 +410,38 @@
       "submittedAt": "2026-12-15T04:20:43Z",
       "mergedAt": "2026-12-15T04:20:46Z",
       "mergedInto": "dev"
+    },
+    "prompt-calculator": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-calculator",
+      "worktree": "worktree/wt-prompt-calculator",
+      "status": "claimed",
+      "createdAt": "2026-12-15T04:32:24Z",
+      "activityAt": "2026-12-15T04:32:24Z",
+      "activity": "claimed prompt-calculator — ready for work",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T04:32:24Z"
+    },
+    "privacy-policy-footer": {
+      "agent": "subq-savant",
+      "paths": "src/pages,src/shared/layout,src/shared/styles,src/content.config.ts,content,tests",
+      "branch": "wt/privacy-policy-footer",
+      "worktree": "worktree/wt-privacy-policy-footer",
+      "status": "done",
+      "createdAt": "2026-12-15T04:47:10Z",
+      "activityAt": "2026-12-15T04:50:18Z",
+      "activity": "submitted privacy-policy-footer — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T04:47:10Z",
+      "forcedOverlapWith": [
+        "prompt-calculator"
+      ],
+      "session": "ses_d87fb9956ffewvPeQZ8JX65MdL",
+      "sessionAt": "2026-12-15T04:47:10Z",
+      "submittedAt": "2026-12-15T04:50:18Z",
+      "mergedAt": "2026-12-15T04:50:42Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
