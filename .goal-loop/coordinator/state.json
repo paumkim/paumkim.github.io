@@ -1009,6 +1009,21 @@
       "submittedAt": "2026-12-15T15:15:24Z",
       "mergedAt": "2026-12-15T15:15:28Z",
       "mergedInto": "dev"
+    },
+    "link-request-named-answer": {
+      "agent": "build",
+      "paths": "src/shared/prompt/conversation.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/link-request-named-answer",
+      "worktree": "worktree/wt-link-request-named-answer",
+      "status": "done",
+      "createdAt": "2026-12-15T15:36:07Z",
+      "activityAt": "2026-12-15T15:44:26Z",
+      "activity": "submitted link-request-named-answer — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T15:36:07Z",
+      "submittedAt": "2026-12-15T15:44:26Z",
+      "mergedAt": "2026-12-15T15:44:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
