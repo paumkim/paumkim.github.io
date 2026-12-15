@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 // Agents should be able to find their way around the site without JavaScript:
 // a sitemap, an llms.txt, a robots.txt that points at both, and one page that
@@ -57,4 +57,26 @@ test('the prompt bar says it answers locally', () => {
 
 test('the agents page is linked from the footer', () => {
   assert.match(read('src/shared/layout/Base.astro'), /href=\{href\('\/agents\/'\)\}>For agents</);
+});
+
+test('the agents page links honor the configured base path', () => {
+  const page = read('src/pages/agents.astro');
+  assert.match(page, /import \{ href \} from '\.\.\/shared\/url'/);
+  assert.doesNotMatch(page, /href="\//);
+});
+
+test('every page links through href() so a project-site base path works', () => {
+  // A root-absolute link works at a user site but 404s under
+  // https://paumkim.github.io/<repo>/; href() prefixes the configured base.
+  const pages = readdirSync(`${root}src/pages`, { recursive: true })
+    .map(String)
+    .filter((name) => name.endsWith('.astro'));
+  assert.ok(pages.length > 0);
+  for (const name of pages) {
+    assert.doesNotMatch(
+      read(`src/pages/${name}`),
+      /href="\//,
+      `src/pages/${name} has a root-absolute link; use href()`,
+    );
+  }
 });
