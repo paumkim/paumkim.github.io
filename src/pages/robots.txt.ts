@@ -7,7 +7,11 @@ export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const origin = site ?? new URL('https://paumkim.github.io');
   const sitemap = new URL(`${base}/sitemap-index.xml`, origin).href;
-  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-  });
+  const llms = new URL(`${base}/llms.txt`, origin).href;
+  return new Response(
+    `User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n\n# For language models: ${llms}\n`,
+    {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    },
+  );
 };

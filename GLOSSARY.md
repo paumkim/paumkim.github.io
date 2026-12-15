@@ -50,3 +50,7 @@ Do NOT call it: training data, dataset dump, hard-coded replies
 ### Shaping a matched reply to the prompt that asked it (greeting, hedge, continuation, fallback)
 Canonical: Reply composition
 Do NOT call it: template, paraphrase, prompt engineering
+
+### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
+Canonical: Local docs
+Do NOT call it: local-documentation download, docs API, hosted docs
