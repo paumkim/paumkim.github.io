@@ -413,15 +413,18 @@
     },
     "prompt-calculator": {
       "agent": "subq-savant",
-      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md,src/shared/layout",
       "branch": "wt/prompt-calculator",
       "worktree": "worktree/wt-prompt-calculator",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T04:32:24Z",
-      "activityAt": "2026-12-15T04:32:24Z",
-      "activity": "claimed prompt-calculator — ready for work",
+      "activityAt": "2026-12-15T04:56:33Z",
+      "activity": "submitted prompt-calculator — awaiting merge",
       "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
-      "sessionAt": "2026-12-15T04:32:24Z"
+      "sessionAt": "2026-12-15T04:32:24Z",
+      "submittedAt": "2026-12-15T04:56:33Z",
+      "mergedAt": "2026-12-15T04:56:37Z",
+      "mergedInto": "dev"
     },
     "privacy-policy-footer": {
       "agent": "subq-savant",
