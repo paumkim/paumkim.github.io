@@ -275,6 +275,39 @@ test('a clear part never clears in the middle of a multi-part answer', () => {
   assert.doesNotMatch(result.text, /cookies/);
 });
 
+test('a link request inside a multi-part prompt hands back the link', () => {
+  const result = converse('2+2 and give me the goal-loop link', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /Here it is: goal-loop/);
+  assert.equal(result.href, '/work/goal-loop/');
+});
+
+test('a link part is not answered by a keyword coincidence from the site content', () => {
+  const options = { links, topics: generated.topics, intents: generated.intents };
+  const result = converse('2+2 and give me that link', [], options);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /I do not have a link for that/);
+  assert.equal(result.href, undefined);
+  assert.doesNotMatch(result.text, /robots\.txt/);
+});
+
+test('a bare link part borrows the previous turn topic', () => {
+  const history = transcript(['Tell me about Model Lab', 'Model Lab is my project.']);
+  const result = converse('2+2 and give me that link', history, { links });
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /Model Lab/);
+  assert.equal(result.href, '/work/model-lab/');
+});
+
+test('a named link part that finds no link still gets a clear content answer', () => {
+  const options = { links, topics: generated.topics, intents: generated.intents };
+  const result = converse('2+2 and where is my data stored', [], options);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.match(result.text, /no cookies/);
+});
+
 test('the same prompt again is answered another way when it can be', () => {
   const first = converse('who are you', [], { links });
   const history: Turn[] = [

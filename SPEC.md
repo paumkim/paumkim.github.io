@@ -247,7 +247,10 @@ content is hidden. Adding an event is one JSON entry.
   instead of the whole prompt falling back; a steps request inside a part keeps its working. A part that
   asks for the theme or a page play is answered by that tool, not by a keyword
   coincidence: one tool per reply is applied, a second request gets guidance instead,
-  and a clear part never clears the transcript mid-answer.
+  and a clear part never clears the transcript mid-answer. A part that asks for a link
+  is answered by link handling (named, or borrowed from the earlier topic) and a link
+  that is not there keeps the honest missing-link reply instead of a keyword
+  coincidence; one link per reply is shown, and a second is named in full.
 - [x] The same prompt asked twice gets another reply from the same intent when one
   exists, prefixed "More on that:"; the variation stays as grounded as the first answer.
   The earlier answer is read for the fact it started from even when it was decorated,
