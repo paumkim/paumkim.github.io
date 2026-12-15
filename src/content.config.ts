@@ -29,8 +29,8 @@ const record = defineCollection({
   loader: file('content/record.json'),
   schema: z.object({
     fullName: z.string(),
-    bornOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    bornIn: z.string(),
+    bornOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    bornIn: z.string().optional(),
     livesIn: z.string(),
     family: z.array(z.string()).default([]),
     siblings: z.number().int().nonnegative().nullable().default(null),
