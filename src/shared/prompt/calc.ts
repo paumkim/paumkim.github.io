@@ -406,10 +406,23 @@ function render(
  * result is flagged with its real cause: dividing by zero is not the same as
  * a number outgrowing what a double can hold (2 ^ 2000).
  */
-function reduce(tree: Node): { value: number; steps: CalcStep[]; zeroDivision: boolean } {
+function reduce(tree: Node): {
+  value: number;
+  steps: CalcStep[];
+  zeroDivision: boolean;
+  overflow: boolean;
+} {
   const values = new Map<Node, number>();
   const steps: CalcStep[] = [];
   let zeroDivision = false;
+  let overflow = false;
+  // A step is only worth a line while every value in it is a real number: once
+  // an intermediate is infinite or NaN, rendering it would print "undefined".
+  let checkable = true;
+
+  function recordStep(): void {
+    if (checkable) steps.push({ expression: render(tree, values) });
+  }
 
   function run(node: Node): number {
     if (node.kind === 'number') return node.value;
@@ -417,8 +430,9 @@ function reduce(tree: Node): { value: number; steps: CalcStep[]; zeroDivision: b
       const value = run(node.child);
       const result = node.op === 'sqrt' ? Math.sqrt(value) : node.op === '-' ? -value : value;
       values.set(node, result);
+      if (!Number.isFinite(result)) checkable = false;
       // A sign flip is not worth a line; a root is.
-      if (node.op === 'sqrt') steps.push({ expression: render(tree, values) });
+      if (node.op === 'sqrt') recordStep();
       return result;
     }
     const left = run(node.left);
@@ -426,13 +440,24 @@ function reduce(tree: Node): { value: number; steps: CalcStep[]; zeroDivision: b
     if ((node.op === '/' || node.op === '%') && right === 0) zeroDivision = true;
     if (node.op === '^' && left === 0 && right < 0) zeroDivision = true;
     const value = apply(node.op, left, right);
+    // A value past what a double holds is overflow, not a bad number: a later
+    // NaN (Infinity - Infinity, 0 * Infinity) inherits that cause.
+    if (
+      !Number.isFinite(value) &&
+      !Number.isNaN(value) &&
+      Number.isFinite(left) &&
+      Number.isFinite(right)
+    ) {
+      overflow = true;
+    }
     values.set(node, value);
-    steps.push({ expression: render(tree, values) });
+    if (!Number.isFinite(value)) checkable = false;
+    recordStep();
     return value;
   }
 
   const value = run(tree);
-  return { value, steps, zeroDivision };
+  return { value, steps, zeroDivision, overflow };
 }
 
 /** A value as a person reads it: exact integers grouped, the rest to 12 digits. */
@@ -467,18 +492,24 @@ export function calcAnswer(prompt: string): CalcResult | null {
   let steps: CalcStep[];
   let expression: string;
   let zeroDivision: boolean;
+  let overflow: boolean;
   try {
     const tree = parse(source);
     expression = render(tree, new Map());
-    ({ value, steps, zeroDivision } = reduce(tree));
+    ({ value, steps, zeroDivision, overflow } = reduce(tree));
   } catch {
     return null;
   }
 
   if (Number.isNaN(value)) {
-    // A NaN from a zero divisor (0 / 0, 1 % 0) is still a zero divisor: say so
-    // instead of blaming the number.
-    const cause = zeroDivision ? 'undefined: division by zero' : 'not a real number';
+    // A NaN from a zero divisor (0 / 0, 1 % 0) is still a zero divisor, and a
+    // NaN that came from an infinite intermediate (2 ^ 1024 - 2 ^ 1024) is
+    // still overflow: say which, instead of blaming the number.
+    const cause = zeroDivision
+      ? 'undefined: division by zero'
+      : overflow
+        ? 'too large to represent as a number'
+        : 'not a real number';
     return { expression, value, text: `${expression} is ${cause}.`, steps: [] };
   }
   if (!Number.isFinite(value)) {
