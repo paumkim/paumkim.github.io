@@ -941,12 +941,41 @@
       "paths": "AGENTS.md",
       "branch": "wt/agent-settings",
       "worktree": "worktree/wt-agent-settings",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T14:37:45Z",
       "activityAt": "2026-12-15T14:37:45Z",
       "activity": "claimed agent-settings — ready for work",
       "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
-      "sessionAt": "2026-12-15T14:37:45Z"
+      "sessionAt": "2026-12-15T14:37:45Z",
+      "releasedAt": "2026-12-15T14:44:34Z",
+      "releaseReason": "released"
+    },
+    "ordinal-recall": {
+      "agent": "build",
+      "paths": "src/shared/prompt/memory.ts,src/shared/prompt/conversation.ts,tests/prompt-memory.test.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/ordinal-recall",
+      "worktree": "worktree/wt-ordinal-recall",
+      "status": "claimed",
+      "createdAt": "2026-12-15T14:44:34Z",
+      "activityAt": "2026-12-15T14:44:34Z",
+      "activity": "claimed ordinal-recall — ready for work",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T14:44:34Z"
+    },
+    "readme-hosting-roles": {
+      "agent": "build",
+      "paths": "README.md",
+      "branch": "wt/readme-hosting-roles",
+      "worktree": "worktree/wt-readme-hosting-roles",
+      "status": "done",
+      "createdAt": "2026-12-15T14:45:36Z",
+      "activityAt": "2026-12-15T14:46:11Z",
+      "activity": "submitted readme-hosting-roles — awaiting merge",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T14:45:36Z",
+      "submittedAt": "2026-12-15T14:46:11Z",
+      "mergedAt": "2026-12-15T14:46:14Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
