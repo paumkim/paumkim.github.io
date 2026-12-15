@@ -74,3 +74,11 @@ Do NOT call it: chain of thought, reasoning tokens, scratch pad, hidden prompt
 ### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
 Canonical: Local docs
 Do NOT call it: local-documentation download, docs API, hosted docs
+
+### Structured public facts about Pau (birth date and derived age, places, family, marriage, children, income) shown on the About page
+Canonical: Personal record
+Do NOT call it: bio table, infobox, profile card, resume header
+
+### The editable list of income entries behind the Personal record's derived yearly and monthly totals
+Canonical: Income ledger
+Do NOT call it: salary field, earnings table, budget
