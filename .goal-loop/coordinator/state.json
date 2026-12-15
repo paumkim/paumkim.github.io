@@ -1024,6 +1024,21 @@
       "submittedAt": "2026-12-15T15:44:26Z",
       "mergedAt": "2026-12-15T15:44:29Z",
       "mergedInto": "dev"
+    },
+    "prompt-location-answer": {
+      "agent": "build",
+      "paths": "src/shared/prompt,script,tests,SPEC.md",
+      "branch": "wt/prompt-location-answer",
+      "worktree": "worktree/wt-prompt-location-answer",
+      "status": "done",
+      "createdAt": "2026-12-15T16:03:31Z",
+      "activityAt": "2026-12-15T16:28:44Z",
+      "activity": "submitted prompt-location-answer — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T16:03:31Z",
+      "submittedAt": "2026-12-15T16:28:44Z",
+      "mergedAt": "2026-12-15T16:28:48Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
