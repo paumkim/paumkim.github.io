@@ -152,6 +152,9 @@ function decide(
     let href: string | undefined;
     const answered = parts
       .map((part) => {
+        // The mode the reply is heading for: once a part switches the theme,
+        // a later part's guidance reads that mode, not the one being left.
+        const current = tool?.name === 'theme' ? tool.theme : options.theme;
         const theme = themeRequest(part);
         if (theme) {
           const next = resolveTheme(theme, options.theme);
@@ -165,10 +168,10 @@ function decide(
           }
           return {
             id: 'theme-guidance',
-            text: themeGuidance(part, options.theme) ?? 'Use the toggle in the header to switch it.',
+            text: themeGuidance(part, current) ?? 'Use the toggle in the header to switch it.',
           };
         }
-        const aboutTheme = themeGuidance(part, options.theme);
+        const aboutTheme = themeGuidance(part, current);
         if (aboutTheme) return { id: 'theme-guidance', text: aboutTheme };
         const play = playRequest(part);
         if (play) {
