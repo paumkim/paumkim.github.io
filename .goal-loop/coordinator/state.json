@@ -1504,6 +1504,21 @@
       "submittedAt": "2026-12-15T22:30:04Z",
       "mergedAt": "2026-12-15T22:30:07Z",
       "mergedInto": "dev"
+    },
+    "multipart-theme-state": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests",
+      "branch": "wt/multipart-theme-state",
+      "worktree": "worktree/wt-multipart-theme-state",
+      "status": "done",
+      "createdAt": "2026-12-15T22:49:57Z",
+      "activityAt": "2026-12-15T22:53:52Z",
+      "activity": "submitted multipart-theme-state — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T22:49:57Z",
+      "submittedAt": "2026-12-15T22:53:52Z",
+      "mergedAt": "2026-12-15T22:53:56Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
