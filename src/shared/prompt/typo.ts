@@ -5,8 +5,10 @@
  * "githb" for "github" and the whole answer is lost to one letter. This module
  * corrects a token only when it is unknown to the vocabulary, at least four
  * letters long, and exactly one edit away (a substitution, a deletion, or an
- * adjacent transposition) from a known word. A known word is never touched, so
- * a real word cannot be rewritten into another one.
+ * adjacent transposition) from a known word. A known word is never touched, and
+ * the first letter must match: one-edit pairs of real words ("where"/"here",
+ * "much"/"such", "live"/"give") usually differ there, so a real word is not
+ * rewritten into a different one.
  *
  * Pure and small: the edit distance runs on short tokens, and the vocabulary
  * is built by the caller from the words it already matches on.
@@ -22,6 +24,7 @@ export function correctTypos(text: string, vocabulary: Iterable<string>): string
       let best: string | null = null;
       let bestDistance = 2;
       for (const word of known) {
+        if (word[0] !== token[0]) continue;
         if (Math.abs(word.length - token.length) > 1) continue;
         const distance = editDistance(token, word);
         if (distance < bestDistance) {

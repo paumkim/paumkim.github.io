@@ -18,6 +18,19 @@ test('a known word is never rewritten', () => {
   assert.equal(correctTypos('email me', ['email', 'mail']), 'email me');
 });
 
+test('a real word is not rewritten into another real word', () => {
+  // One edit apart, but both are real words the reader meant: a typo keeps
+  // its first letter, so a pair that differs there is not a typo.
+  assert.equal(correctTypos('where are you', ['here']), 'where are you');
+  assert.equal(correctTypos('how much', ['such']), 'how much');
+});
+
+test('a first-letter typo is left alone: the guard is worth more than that repair', () => {
+  // Documented trade-off: "wmail" stays, because blocking real-word rewrites
+  // ("where" -> "here") matters more than the rare first-letter slip.
+  assert.equal(correctTypos('wmail', ['email']), 'wmail');
+});
+
 test('short, distant, and non-word tokens are left alone', () => {
   assert.equal(correctTypos('onn', ['on']), 'onn');
   assert.equal(correctTypos('models here', ['modal']), 'models here');
