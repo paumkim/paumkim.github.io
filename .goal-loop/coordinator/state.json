@@ -926,12 +926,27 @@
       "paths": "wrangler.jsonc,package.json,README.md,.gitignore,package-lock.json",
       "branch": "wt/workers-static-hosting",
       "worktree": "worktree/wt-workers-static-hosting",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T14:30:26Z",
-      "activityAt": "2026-12-15T14:32:17Z",
-      "activity": "widened workers-static-hosting — claimed paths extended via --add-paths",
+      "activityAt": "2026-12-15T14:39:43Z",
+      "activity": "submitted workers-static-hosting — awaiting merge",
       "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
-      "sessionAt": "2026-12-15T14:30:26Z"
+      "sessionAt": "2026-12-15T14:30:26Z",
+      "submittedAt": "2026-12-15T14:39:43Z",
+      "mergedAt": "2026-12-15T14:39:47Z",
+      "mergedInto": "dev"
+    },
+    "agent-settings": {
+      "agent": "build",
+      "paths": "AGENTS.md",
+      "branch": "wt/agent-settings",
+      "worktree": "worktree/wt-agent-settings",
+      "status": "claimed",
+      "createdAt": "2026-12-15T14:37:45Z",
+      "activityAt": "2026-12-15T14:37:45Z",
+      "activity": "claimed agent-settings — ready for work",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T14:37:45Z"
     }
   },
   "mergeLock": null
