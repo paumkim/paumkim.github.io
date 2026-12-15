@@ -122,6 +122,23 @@ test('overflow is told apart from division by zero', () => {
   assert.match(calcAnswer('0 ^ -1')?.text ?? '', /undefined: division by zero/);
   // A product that outgrows a double is size too, not a zero divisor.
   assert.match(calcAnswer('10 ^ 308 * 10')?.text ?? '', /too large to represent/);
+  // A NaN born from an infinite intermediate is still overflow, not a bad
+  // number: Infinity - Infinity and 0 * Infinity inherit the real cause.
+  assert.match(calcAnswer('2 ^ 1024 - 2 ^ 1024')?.text ?? '', /too large to represent/);
+  assert.match(calcAnswer('0 * 2 ^ 1024')?.text ?? '', /too large to represent/);
+  assert.match(calcAnswer('2 ^ 1024 % 2')?.text ?? '', /too large to represent/);
+});
+
+test('a step never prints a value that is not a number', () => {
+  // Once an intermediate overflows, the line would read "= 1 / undefined".
+  // The overflow is reported instead, and no working line leaks a non-number.
+  for (const prompt of ['1 / 2 ^ 1024', '1 / 10 ^ 400']) {
+    const result = calcAnswer(prompt);
+    assert.ok(result);
+    assert.equal(result.value, 0);
+    assert.equal(result.steps.length, 0);
+    assert.doesNotMatch(result.text, /undefined|NaN|Infinity/);
+  }
 });
 
 test('a lone number is not a calculation', () => {
