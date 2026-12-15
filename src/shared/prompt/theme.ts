@@ -109,7 +109,16 @@ export function resolveTheme(request: ThemeRequest, current?: Theme): Theme {
  */
 export function themeGuidance(prompt: string, current?: Theme): string | null {
   const text = normalize(prompt);
-  const themeish = MODE.test(text) || (NEGATION.test(text) && color(text) && ACTION.test(text));
+  // Anything that mentions the theme's vocabulary without a clear request is
+  // guidance: "light off" and "light onn" are not requests, but falling back
+  // to "I know nothing" would be a worse answer than naming the real ways.
+  const mentions = color(text) !== null;
+  const onOff = /\b(?:on|off)\w?\b/.test(text);
+  const exact = /^(?:the )?(?:dark|light)(?: (?:mode|theme))?$/.test(text);
+  const themeish =
+    MODE.test(text) ||
+    (mentions && (exact || onOff) && !ADJECTIVE.test(text) && !QUESTION.test(text)) ||
+    (NEGATION.test(text) && mentions && ACTION.test(text));
   if (!themeish) return null;
 
   const now = current ? `This page is in ${current} mode right now.` : '';

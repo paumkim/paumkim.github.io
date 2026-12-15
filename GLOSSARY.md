@@ -110,3 +110,11 @@ Do NOT call it: intent, syntax tree, NLU, part-of-speech tag
 ### A reply assembled in layers from a seeded chooser and checked against its palette before it is shown
 Canonical: Procedural reply
 Do NOT call it: generative model, hallucination engine, template picker
+
+### A one-edit correction of an unknown prompt word against the vocabulary the matcher already knows
+Canonical: Typo repair
+Do NOT call it: spellcheck, autocorrect, fuzzy match
+
+### Emptying the Prompt bar transcript and its stored session from a command
+Canonical: Clear request
+Do NOT call it: reset (that is the page play), new chat model

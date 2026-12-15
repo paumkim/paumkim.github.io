@@ -105,7 +105,14 @@ content is hidden. Adding an event is one JSON entry.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when each part lands on a different grounded source, and the same
-  prompt asked twice is answered another way from the same intent when it can be. Anything it does not know falls back to a
+  prompt asked twice is answered another way from the same intent when it can be. A
+  one-letter typo is repaired against the words the matcher already knows, so “emain”
+  still reaches email and a known word is never rewritten. A match is hedged only when it
+  is thin and not clearly ahead: a tie (“lab”) keeps the hedge, one specific keyword with
+  no competitor does not. “clear” (and “start over”, “new conversation”) empties the
+  transcript and its stored session, while “clear cookies” stays a privacy question. A
+  theme word with on or off (“light off”, “light onn”) gets guidance instead of silence.
+  Anything it does not know falls back to a
   prefilled email. It also knows the page it is rendered on: "what is this page
   about?" answers with that page's title, path, and description, and "what time
   is it?" answers from the device clock (nothing fetched or sent; a named city it
@@ -218,6 +225,19 @@ content is hidden. Adding an event is one JSON entry.
   offers the topics the prompt came closest to first, with email as the exit.
 - [x] "Give me that link" resolves against the most recent topic even when an unrelated
   turn ("what time is it?") came after it.
+- [x] Typo repair (`src/shared/prompt/typo.ts`) corrects only an unknown lowercase token
+  of four letters or more that is one edit (including an adjacent swap) from a word the
+  matcher already knows. A known word is never rewritten.
+- [x] Hedging follows match confidence: a score under 3 is still answered directly when
+  it leads the runner-up; a tie or a single prefix hit keeps the hedge.
+- [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:
+  the bar empties the transcript and the stored session. "clear cookies" is not the
+  command and stays a privacy question.
+- [x] A theme word with on or off, or a bare color word, gets the theme guidance (the
+  current mode and the two ways to change it) instead of a fallback; a compound that
+  merely contains the word ("speed of light") is unaffected.
+- [x] Repeating an unknown prompt answers "Still nothing …" instead of the same
+  paragraph again.
 
 ## Procedural reply
 - [x] A confident reply is assembled in layers (`src/shared/prompt/procedural.ts`)

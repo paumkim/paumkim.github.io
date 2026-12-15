@@ -78,3 +78,7 @@ test('reduced motion is honored in the reply and in the CSS', () => {
   assert.equal(playReply('roll'), 'Barrel roll. It puts itself back.');
   assert.equal(playReply('reset', true), 'Straightened the page.');
 });
+
+test('an unknown play-like word gets the real triggers, not the generic fallback', () => {
+  assert.match(playGuidance('flip') ?? '', /tilt|barrel roll/);
+});

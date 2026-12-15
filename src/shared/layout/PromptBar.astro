@@ -465,6 +465,17 @@ const links = generated.links as PromptLink[];
           `&body=${encodeURIComponent(prompt + '\n')}`;
         addEntry({ role: 'mail', text: 'Email this prompt →', href: mail, turn });
         setStatus('not in my notes · email available');
+      } else if (result.tool?.name === 'clear') {
+        // The one tool that removes instead of adds: empty the transcript and
+        // its stored session, so "clear" really starts over. The prompt and
+        // its Trace were just added; they go with everything else.
+        if (collapsed) setCollapsed(false);
+        entries = [];
+        saveEntries(entries);
+        transcript.replaceChildren();
+        if (toggle) toggle.hidden = true;
+        form.removeAttribute('data-active');
+        setStatus('cleared the conversation');
       } else {
         addEntry({ role: 'reply', text: result.text, turn });
         // A tool request is applied through the header toggle, which already

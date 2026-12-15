@@ -41,9 +41,19 @@ test('a thin match keeps its answer but offers a rephrase', () => {
 });
 
 test('a thin match from the responder is hedged in the conversation', () => {
-  // "fast" alone is one keyword hit: a coincidence, not a real question.
-  const result = converse('fast', [], options);
+  // "lab" is claimed by the Model Lab project and the Work page: a real tie.
+  const result = converse('lab', [], options);
   assert.match(result.text, /If that missed/);
+});
+
+test('one specific keyword with no competitor is answered without a hedge', () => {
+  // "fast" is one keyword hit, but nothing else claims it: a specific question.
+  assert.doesNotMatch(converse('fast', [], options).text, /If that missed/);
+});
+
+test('a short contact question is answered without a hedge', () => {
+  assert.doesNotMatch(converse('give me email', [], options).text, /If that missed/);
+  assert.doesNotMatch(converse('what is your contact', [], options).text, /If that missed/);
 });
 
 test('a strong match is not hedged', () => {

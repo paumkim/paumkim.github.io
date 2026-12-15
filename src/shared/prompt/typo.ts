@@ -1,0 +1,63 @@
+/**
+ * One-edit typo repair for prompt matching.
+ *
+ * The matcher is exact on purpose, but a reader types "emain" for "email" or
+ * "githb" for "github" and the whole answer is lost to one letter. This module
+ * corrects a token only when it is unknown to the vocabulary, at least four
+ * letters long, and exactly one edit away (a substitution, a deletion, or an
+ * adjacent transposition) from a known word. A known word is never touched, so
+ * a real word cannot be rewritten into another one.
+ *
+ * Pure and small: the edit distance runs on short tokens, and the vocabulary
+ * is built by the caller from the words it already matches on.
+ */
+
+/** Correct the unknown tokens of an already-normalized prompt. */
+export function correctTypos(text: string, vocabulary: Iterable<string>): string {
+  const known = vocabulary instanceof Set ? vocabulary : new Set(vocabulary);
+  return text
+    .split(' ')
+    .map((token) => {
+      if (token.length < 4 || known.has(token) || !/^[a-z]+$/.test(token)) return token;
+      let best: string | null = null;
+      let bestDistance = 2;
+      for (const word of known) {
+        if (Math.abs(word.length - token.length) > 1) continue;
+        const distance = editDistance(token, word);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = word;
+        }
+      }
+      return best ?? token;
+    })
+    .join(' ');
+}
+
+/** Optimal string alignment: Levenshtein plus one adjacent transposition. */
+function editDistance(a: string, b: string): number {
+  const previous: number[] = Array.from({ length: b.length + 1 }, (_, index) => index);
+  const beforePrevious: number[] = [];
+  for (let row = 1; row <= a.length; row += 1) {
+    const current: number[] = [row];
+    for (let column = 1; column <= b.length; column += 1) {
+      const cost = a[row - 1] === b[column - 1] ? 0 : 1;
+      current[column] = Math.min(
+        previous[column] + 1,
+        current[column - 1] + 1,
+        previous[column - 1] + cost,
+      );
+      if (
+        row > 1 &&
+        column > 1 &&
+        a[row - 1] === b[column - 2] &&
+        a[row - 2] === b[column - 1]
+      ) {
+        current[column] = Math.min(current[column], beforePrevious[column - 2] + 1);
+      }
+    }
+    beforePrevious.splice(0, beforePrevious.length, ...previous);
+    previous.splice(0, previous.length, ...current);
+  }
+  return previous[b.length];
+}
