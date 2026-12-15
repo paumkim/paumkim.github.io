@@ -890,6 +890,21 @@
       "submittedAt": "2026-12-15T14:04:32Z",
       "mergedAt": "2026-12-15T14:04:36Z",
       "mergedInto": "dev"
+    },
+    "reconcile-staged-specs": {
+      "agent": "build",
+      "paths": "SPEC.md,.goal-loop/spec-pending",
+      "branch": "wt/reconcile-staged-specs",
+      "worktree": "worktree/wt-reconcile-staged-specs",
+      "status": "done",
+      "createdAt": "2026-12-15T14:06:41Z",
+      "activityAt": "2026-12-15T14:07:30Z",
+      "activity": "submitted reconcile-staged-specs — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T14:06:41Z",
+      "submittedAt": "2026-12-15T14:07:30Z",
+      "mergedAt": "2026-12-15T14:07:33Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
