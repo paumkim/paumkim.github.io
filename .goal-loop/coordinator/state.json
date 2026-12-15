@@ -830,6 +830,21 @@
       "submittedAt": "2026-12-15T12:49:47Z",
       "mergedAt": "2026-12-15T12:49:56Z",
       "mergedInto": "dev"
+    },
+    "calculator-step-exactness": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests",
+      "branch": "wt/calculator-step-exactness",
+      "worktree": "worktree/wt-calculator-step-exactness",
+      "status": "done",
+      "createdAt": "2026-12-15T12:52:02Z",
+      "activityAt": "2026-12-15T13:03:32Z",
+      "activity": "submitted calculator-step-exactness — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T12:52:02Z",
+      "submittedAt": "2026-12-15T13:03:32Z",
+      "mergedAt": "2026-12-15T13:03:35Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
