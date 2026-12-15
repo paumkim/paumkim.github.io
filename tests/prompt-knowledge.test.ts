@@ -229,6 +229,30 @@ test('an unpublished field is not answered as a privacy question', () => {
   }
 });
 
+test('ordinary prose words are not privacy keywords', () => {
+  // The privacy page contributes every word of its sentences as a candidate
+  // keyword, so a word any sentence can use ("one", "like", "any", "value")
+  // would answer unrelated prompts from the privacy page ("one more", "do you
+  // like it"). Only words that name something on the page stay; a heading or
+  // a bold label keeps its own words regardless.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of [
+    'one more',
+    'do you like it',
+    'any value',
+    'each one',
+    'such as',
+    'what else',
+    'never mind',
+    'is that true',
+    'new here',
+    'is pau a person',
+  ]) {
+    const result = answer(prompt, knowledge);
+    assert.doesNotMatch(result.match?.id ?? '', /^privacy/, prompt);
+  }
+});
+
 test('the privacy intents do not steal prompts other pages own', () => {
   // Words the rest of the site uses stay out of the privacy keywords, so a
   // project question, a link, or a page fact still reaches its own answer.
