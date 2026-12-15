@@ -695,6 +695,21 @@
       "submittedAt": "2026-12-15T08:34:12Z",
       "mergedAt": "2026-12-15T08:34:15Z",
       "mergedInto": "dev"
+    },
+    "enforce-import-boundaries": {
+      "agent": "build",
+      "paths": "script,tests,SPEC.md,CONVENTIONS.md,docs/adr",
+      "branch": "wt/enforce-import-boundaries",
+      "worktree": "worktree/wt-enforce-import-boundaries",
+      "status": "done",
+      "createdAt": "2026-12-15T08:39:00Z",
+      "activityAt": "2026-12-15T08:48:14Z",
+      "activity": "submitted enforce-import-boundaries — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T08:39:00Z",
+      "submittedAt": "2026-12-15T08:48:14Z",
+      "mergedAt": "2026-12-15T08:48:18Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
