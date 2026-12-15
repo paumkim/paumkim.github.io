@@ -1069,6 +1069,21 @@
       "submittedAt": "2026-12-15T16:55:07Z",
       "mergedAt": "2026-12-15T16:55:10Z",
       "mergedInto": "dev"
+    },
+    "typo-neighborhood-guard": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/typo.ts,tests/prompt-typo.test.ts,tests/responder.test.ts,SPEC.md,tests/prompt-knowledge.test.ts",
+      "branch": "wt/typo-neighborhood-guard",
+      "worktree": "worktree/wt-typo-neighborhood-guard",
+      "status": "done",
+      "createdAt": "2026-12-15T17:07:07Z",
+      "activityAt": "2026-12-15T17:12:22Z",
+      "activity": "submitted typo-neighborhood-guard — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T17:07:07Z",
+      "submittedAt": "2026-12-15T17:12:22Z",
+      "mergedAt": "2026-12-15T17:12:25Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
