@@ -1129,6 +1129,21 @@
       "submittedAt": "2026-12-15T18:05:59Z",
       "mergedAt": "2026-12-15T18:06:02Z",
       "mergedInto": "dev"
+    },
+    "multipart-same-kind-answers": {
+      "agent": "build",
+      "paths": "src/shared/prompt/conversation.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/multipart-same-kind-answers",
+      "worktree": "worktree/wt-multipart-same-kind-answers",
+      "status": "done",
+      "createdAt": "2026-12-15T18:11:09Z",
+      "activityAt": "2026-12-15T18:12:51Z",
+      "activity": "submitted multipart-same-kind-answers — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T18:11:09Z",
+      "submittedAt": "2026-12-15T18:12:51Z",
+      "mergedAt": "2026-12-15T18:12:55Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
