@@ -17,6 +17,7 @@
 import { answer, projectMatch, type Answer, type Knowledge } from './responder.ts';
 import {
   expandFollowUp,
+  isFollowUp,
   isLinkRequest,
   isRecall,
   isRepeat,
@@ -29,7 +30,7 @@ import {
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
-import { calcAnswer } from './calc.ts';
+import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
 import {
   resolveTheme,
   themeGuidance,
@@ -144,11 +145,28 @@ function decide(
   // Arithmetic ("what is one plus one", "1+1") is parsed and computed here,
   // exactly, with the expression shown so the answer can be checked. The
   // whole prompt has to be arithmetic: a sentence with a number in it is
-  // answered as before.
-  const calc = calcAnswer(text);
+  // answered as before. A request for the steps ("step by step", "why?")
+  // is stripped first and always gets the working, even for one operation.
+  const wantsSteps = isStepsRequest(text);
+  const calc = calcAnswer(wantsSteps ? stripStepsRequest(text) : text);
   if (calc) {
     record('Calculated the arithmetic', calc.expression);
-    return { fallback: false, text: calc.text };
+    if (!wantsSteps) return { fallback: false, text: calc.text };
+    record('Explained the steps', `${calc.steps.length + 1} lines`);
+    return { fallback: false, text: explainText(calc) };
+  }
+
+  // "why?" or "show the steps" right after a calculation asks about that
+  // calculation, not about the site: redo it in the open. A steps request
+  // that still carries a topic ("explain goal-loop") is not about the math.
+  const bare = stripStepsRequest(text);
+  if (wantsSteps && (bare === '' || isFollowUp(bare))) {
+    const previous = lastTurn(turns)?.prompt ?? '';
+    const again = calcAnswer(previous);
+    if (again) {
+      record('Explained the steps', `of “${previous.slice(0, 48)}”`);
+      return { fallback: false, text: explainText(again) };
+    }
   }
 
   // "Say that again" / "what did you mean" is about the last exchange.

@@ -8,25 +8,68 @@
  * that ("one" → 1, "plus" → +, "percent of" → / 100 *), so the same parser
  * handles both spellings.
  *
+ * The same parse tree can also be reduced one operation at a time, which is
+ * how the steps are explained: after each operation the whole expression is
+ * printed with the finished parts replaced by their value ("2 * (3 + 4)" →
+ * "2 * 7" → "14"). The order of those lines is the real order of operations,
+ * not a script written after the fact.
+ *
  * Recognition is deliberately narrow: the whole prompt must be arithmetic
  * (after an optional "what is" / "calculate" frame), so a sentence that merely
  * contains a number is answered as before. Dates (2024-2025, 2/3/2024) and
  * the 24/7 idiom are not math.
  */
 
+export interface CalcStep {
+  /** The whole expression after this step, like "6 + 4". */
+  expression: string;
+}
+
 export interface CalcResult {
-  /** The arithmetic as understood, like "1 + 1" or "sqrt(16)". */
+  /** The arithmetic as understood, like "1 + 1" or "sqrt 16". */
   expression: string;
   /** The numeric value. */
   value: number;
   /** The reply, like "1 + 1 = 2". */
   text: string;
+  /** The intermediate lines, in the order the operations ran; empty when there is nothing to show. */
+  steps: CalcStep[];
 }
+
+type BinaryOp = '+' | '-' | '*' | '/' | '%' | '^';
+type UnaryOp = '+' | '-' | 'sqrt';
+
+type Node =
+  | { kind: 'number'; raw: string; value: number }
+  | { kind: 'unary'; op: UnaryOp; child: Node }
+  | { kind: 'binary'; op: BinaryOp; left: Node; right: Node };
 
 interface Token {
   kind: 'number' | 'op' | 'open' | 'close' | 'sqrt';
   raw: string;
   value: number;
+}
+
+/**
+ * Words that ask for the working, not just the answer: "step by step",
+ * "explain", "why?" (after a calculation), "show your work".
+ */
+const STEPS =
+  /\b(?:step by step|steps?|show (?:me )?(?:your |the )?work|walk me through|break it down|explain|why|how did you (?:get|compute|calculate)(?: that| it| this)?)\b/;
+
+/** True when the prompt asks how the answer was reached. */
+export function isStepsRequest(prompt: string): boolean {
+  return STEPS.test(prompt.toLowerCase());
+}
+
+/** The prompt with the steps request removed, so the arithmetic is still readable. */
+export function stripStepsRequest(prompt: string): string {
+  const rest = prompt
+    .replace(new RegExp(STEPS.source, 'gi'), ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // "why?" leaves only the "?": that is still a bare request.
+  return /^[\s?.!]*$/.test(rest) ? '' : rest;
 }
 
 /** A leading phrase that says "this is a calculation", stripped before reading. */
@@ -136,8 +179,8 @@ function toSymbols(text: string): string {
 
 /**
  * The arithmetic inside a prompt, cleaned to symbols, or null when the prompt
- * is not arithmetic. This only decides "is this math"; evaluate() checks that
- * it is well formed.
+ * is not arithmetic. This only decides "is this math"; parse() checks that it
+ * is well formed.
  */
 export function readExpression(prompt: string): string | null {
   let text = prompt
@@ -218,86 +261,158 @@ function tokenize(source: string): Token[] {
   return tokens;
 }
 
-/** Evaluate an arithmetic expression: + - first, then * / %, then ^, right to left. */
-export function evaluate(source: string): number {
+/**
+ * Read tokens into a tree with math precedence: + - first, then * / %, then ^
+ * (right to left), with a unary sign binding looser than ^ (-2^2 is -4).
+ */
+function parse(source: string): Node {
   const tokens = tokenize(source);
   let i = 0;
   const peek = () => tokens[i];
 
-  function expression(): number {
-    let value = term();
+  function expression(): Node {
+    let node = term();
     while (peek()?.kind === 'op' && (peek().raw === '+' || peek().raw === '-')) {
-      const op = tokens[i++].raw;
-      const right = term();
-      value = op === '+' ? value + right : value - right;
+      const op = tokens[i++].raw as '+' | '-';
+      node = { kind: 'binary', op, left: node, right: term() };
     }
-    return value;
+    return node;
   }
 
-  function term(): number {
-    let value = unary();
+  function term(): Node {
+    let node = unary();
     while (peek()?.kind === 'op' && ['*', '/', '%'].includes(peek().raw)) {
-      const op = tokens[i++].raw;
-      const right = unary();
-      value = op === '*' ? value * right : op === '/' ? value / right : value % right;
+      const op = tokens[i++].raw as '*' | '/' | '%';
+      node = { kind: 'binary', op, left: node, right: unary() };
     }
-    return value;
+    return node;
   }
 
-  // Unary sign binds looser than ^, as in math: -2^2 is -4, and 2^-3 works.
-  function unary(): number {
+  function unary(): Node {
     const token = peek();
     if (token?.kind === 'op' && (token.raw === '+' || token.raw === '-')) {
       i += 1;
-      const value = unary();
-      return token.raw === '-' ? -value : value;
+      return { kind: 'unary', op: token.raw, child: unary() };
     }
     return power();
   }
 
-  function power(): number {
+  function power(): Node {
     const base = primary();
     if (peek()?.kind === 'op' && peek().raw === '^') {
       i += 1;
-      return base ** unary();
+      return { kind: 'binary', op: '^', left: base, right: unary() };
     }
     return base;
   }
 
-  function primary(): number {
+  function primary(): Node {
     const token = tokens[i++];
     if (!token) throw new Error('unexpected end');
-    if (token.kind === 'number') return token.value;
-    if (token.kind === 'sqrt') return Math.sqrt(unary());
+    if (token.kind === 'number') return { kind: 'number', raw: token.raw, value: token.value };
+    if (token.kind === 'sqrt') return { kind: 'unary', op: 'sqrt', child: unary() };
     if (token.kind === 'open') {
-      const value = expression();
+      const node = expression();
       if (tokens[i++]?.kind !== 'close') throw new Error('missing )');
-      return value;
+      return node;
     }
     throw new Error(`unexpected “${token.raw}”`);
   }
 
-  const value = expression();
+  const node = expression();
   if (i !== tokens.length) throw new Error('leftover input');
-  return value;
+  return node;
 }
 
-/** The expression with readable spacing, like "12 * (3 + 4)". */
-function pretty(source: string): string {
-  const tokens = tokenize(source);
-  let out = '';
-  tokens.forEach((token, index) => {
-    const previous = tokens[index - 1];
-    if (token.kind === 'op') {
-      const unary = !previous || previous.kind === 'op' || previous.kind === 'open';
-      out += unary ? token.raw : ` ${token.raw} `;
-    } else if (token.kind === 'sqrt') {
-      out += `${previous ? ' ' : ''}sqrt `;
-    } else {
-      out += token.raw;
+function apply(op: BinaryOp, left: number, right: number): number {
+  switch (op) {
+    case '+':
+      return left + right;
+    case '-':
+      return left - right;
+    case '*':
+      return left * right;
+    case '/':
+      return left / right;
+    case '%':
+      return left % right;
+    case '^':
+      return left ** right;
+  }
+}
+
+function evalNode(node: Node): number {
+  if (node.kind === 'number') return node.value;
+  if (node.kind === 'unary') {
+    const value = evalNode(node.child);
+    return node.op === 'sqrt' ? Math.sqrt(value) : node.op === '-' ? -value : value;
+  }
+  return apply(node.op, evalNode(node.left), evalNode(node.right));
+}
+
+/** Evaluate an arithmetic expression, exactly as written. */
+export function evaluate(source: string): number {
+  return evalNode(parse(source));
+}
+
+const PRECEDENCE: Record<BinaryOp, number> = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 2, '^': 4 };
+
+/**
+ * The expression as text: original numbers, minimal parentheses, and any
+ * subtree in `values` printed as its result instead.
+ */
+function render(
+  node: Node,
+  values: Map<Node, number>,
+  parentPrecedence = 0,
+  side: 'left' | 'right' = 'left',
+): string {
+  const collapsed = values.get(node);
+  if (collapsed !== undefined) {
+    const text = formatValue(collapsed);
+    return collapsed < 0 && parentPrecedence > 0 ? `(${text})` : text;
+  }
+  if (node.kind === 'number') return node.raw;
+  if (node.kind === 'unary') {
+    const child = render(node.child, values, 3);
+    const text = node.op === 'sqrt' ? `sqrt ${child}` : `${node.op}${child}`;
+    return parentPrecedence > 3 ? `(${text})` : text;
+  }
+  const precedence = PRECEDENCE[node.op];
+  const left = render(node.left, values, precedence, 'left');
+  const right = render(node.right, values, precedence, 'right');
+  const text = `${left} ${node.op} ${right}`;
+  const needParens =
+    precedence < parentPrecedence ||
+    (precedence === parentPrecedence && side === 'right' && node.op !== '^') ||
+    (precedence === parentPrecedence && side === 'left' && node.op === '^');
+  return needParens ? `(${text})` : text;
+}
+
+/** Evaluate while recording the expression after each operation. */
+function reduce(tree: Node): { value: number; steps: CalcStep[] } {
+  const values = new Map<Node, number>();
+  const steps: CalcStep[] = [];
+
+  function run(node: Node): number {
+    if (node.kind === 'number') return node.value;
+    if (node.kind === 'unary') {
+      const value = run(node.child);
+      const result = node.op === 'sqrt' ? Math.sqrt(value) : node.op === '-' ? -value : value;
+      values.set(node, result);
+      // A sign flip is not worth a line; a root is.
+      if (node.op === 'sqrt') steps.push({ expression: render(tree, values) });
+      return result;
     }
-  });
-  return out.replace(/\s+/g, ' ').trim();
+    const left = run(node.left);
+    const right = run(node.right);
+    const value = apply(node.op, left, right);
+    values.set(node, value);
+    steps.push({ expression: render(tree, values) });
+    return value;
+  }
+
+  return { value: run(tree), steps };
 }
 
 /** A value as a person reads it: exact integers grouped, the rest to 12 digits. */
@@ -328,18 +443,50 @@ export function calcAnswer(prompt: string): CalcResult | null {
   if (!source) return null;
 
   let value: number;
+  let steps: CalcStep[];
+  let expression: string;
   try {
-    value = evaluate(source);
+    const tree = parse(source);
+    expression = render(tree, new Map());
+    ({ value, steps } = reduce(tree));
   } catch {
     return null;
   }
 
-  const expression = pretty(source);
   if (Number.isNaN(value)) {
-    return { expression, value, text: `${expression} is not a real number.` };
+    return { expression, value, text: `${expression} is not a real number.`, steps: [] };
   }
   if (!Number.isFinite(value)) {
-    return { expression, value, text: `${expression} is undefined: division by zero.` };
+    return { expression, value, text: `${expression} is undefined: division by zero.`, steps: [] };
   }
-  return { expression, value, text: `${expression} = ${formatValue(value)}` };
+
+  // The last operation always lands on the answer, and repeated renders say
+  // nothing new: keep only the real intermediate lines.
+  const final = formatValue(value);
+  const kept: CalcStep[] = [];
+  for (const step of steps) {
+    if (step.expression === final) continue;
+    if (kept.at(-1)?.expression === step.expression) continue;
+    kept.push(step);
+  }
+
+  const result: CalcResult = {
+    expression,
+    value,
+    text: `${expression} = ${final}`,
+    steps: kept,
+  };
+  // A multi-operation answer shows its working by default: the lines are the
+  // real reductions, and they make the result checkable by eye.
+  return kept.length > 0 ? { ...result, text: explainText(result) } : result;
+}
+
+/** The calculation written out line by line, ending on the answer. */
+export function explainText(result: CalcResult): string {
+  if (!Number.isFinite(result.value)) return result.text;
+  return [
+    result.expression,
+    ...result.steps.map((step) => `= ${step.expression}`),
+    `= ${formatValue(result.value)}`,
+  ].join('\n');
 }

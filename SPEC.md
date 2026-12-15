@@ -144,6 +144,14 @@ not submit), GitHub, email.
 - [x] Recognition is narrow: the whole prompt must be arithmetic, so a sentence
   with a number ("i have 3 apples"), a date (2024-2025), or 24/7 is answered as
   before. Division by zero is reported, not crashed.
+- [x] Multi-operation answers show the working: the expression is reduced one
+  real operation at a time ("2 * (3 + 4)" → "2 * 7" → "14"), in operation
+  order, not a script written after the fact. A one-operation answer stays one
+  line ("1 + 1 = 2").
+- [x] "step by step", "explain", "show your work", or "why?" forces the full
+  working, even for one operation; "why?" after a calculation redoes that
+  calculation. A steps request with its own topic ("explain goal-loop") is not
+  about the math.
 
 ## Personal record
 - [x] Structured facts live in `content/record.json` (the `record` collection, loaded
@@ -162,9 +170,9 @@ Run in the `wt/about-personal-record` worktree for this revision:
 - [x] `npm run build` succeeds: 10 page(s) built, including `/about/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
   `check-sitemap: ok - 9 pages, sitemap, robots.txt and llms.txt agree`.
-- [x] `npm test` passes: 139 tests, 0 failures (the Personal record age and
-  income cases alongside conversation memory, generated knowledge, reply
-  composition, links, and the Responder intents).
+- [x] `npm test` passes: 144 tests, 0 failures (the calculator steps and the
+  Personal record age and income cases alongside conversation memory,
+  generated knowledge, reply composition, links, and the Responder intents).
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that
   prints the wiring step; no real boundary tool is wired yet.
 - [x] Built output spot-checked: `/about/` renders "June 15, 1990 · age" and
