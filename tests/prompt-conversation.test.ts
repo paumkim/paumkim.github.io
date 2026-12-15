@@ -399,7 +399,10 @@ test('clear empties the conversation instead of answering about it', () => {
 test('clear cookies is still a privacy question', () => {
   const result = converse('clear cookies', [], generated);
   assert.notDeepEqual(result.tool, { name: 'clear' });
-  assert.match(result.text, /cookies/i);
+  // The fallback echoes the prompt, so /cookies/ alone would pass on it.
+  assert.equal(result.fallback, false);
+  assert.match(result.match?.id ?? '', /^privacy/);
+  assert.match(result.text, /no cookies/i);
 });
 
 test('a one-letter typo still reaches the answer', () => {

@@ -160,6 +160,14 @@ test('a lone number is not a calculation', () => {
   assert.equal(calcAnswer('what is 42'), null);
 });
 
+test('a malformed expression is not a calculation and does not throw', () => {
+  // Unbalanced, misplaced-operator, and stray-exponent input all fail the
+  // lexer or parser: the prompt is answered as before, never crashed.
+  for (const prompt of ['(1+2', '* 2', '1 2', '2 ^', '1 + * 2', '1e + 2']) {
+    assert.equal(calcAnswer(prompt), null, prompt);
+  }
+});
+
 test('converse answers arithmetic with a real Trace step', () => {
   const result = converse('what is one plus one?', []);
   assert.equal(result.fallback, false);

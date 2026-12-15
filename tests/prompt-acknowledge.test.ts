@@ -107,6 +107,9 @@ test('"no way" and "yes and no" are replies, not the privacy page', () => {
 
 test('a real question that starts with no keeps its answer', () => {
   const privacy = converse('no cookies', [], knowledge);
+  // The fallback echoes the prompt, so /cookies/ alone would pass on it.
+  assert.equal(privacy.fallback, false);
+  assert.match(privacy.match?.id ?? '', /^privacy/);
   assert.match(privacy.text, /cookies/i);
 });
 

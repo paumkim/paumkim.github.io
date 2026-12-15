@@ -100,7 +100,10 @@ test('small talk only answers when the prompt is about the bar', () => {
   assert.equal(smallTalk('what can i ask you about goal-loop'), null);
   assert.match(converse('help me choose a model', [], options).text, /Script first|choose by task role/);
   assert.match(converse('how are you open to work', [], options).text, /junior automation role/);
-  assert.match(converse('who is a person i can contact', [], options).text, /paukim\.portfolio@gmail\.com/);
+  const contact = converse('who is a person i can contact', [], options);
+  // The email is in every fallback too, so pin the answer that names it.
+  assert.equal(contact.match?.id, 'contact');
+  assert.match(contact.text, /paukim\.portfolio@gmail\.com/);
 });
 
 test('model-choice questions about the work stay work answers', () => {
