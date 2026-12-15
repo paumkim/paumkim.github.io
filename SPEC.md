@@ -237,7 +237,8 @@ content is hidden. Adding an event is one JSON entry.
   of four letters or more that is one edit (including an adjacent swap) from a word the
   matcher already knows, and only when the first letter matches: a real word one edit
   from another ("where"/"here", "much"/"such") is not a typo. A known word is never
-  rewritten.
+  rewritten, and the site's own prose counts as known, so a same-first-letter pair
+  ("from"/"form") is not rewritten either.
 - [x] Hedging follows match confidence: a score under 3 is still answered directly when
   it leads the runner-up; a tie or a single prefix hit keeps the hedge.
 - [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:
@@ -282,10 +283,11 @@ content is hidden. Adding an event is one JSON entry.
   the ledger is updated by command, not by hand-editing JSON.
 - [x] A row with no fact renders "Not listed yet" inside a shown group; a group with
   no facts is not rendered. Nothing is inferred or invented.
-- [x] A location question ("where do you live", "where are you based") is answered
-  with the published residence, generated from `content/record.json` into the Prompt
-  bar's knowledge like the rest of it. The same intent keeps the privacy page's
-  incidental "the theme value lives in the browser" from answering it. A record
+- [x] A location question ("where do you live", "where are you based", "where are you
+  from", or one naming the country) is answered with the published residence,
+  generated from `content/record.json` into the Prompt bar's knowledge like the rest
+  of it: the place's own words route there too. The same intent keeps the privacy
+  page's incidental "the theme value lives in the browser" from answering it. A record
   without a residence produces no such intent.
 - [x] The identity rows sit directly under the record heading; extra groups (Family,
   Work & income) get a heading and render only when they have facts. Salary and project
