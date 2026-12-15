@@ -520,6 +520,21 @@
       "submittedAt": "2026-12-15T05:34:57Z",
       "mergedAt": "2026-12-15T05:36:16Z",
       "mergedInto": "dev"
+    },
+    "about-record-grouping": {
+      "agent": "subq-savant",
+      "paths": "src/features/about,src/shared/styles/global.css,tests/about-record.test.ts,SPEC.md",
+      "branch": "wt/about-record-grouping",
+      "worktree": "worktree/wt-about-record-grouping",
+      "status": "done",
+      "createdAt": "2026-12-15T05:42:46Z",
+      "activityAt": "2026-12-15T05:45:37Z",
+      "activity": "submitted about-record-grouping — awaiting merge",
+      "session": "ses_d87e61bdcffeHsVL1p4A2GWUIW",
+      "sessionAt": "2026-12-15T05:42:46Z",
+      "submittedAt": "2026-12-15T05:45:37Z",
+      "mergedAt": "2026-12-15T05:45:39Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
