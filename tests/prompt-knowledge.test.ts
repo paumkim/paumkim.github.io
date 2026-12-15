@@ -12,6 +12,7 @@ import {
 } from '../src/shared/prompt/knowledge.ts';
 import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 import { answer, projectMatch } from '../src/shared/prompt/responder.ts';
+import { findLink } from '../src/shared/prompt/links.ts';
 
 // The Prompt bar's knowledge is a dataset generated from content/, not
 // hand-edited copy. These tests pin the pipeline: it follows the files,
@@ -109,4 +110,35 @@ test('topic matching attributes a prompt to a project', () => {
   const match = projectMatch('tell me about model lab', generated.topics);
   assert.equal(match?.slug, 'model-lab');
   assert.equal(projectMatch('what is the airspeed of a swallow', generated.topics), null);
+});
+
+test('every page the layout links can be handed back by name', () => {
+  // The footer and nav link these pages; a link request for one must find the
+  // catalog entry, not fall back to email. The layout's hrefs are the list.
+  const layoutHrefs = [...read('src/shared/layout/Base.astro').matchAll(/href\('(\/[^']*)'\)/g)].map(
+    (match) => match[1],
+  );
+  const linkedPages = new Set(layoutHrefs.filter((href) => href.endsWith('/')));
+  for (const page of linkedPages) {
+    assert.ok(
+      generated.links.some((link) => link.url === page),
+      `no link entry for ${page}`,
+    );
+  }
+});
+
+test('a link request for a page or profile is answered with its URL', () => {
+  const cases: [string, string][] = [
+    ['give me the privacy link', '/privacy/'],
+    ['give me the agents link', '/agents/'],
+    ['link to the homepage', '/'],
+    ['give me the faq link', '/faq/'],
+    ['link to the about page', '/about/'],
+    ['give me the work page link', '/work/'],
+    ['give me the github link', 'https://github.com/paumkim'],
+    ['email link', 'mailto:paukim.portfolio@gmail.com'],
+  ];
+  for (const [prompt, url] of cases) {
+    assert.equal(findLink(prompt, generated.links)?.url, url, prompt);
+  }
 });
