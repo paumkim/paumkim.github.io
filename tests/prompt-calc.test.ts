@@ -76,7 +76,7 @@ test('a lone number is not a calculation', () => {
   assert.equal(calcAnswer('what is 42'), null);
 });
 
-test('converse answers arithmetic with a real Thought step', () => {
+test('converse answers arithmetic with a real Trace step', () => {
   const result = converse('what is one plus one?', []);
   assert.equal(result.fallback, false);
   assert.equal(result.text, '1 + 1 = 2');

@@ -76,8 +76,8 @@ Canonical: Calculation steps
 Do NOT call it: chain of thought, reasoning trace, scratch work
 
 ### The real decisions a reply took, recorded in order and shown collapsed above it
-Canonical: Thought block
-Do NOT call it: chain of thought, reasoning tokens, scratch pad, hidden prompt
+Canonical: Trace block
+Do NOT call it: Thought block, chain of thought, reasoning tokens, scratch pad, hidden prompt
 
 ### The documentation library an agent queries on its own machine (SQLite + MCP), not a hosted service
 Canonical: Local docs

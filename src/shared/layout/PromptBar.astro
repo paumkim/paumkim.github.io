@@ -175,7 +175,7 @@ const links = generated.links as PromptLink[];
   import type { PageScript } from '../prompt/page-script';
   import type { Theme } from '../prompt/theme';
   import type { PlayEffect } from '../prompt/play';
-  import { countLabel, stepLine } from '../prompt/thought';
+  import { countLabel, stepLine } from '../prompt/trace';
   import { wheelScroll } from '../prompt/starter-row';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
@@ -219,7 +219,7 @@ const links = generated.links as PromptLink[];
     let lastStatus = status.textContent?.trim() || 'session ready';
 
     const messageCount = () =>
-      entries.filter((entry) => entry.role !== 'mail' && entry.role !== 'thought').length;
+      entries.filter((entry) => entry.role !== 'mail' && entry.role !== 'trace').length;
 
     const setStatus = (text: string) => {
       lastStatus = text;
@@ -295,12 +295,12 @@ const links = generated.links as PromptLink[];
         return mail;
       }
 
-      // The Thought block: a collapsed <details>, so the decisions are one
+      // The Trace block: a collapsed <details>, so the decisions are one
       // click away and the transcript stays the conversation itself.
-      if (entry.role === 'thought') {
+      if (entry.role === 'trace') {
         const steps = entry.steps ?? [];
         const details = document.createElement('details');
-        details.className = 'prompt-thought';
+        details.className = 'prompt-trace';
         const summary = document.createElement('summary');
         summary.textContent = countLabel(steps.length);
         const list = document.createElement('ol');
@@ -450,9 +450,9 @@ const links = generated.links as PromptLink[];
         reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         ...knowledge,
       });
-      // The trace goes in the Thought block, never in the transcript text.
+      // The decisions go in the Trace block, never in the transcript text.
       addEntry({
-        role: 'thought',
+        role: 'trace',
         text: countLabel(result.steps.length),
         steps: result.steps.map(stepLine),
         turn,
@@ -581,16 +581,16 @@ const links = generated.links as PromptLink[];
   /* Transcript entries and the mail link are created by the script below,
      so they never carry Astro's scope attribute. They must be :global()
      or the scoped rules silently do not apply at runtime. */
-  /* The Thought block: quiet by default, a real list when opened, never
+  /* The Trace block: quiet by default, a real list when opened, never
      part of the conversation text. */
-  :global(.prompt-thought) {
+  :global(.prompt-trace) {
     margin: 0;
     color: var(--prompt-muted);
     font-size: 0.8125rem;
     line-height: 1.6;
   }
 
-  :global(.prompt-thought summary) {
+  :global(.prompt-trace summary) {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -603,30 +603,30 @@ const links = generated.links as PromptLink[];
     user-select: none;
   }
 
-  :global(.prompt-thought summary::-webkit-details-marker) {
+  :global(.prompt-trace summary::-webkit-details-marker) {
     display: none;
   }
 
-  :global(.prompt-thought summary::before) {
+  :global(.prompt-trace summary::before) {
     content: '+';
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.75rem;
   }
 
-  :global(.prompt-thought[open] summary::before) {
+  :global(.prompt-trace[open] summary::before) {
     content: '−';
   }
 
-  :global(.prompt-thought ol) {
+  :global(.prompt-trace ol) {
     margin: 0.5rem 0 0;
     padding: 0 0 0 1.5rem;
   }
 
-  :global(.prompt-thought li) {
+  :global(.prompt-trace li) {
     margin-bottom: 0.2rem;
   }
 
-  :global(.prompt-thought li::marker) {
+  :global(.prompt-trace li::marker) {
     color: var(--prompt-muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.75rem;

@@ -103,8 +103,8 @@ content is hidden. Adding an event is one JSON entry.
   reduced motion turns both off. Look-alikes never act:
   questions, opinions, negations, and color words about something else
   ("make the text light gray") get guidance or a normal answer instead. Every
-  reply's decisions are recorded as real Thought steps (which checks ran, in
-  order, and what they found) and shown in a collapsed "Thought · N steps"
+  reply's decisions are recorded as real Trace steps (which checks ran, in
+  order, and what they found) and shown in a collapsed "Trace · N steps"
   block above the reply: expandable, counted, kept out of the transcript text,
   and dropped from stored-turn replay like the mail link. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
@@ -152,7 +152,7 @@ content is hidden. Adding an event is one JSON entry.
   at build time: the About page from the Personal record, the FAQ page from
   its own markdown. Nothing is typed into a reply by hand; add a fact to the
   content and the assistant knows it on the next build.
-- [x] The script is recited before generic keyword matching, and the Thought
+- [x] The script is recited before generic keyword matching, and the Trace
   block records which line answered (`Read the page script: record · age`).
 - [x] The age is computed in the browser from the birth date at the moment
   asked, so it stays right between deploys; when the record publishes no birth
