@@ -245,6 +245,9 @@ content is hidden. Adding an event is one JSON entry.
   The earlier answer is read for the fact it started from even when it was decorated,
   a variation already given as support is not new, and when nothing new is left the
   reply is not framed as "more" and the support is not repeated.
+- [x] A repeat request ("say that again") with no earlier exchange says there is
+  nothing to repeat instead of answering a word in it, and an ordinal recall
+  ("the second question") with no such turn says how many earlier questions exist.
 - [x] A fallback echoes the subject it could not answer (when the prompt has one) and
   offers the topics the prompt came closest to first, with email as the exit.
 - [x] "Give me that link" resolves against the most recent topic even when an unrelated

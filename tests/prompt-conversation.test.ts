@@ -89,6 +89,34 @@ test('repeat replays the last exchange', () => {
   assert.match(result.text, /Pau Kim\./);
 });
 
+test('a repeat with nothing to repeat says so instead of answering a word', () => {
+  for (const prompt of [
+    'say that again',
+    'repeat that',
+    'come again',
+    'one more time',
+    'what did you mean',
+  ]) {
+    const result = converse(prompt, [], generated);
+    assert.equal(result.fallback, false);
+    assert.match(result.text, /nothing to repeat yet/i);
+  }
+  // A recall phrasing is still a recall: nothing earlier, said honestly.
+  const recall = converse('what did you say', [], generated);
+  assert.match(recall.text, /first thing you have asked me/i);
+});
+
+test('an ordinal recall with no such turn says how many there are', () => {
+  const none = converse('what was my second question', [], generated);
+  assert.equal(none.fallback, false);
+  assert.match(none.text, /not asked me anything yet/i);
+
+  const history = transcript(['Who are you?', 'Pau Kim.']);
+  const beyond = converse('question 3', history, generated);
+  assert.equal(beyond.fallback, false);
+  assert.match(beyond.text, /1 earlier question/);
+});
+
 test('a link request returns the link it names', () => {
   const page = converse('give me the goal-loop link', [], { links });
   assert.equal(page.href, '/work/goal-loop/');
