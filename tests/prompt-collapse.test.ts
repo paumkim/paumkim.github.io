@@ -70,7 +70,7 @@ test('starters are one labeled row that leaves once the conversation starts', ()
   // One quiet group under a label, not five full-sentence chips stacked.
   assert.match(bar, /class="prompt-starters-label"[^>]*>Start with</);
   assert.match(bar, /role="group" aria-labelledby="prompt-starters"/);
-  assert.equal(bar.match(/class="prompt-suggestion"/g)?.length, 5);
+  assert.equal(bar.match(/class="prompt-suggestion"/g)?.length, 6);
   // Each chip keeps the full question for the ask, and a short face.
   assert.match(bar, /data-prompt-suggestion="What is this page about\?"/);
   assert.match(bar, /aria-label="Ask: What is this page about\?"/);

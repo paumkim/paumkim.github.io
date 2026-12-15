@@ -29,6 +29,7 @@ import {
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
+import { calcAnswer } from './calc.ts';
 import {
   resolveTheme,
   themeGuidance,
@@ -138,6 +139,16 @@ function decide(
     const now = options.now ?? new Date();
     record('Read the device clock', now.toISOString());
     return { fallback: false, text: timeAnswer(now, { prompt: text }) };
+  }
+
+  // Arithmetic ("what is one plus one", "1+1") is parsed and computed here,
+  // exactly, with the expression shown so the answer can be checked. The
+  // whole prompt has to be arithmetic: a sentence with a number in it is
+  // answered as before.
+  const calc = calcAnswer(text);
+  if (calc) {
+    record('Calculated the arithmetic', calc.expression);
+    return { fallback: false, text: calc.text };
   }
 
   // "Say that again" / "what did you mean" is about the last exchange.
