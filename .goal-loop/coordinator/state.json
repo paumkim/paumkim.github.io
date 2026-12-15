@@ -1339,6 +1339,21 @@
       "submittedAt": "2026-12-15T20:46:02Z",
       "mergedAt": "2026-12-15T20:46:05Z",
       "mergedInto": "dev"
+    },
+    "privacy-prose-nouns": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts,src/shared/prompt/generated-typo-guard.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/privacy-prose-nouns",
+      "worktree": "worktree/wt-privacy-prose-nouns",
+      "status": "done",
+      "createdAt": "2026-12-15T20:50:11Z",
+      "activityAt": "2026-12-15T20:51:12Z",
+      "activity": "submitted privacy-prose-nouns — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T20:50:11Z",
+      "submittedAt": "2026-12-15T20:51:12Z",
+      "mergedAt": "2026-12-15T20:51:15Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
