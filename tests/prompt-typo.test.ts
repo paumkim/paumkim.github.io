@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { correctTypos } from '../src/shared/prompt/typo.ts';
+import { correctTypos, englishGuard } from '../src/shared/prompt/typo.ts';
+import { realWords } from '../src/shared/prompt/generated-typo-guard.ts';
+import { buildTypoGuard } from '../script/generate-typo-guard.mjs';
 
 // Typo repair is deliberately narrow: only an unknown word, only four letters
 // or more, only one edit away (including an adjacent swap). These tests pin
@@ -56,4 +58,25 @@ test('short, distant, and non-word tokens are left alone', () => {
   assert.equal(correctTypos('models here', ['modal']), 'models here');
   assert.equal(correctTypos('1234', ['123']), '1234');
   assert.equal(correctTypos('goal-loop', ['goal']), 'goal-loop');
+});
+
+test('a real English word is not rewritten into a site word', () => {
+  // The first letter agrees and the site word is the only close one, but the
+  // reader wrote a word: "status" must not become "states" (which would turn a
+  // privacy question into a residence answer), nor "county" become "country".
+  assert.equal(correctTypos('what is the status of my data', ['states']), 'what is the status of my data');
+  assert.equal(correctTypos('what county do you live in', ['country']), 'what county do you live in');
+});
+
+test('the shipped real-word guard is not stale', () => {
+  // Generated from the English list and the Prompt bar's vocabulary; a
+  // content change that moves the vocabulary must regenerate it.
+  assert.deepEqual(realWords, buildTypoGuard());
+});
+
+test('the guard is the one-edit neighborhood of the vocabulary', () => {
+  assert.deepEqual(englishGuard(['model', 'county', 'emain', 'abb'], ['models', 'country']), [
+    'county',
+    'model',
+  ]);
 });

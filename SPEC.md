@@ -107,7 +107,9 @@ content is hidden. Adding an event is one JSON entry.
   answered part by part when each part lands on a different grounded source, and the same
   prompt asked twice is answered another way from the same intent when it can be. A
   one-letter typo is repaired against the words the matcher already knows, so “emain”
-  still reaches email and a known word is never rewritten. A match is hedged only when it
+  still reaches email and a known word is never rewritten; a common English word is
+  never rewritten either, so “status” is not read as “states” just because the
+  record says United States. A match is hedged only when it
   is thin and not clearly ahead: a tie (“lab”) keeps the hedge, one specific keyword with
   no competitor does not. “clear” (and “start over”, “new conversation”) empties the
   transcript and its stored session, while “clear cookies” stays a privacy question. A
@@ -243,7 +245,12 @@ content is hidden. Adding an event is one JSON entry.
   known, so a same-first-letter pair ("from"/"form") is not rewritten either. At
   exactly four letters a wrong letter is not trusted, only a missing, extra, or
   swapped one ("life"/"live", "love"/"live" stay; "waht" is read as "what"), and an
-  ambiguous token with two equally close known words is left alone.
+  ambiguous token with two equally close known words is left alone. A common English
+  word is never rewritten into a site word, however close: the 50k most common English
+  words (MIT-licensed FrequencyWords data, `script/data/english-words.txt`) that are one
+  edit from the vocabulary are generated into a shipped guard by
+  `script/generate-typo-guard.mjs`, so “status” stays “status” and
+  “county” stays “county”.
 - [x] Hedging follows match confidence: a score under 3 is still answered directly when
   it leads the runner-up; a tie or a single prefix hit keeps the hedge.
 - [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:
