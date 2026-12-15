@@ -234,11 +234,14 @@ content is hidden. Adding an event is one JSON entry.
   content answers it confidently, that answer is given; otherwise the honest
   missing-link reply stands.
 - [x] Typo repair (`src/shared/prompt/typo.ts`) corrects only an unknown lowercase token
-  of four letters or more that is one edit (including an adjacent swap) from a word the
-  matcher already knows, and only when the first letter matches: a real word one edit
-  from another ("where"/"here", "much"/"such") is not a typo. A known word is never
-  rewritten, and the site's own prose counts as known, so a same-first-letter pair
-  ("from"/"form") is not rewritten either.
+  of four letters or more that is exactly one edit (a missing, extra, wrong, or swapped
+  letter) from exactly one word the matcher already knows, and only when the first
+  letter matches: a real word one edit from another ("where"/"here", "much"/"such") is
+  not a typo. A known word is never rewritten, and the site's own prose counts as
+  known, so a same-first-letter pair ("from"/"form") is not rewritten either. At
+  exactly four letters a wrong letter is not trusted, only a missing, extra, or
+  swapped one ("life"/"live", "love"/"live" stay; "waht" is read as "what"), and an
+  ambiguous token with two equally close known words is left alone.
 - [x] Hedging follows match confidence: a score under 3 is still answered directly when
   it leads the runner-up; a tie or a single prefix hit keeps the hedge.
 - [x] "clear" ("start over", "new conversation", "clear the conversation") is a tool:

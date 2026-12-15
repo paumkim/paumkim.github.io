@@ -25,6 +25,26 @@ test('a real word is not rewritten into another real word', () => {
   assert.equal(correctTypos('how much', ['such']), 'how much');
 });
 
+test('a four-letter real word is not rewritten by a wrong letter', () => {
+  // Four-letter English is dense: a one-substitution neighbor is often another
+  // real word, so a wrong letter at four letters is not trusted.
+  assert.equal(correctTypos('life', ['live', 'like', 'line']), 'life');
+  assert.equal(correctTypos('love', ['live']), 'love');
+  assert.equal(correctTypos('hate', ['have']), 'hate');
+});
+
+test('a four-letter swapped pair is still repaired', () => {
+  // A swap is what a fast typo actually produces, and it rarely lands on
+  // another real word.
+  assert.equal(correctTypos('waht', ['what']), 'what');
+  assert.equal(correctTypos('taht', ['that']), 'that');
+});
+
+test('an ambiguous correction is not guessed', () => {
+  // Two known words are equally close: taking either would be a coin flip.
+  assert.equal(correctTypos('model', ['modal', 'motel']), 'model');
+});
+
 test('a first-letter typo is left alone: the guard is worth more than that repair', () => {
   // Documented trade-off: "wmail" stays, because blocking real-word rewrites
   // ("where" -> "here") matters more than the rare first-letter slip.

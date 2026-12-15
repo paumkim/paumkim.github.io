@@ -198,6 +198,16 @@ test('a published residence answers location questions, not privacy', () => {
   }
 });
 
+test('a real short word is not read as a typo of a keyword', () => {
+  // "life" is one wrong letter from the residence keyword "live"; the answer
+  // must not claim Pau lives somewhere because of it.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['what is the meaning of life', 'what is life']) {
+    const result = answer(prompt, knowledge);
+    assert.notEqual(result.match?.id, 'record-location', prompt);
+  }
+});
+
 test('an unpublished field is not answered as a privacy question', () => {
   // Birthplace and income are not in the record: the bar says nothing rather
   // than reciting the privacy page (ADR 0005).
