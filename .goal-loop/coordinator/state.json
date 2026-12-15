@@ -1489,6 +1489,21 @@
       "submittedAt": "2026-12-15T22:18:00Z",
       "mergedAt": "2026-12-15T22:18:04Z",
       "mergedInto": "dev"
+    },
+    "pau-by-name": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/responder.ts,src/shared/prompt/knowledge.ts,tests/responder.test.ts,tests/prompt-knowledge.test.ts,SPEC.md,src/shared/prompt/generated-knowledge.ts",
+      "branch": "wt/pau-by-name",
+      "worktree": "worktree/wt-pau-by-name",
+      "status": "done",
+      "createdAt": "2026-12-15T22:25:15Z",
+      "activityAt": "2026-12-15T22:30:04Z",
+      "activity": "submitted pau-by-name — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T22:25:15Z",
+      "submittedAt": "2026-12-15T22:30:04Z",
+      "mergedAt": "2026-12-15T22:30:07Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
