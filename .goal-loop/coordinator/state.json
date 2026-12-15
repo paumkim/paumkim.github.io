@@ -350,6 +350,21 @@
       "submittedAt": "2026-12-15T03:07:11Z",
       "mergedAt": "2026-12-15T03:07:14Z",
       "mergedInto": "dev"
+    },
+    "prompt-theme-toggle": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,src/shared/layout,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-theme-toggle",
+      "worktree": "worktree/wt-prompt-theme-toggle",
+      "status": "done",
+      "createdAt": "2026-12-15T03:16:19Z",
+      "activityAt": "2026-12-15T03:26:52Z",
+      "activity": "submitted prompt-theme-toggle — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T03:16:19Z",
+      "submittedAt": "2026-12-15T03:26:52Z",
+      "mergedAt": "2026-12-15T03:26:56Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
