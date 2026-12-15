@@ -123,13 +123,21 @@ function decide(
   // The one part answer kept when the rest of the prompt matches nothing: the
   // whole-prompt path below may still find something better (a link, a recall),
   // but a fallback must not drop an answer a part already gave.
-  let single: { id: string; text: string; tool?: PromptTool | PlayTool } | null = null;
+  let single: {
+    id: string;
+    text: string;
+    tool?: PromptTool | PlayTool;
+    href?: string;
+  } | null = null;
   if (parts.length > 1) {
     const now = options.now ?? new Date();
     // A part that asks for a tool ("use dark mode and who are you") is
     // answered by that tool, not by a keyword coincidence; one tool per reply
     // can be applied, so a later request is told how instead.
     let tool: PromptTool | PlayTool | undefined;
+    // The same is true of a link: the bar shows one, so the first link part
+    // sets it and a later one is named in full instead.
+    let href: string | undefined;
     const answered = parts
       .map((part) => {
         const theme = themeRequest(part);
@@ -180,6 +188,41 @@ function decide(
         const steps = isStepsRequest(part);
         const math = calcAnswer(steps ? stripStepsRequest(part) : part);
         if (math) return { id: 'calculator', text: steps ? explainText(math) : math.text };
+        // A link request is a part like any other: "2+2 and give me that link"
+        // answers both, and a link that is not there keeps the honest reply
+        // instead of a keyword coincidence from the site content.
+        if (isLinkRequest(part)) {
+          const { link, bare } = resolveLink(
+            part,
+            turns,
+            options.links ?? [],
+            options.topics ?? [],
+          );
+          if (link) {
+            const first = !href;
+            if (first) href = link.url;
+            record('Found a link', `${link.label} · ${link.url}`);
+            return {
+              id: `link:${link.url}`,
+              text: first
+                ? `Here it is: ${link.label}${link.note ? ` (${link.note})` : ''}.`
+                : `${link.label} is at ${link.url}.`,
+            };
+          }
+          // A named request is still a question (SPEC: a named link request
+          // that finds no link may fall through to a clear content answer).
+          const named = bare ? null : answer(part, options);
+          const contentAnswer =
+            named !== null &&
+            !named.fallback &&
+            ((named.match?.phrase ?? false) ||
+              (named.match?.score ?? 0) >= CONFIDENT_SCORE);
+          if (contentAnswer) return { id: named.match?.id ?? '', text: named.text };
+          return {
+            id: 'link-missing',
+            text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
+          };
+        }
         const partAnswer = answer(part, options);
         return partAnswer.fallback
           ? null
@@ -196,7 +239,11 @@ function decide(
         ) === index,
     );
     if (distinct.length === 1) {
-      single = { ...distinct[0], ...(tool ? { tool } : {}) };
+      single = {
+        ...distinct[0],
+        ...(tool ? { tool } : {}),
+        ...(href ? { href } : {}),
+      };
     }
     if (distinct.length > 1) {
       record(
@@ -212,6 +259,7 @@ function decide(
         fallback: false,
         text: compose(finished.join(' ')),
         ...(tool ? { tool } : {}),
+        ...(href ? { href } : {}),
       };
     }
   }
@@ -383,19 +431,12 @@ function decide(
   // topic ("what time is it?"), the most recent topic still wins over
   // forgetting it.
   if (isLinkRequest(text)) {
-    const links = options.links ?? [];
-    const lastPrompt = lastTurn(turns)?.prompt ?? '';
-    // A bare request ("give me that link") borrows the earlier topic; a
-    // prompt with its own subject ("where is my data stored") keeps its own
-    // words, so an unrelated previous turn cannot hijack the name.
-    const bare = contentWords(text).every((word) => ['link', 'links', 'url', 'href'].includes(word));
-    let link = bare ? findLink(text, links, lastPrompt) : findLink(text, links);
-    // Only a bare request borrows an earlier topic; a named one keeps its own
-    // words even when the transcript has more turns to borrow from.
-    if (!link && bare && turns.length > 1) {
-      const earlier = recentTopicPrompt(turns.slice(0, -1), options.topics ?? []);
-      if (earlier) link = findLink(text, links, earlier);
-    }
+    const { link, bare } = resolveLink(
+      text,
+      turns,
+      options.links ?? [],
+      options.topics ?? [],
+    );
     if (link) {
       record('Found a link', `${link.label} · ${link.url}`);
       return {
@@ -445,6 +486,7 @@ function decide(
         fallback: false,
         text: compose(single.text),
         ...(single.tool ? { tool: single.tool } : {}),
+        ...(single.href ? { href: single.href } : {}),
       };
     }
     const last = lastTurn(turns);
@@ -522,6 +564,34 @@ function decide(
     }
   }
   return { ...result, text: compose(body, confident) };
+}
+
+/**
+ * The link a request asks for, and whether it named nothing of its own.
+ *
+ * A bare request ("give me that link") borrows the earlier topic: the last
+ * turn's, then the most recent one when the transcript has more. A prompt
+ * with its own subject ("where is my data stored") keeps its own words, so
+ * an unrelated previous turn cannot hijack the name. `bare` is returned too:
+ * a named request that finds no link may still be a question the site
+ * content answers, while a bare one keeps the honest missing-link reply.
+ */
+function resolveLink(
+  text: string,
+  turns: Turn[],
+  links: PromptLink[],
+  topics: { words: string[] }[],
+): { link: PromptLink | null; bare: boolean } {
+  const lastPrompt = lastTurn(turns)?.prompt ?? '';
+  const bare = contentWords(text).every((word) =>
+    ['link', 'links', 'url', 'href'].includes(word),
+  );
+  let link = bare ? findLink(text, links, lastPrompt) : findLink(text, links);
+  if (!link && bare && turns.length > 1) {
+    const earlier = recentTopicPrompt(turns.slice(0, -1), topics);
+    if (earlier) link = findLink(text, links, earlier);
+  }
+  return { link, bare };
 }
 
 /**
