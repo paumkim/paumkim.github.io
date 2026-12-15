@@ -239,28 +239,34 @@ export function privacyIntents(
   // keep "email" as a keyword. Its promise ("I use them only to reply") is
   // still a real answer: it becomes its own intent under the reader's phrases
   // for their own inbox ("with my email", "do you keep my email"), while plain
-  // "email" keeps reaching the mail link.
+  // "email" keeps reaching the mail link. "newsletter" and "mailing list" are
+  // the reader's words for the list the bullet rules out, so they reach that
+  // same sentence instead of the general privacy summary, which never says it.
   const emailBullet = [...sections(source).values()]
     .flatMap((text) => text.split('\n'))
     .map((line) => line.trim().match(/^-\s+\*\*Email\.?\*\*\s*(.+)$/))
     .find((match) => match !== null);
-  const emailPhrases = ['with my email', 'my email'].filter((phrase) => !taken(phrase));
+  const emailPhrases = ['with my email', 'my email', 'newsletter', 'mailing list'].filter(
+    (phrase) => !taken(phrase),
+  );
   if (emailBullet && emailPhrases.length > 0) {
+    // The whole promise, not just its first sentence: "There is no mailing
+    // list" is the answer the list words ask for, and it is the second one.
+    const promise = (emailBullet[1] ?? '').replace(/\s+/g, ' ').trim();
     intents.push({
       id: 'privacy-email',
       origin: 'privacy',
       keywords: emailPhrases,
-      replies: [firstSentence(emailBullet[1] ?? '', 400)],
+      replies: [promise.length <= 400 ? promise : firstSentence(promise, 400)],
     });
   }
 
   intents.unshift({
     id: 'privacy',
     origin: 'privacy',
-    // "newsletter" and "mailing list" are the reader's words for the list the
-    // page says it does not keep; the page's own prose supplies the rest of
-    // the keywords.
-    keywords: ['privacy', 'privacy policy', 'policies', 'newsletter', 'mailing list'],
+    // The page's name and the reader's words for it; the page's own prose
+    // supplies the rest of the keywords.
+    keywords: ['privacy', 'privacy policy', 'policies'],
     replies: [[firstSentence(body(source), 400), ...facts.slice(0, 2)].join(' ')],
   });
 

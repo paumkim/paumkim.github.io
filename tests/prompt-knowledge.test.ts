@@ -182,6 +182,14 @@ test('the email promise answers what happens to my email', () => {
   const address = answer('what is your email', knowledge);
   assert.equal(address.match?.id, 'contact');
   assert.match(address.text, /paukim\.portfolio@gmail\.com/);
+  // "address" alone is ordinary prose the privacy page also uses (an IP
+  // address, your address), but "email address" names the one call to action.
+  for (const prompt of ['what is your email address', 'email address']) {
+    const mail = answer(prompt, knowledge);
+    assert.equal(mail.match?.id, 'contact', prompt);
+    assert.match(mail.text, /paukim\.portfolio@gmail\.com/, prompt);
+  }
+  assert.match(answer('ip address', knowledge).match?.id ?? '', /^privacy/);
 });
 
 test('privacy answers words the page uses that nothing else routes on', () => {
@@ -201,6 +209,14 @@ test('privacy answers words the page uses that nothing else routes on', () => {
     const result = answer(prompt, knowledge);
     assert.equal(result.fallback, false, prompt);
     assert.match(result.match?.id ?? '', /^privacy/, prompt);
+  }
+  // The list words reach the sentence that answers them: the page says there
+  // is no mailing list, and the reply has to say it, not just come from the
+  // privacy page.
+  for (const prompt of ['mailing list', 'do you have a newsletter']) {
+    const list = answer(prompt, knowledge);
+    assert.equal(list.match?.id, 'privacy-email', prompt);
+    assert.match(list.text, /no mailing list/i, prompt);
   }
 });
 
