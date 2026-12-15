@@ -19,6 +19,7 @@ import {
   expandFollowUp,
   isFollowUp,
   isLinkRequest,
+  isOrdinalRecall,
   isRecall,
   isRepeat,
   lastTurn,
@@ -276,7 +277,7 @@ function decide(
 
   // "What was the second question?" picks one turn; a plain "what have I
   // asked" recaps them all.
-  if (isRecall(text) || /\b(?:first|second|third|fourth|fifth|last)\b/.test(normalize(text))) {
+  if (isRecall(text) || isOrdinalRecall(text)) {
     const picked = pickTurn(turns, text);
     if (picked) {
       record('Recalled a turn', `“${picked.prompt.slice(0, 48)}”`);
