@@ -113,7 +113,7 @@ function decide(
     composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
 
   // A prompt that asks more than one thing ("who are you and how do I reach
-  // you") is answered part by part when each part lands somewhere different:
+  // you") is answered part by part when the parts say different things:
   // every part goes through the same grounded sources (the page, the clock,
   // the page script, the calculator, the site content), and a part that
   // matches nothing is left out instead of padding the reply with a
@@ -133,16 +133,23 @@ function decide(
           const entry = matchScript(part, options.script);
           if (entry) return { id: `script-${entry.id}`, text: recite(entry, now) };
         }
-        const math = calcAnswer(part);
-        if (math) return { id: 'calculator', text: math.text };
+        const steps = isStepsRequest(part);
+        const math = calcAnswer(steps ? stripStepsRequest(part) : part);
+        if (math) return { id: 'calculator', text: steps ? explainText(math) : math.text };
         const partAnswer = answer(part, options);
         return partAnswer.fallback
           ? null
           : { id: partAnswer.match?.id ?? '', text: partAnswer.text };
       })
       .filter((entry): entry is { id: string; text: string } => entry !== null);
+    // Two parts can share a source and still say different things ("2+2 and
+    // 3+3"): only an answer that repeats both the source and the words is
+    // redundant.
     const distinct = answered.filter(
-      (entry, index) => answered.findIndex((other) => other.id === entry.id) === index,
+      (entry, index) =>
+        answered.findIndex(
+          (other) => other.id === entry.id && other.text === entry.text,
+        ) === index,
     );
     if (distinct.length > 1) {
       record(
