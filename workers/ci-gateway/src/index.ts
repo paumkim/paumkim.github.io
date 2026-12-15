@@ -11,8 +11,8 @@
  *   POST /session  verify a GitHub OIDC bearer token, echo the verified identity
  */
 
-import { checkClaims, type ExpectedClaims, type OidcClaims } from './claims';
-import { verifyJwt, type JsonWebKeySet } from './jwt';
+import { checkClaims, type ExpectedClaims, type OidcClaims } from './claims.ts';
+import { verifyJwt, type JsonWebKeySet } from './jwt.ts';
 
 interface Env {
   /** Repository allowed to call the gateway, e.g. "owner/name". */
