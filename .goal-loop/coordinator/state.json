@@ -770,6 +770,21 @@
       "submittedAt": "2026-12-15T11:07:07Z",
       "mergedAt": "2026-12-15T11:07:10Z",
       "mergedInto": "dev"
+    },
+    "prompt-natural-conversation": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-natural-conversation",
+      "worktree": "worktree/wt-prompt-natural-conversation",
+      "status": "done",
+      "createdAt": "2026-12-15T11:35:29Z",
+      "activityAt": "2026-12-15T11:55:33Z",
+      "activity": "submitted prompt-natural-conversation — awaiting merge",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T11:35:29Z",
+      "submittedAt": "2026-12-15T11:55:33Z",
+      "mergedAt": "2026-12-15T11:55:37Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
