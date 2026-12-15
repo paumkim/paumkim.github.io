@@ -28,7 +28,7 @@ export interface TimeContext {
 }
 
 const HERE =
-  /\bthis page\b|\bthe current page\b|\b(?:what|which) page (?:am i|is this|are we) on\b|\bwhich page is (?:this|it)\b|\bwhere am i\b|\bwhat can i (?:find|do|read) here\b|\bdescribe (?:this|the) page\b|^what(?: s| is) (?:on )?(?:this|here)$/;
+  /\bthis page\b|\bthe current page\b|\b(?:what|which) page (?:am i|is this|are we) on\b|\b(?:what|which) page is (?:this|it)\b|\bwhere am i\b|\bwhat can i (?:find|do|read) here\b|\bdescribe (?:this|the) page\b|^what(?: s| is) (?:on )?(?:this|here)$/;
 
 const TIME =
   /\b(?:what time is it|what(?: s| is)? (?:the )?(?:local )?time(?! complexity)|current time|time now|what(?: s| is)? (?:today s?|the) date|what date is it|what day is (?:it|today)|today s date)\b/;

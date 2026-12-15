@@ -45,6 +45,7 @@ const SELF = '(?:real person|human|a person|an? (?:language )?(?:ai|bot|robot|mo
 const ASKS_ABOUT_ITSELF = new RegExp(
   [
     `\\bare you (?:an? )?${SELF}\\b`,
+    '\\bare you (?:real|alive|sentient|conscious|a machine|a computer)\\b',
     `\\bam i (?:talking|speaking|chatting) (?:to|with) (?:an? )?${SELF}\\b`,
     `\\bis (?:this|it) (?:an? )?${SELF}\\b`,
     '^(?:what|which) (?:model|llm|ai) (?:are you|do you use|is this)$',
@@ -62,7 +63,7 @@ const ASKS_HOW_IT_IS =
   /^(?:how are you(?: doing)?|how s it going|what s up|how do you feel)(?: today| right now| this morning| lately)?$/;
 
 const ASKS_FOR_HELP =
-  /^(?:(?:can|could|would|will) you |do you have )?(?:help(?: me)?|what can you do|what do you know|what are the commands|commands?)(?: (?:here|please|with that))?$/;
+  /^(?:(?:can|could|would|will) you |do you have )?(?:help(?: me)?|what can you do|what do you know|what are the commands|commands?|what can i ask(?: you)?|what should i ask(?: you)?)(?: (?:here|please|with that))?$/;
 
 const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
@@ -74,6 +75,11 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
     pattern: ASKS_HOW_IT_IS,
     reply:
       'I have no mood to report, but the conversation is going fine. What would you like to know about my work?',
+  },
+  {
+    pattern: /^do you have (?:feelings|emotions)$/,
+    reply:
+      'No feelings: I am a small script running in your browser, not a person. What would you like to know about my work?',
   },
   {
     pattern: ASKS_FOR_HELP,

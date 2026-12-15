@@ -16,6 +16,8 @@ const about: PageContext = {
 test('page questions are recognized, content questions are not', () => {
   assert.equal(isHereQuestion('What is this page about?'), true);
   assert.equal(isHereQuestion('what page am I on'), true);
+  assert.equal(isHereQuestion('what page is this'), true);
+  assert.equal(isHereQuestion('what page is it'), true);
   assert.equal(isHereQuestion('where am I'), true);
   assert.equal(isHereQuestion('What is goal-loop?'), false);
   assert.equal(isHereQuestion('How do you choose models?'), false);
@@ -61,6 +63,11 @@ test('conversation answers page and time questions before content matching', () 
   const page = converse('What is this page about?', [], { page: about, now });
   assert.equal(page.fallback, false);
   assert.match(page.text, /“About” page/);
+
+  // The same question in other words resolves to the page, not to site copy.
+  const named = converse('what page is this', [], { page: about, now });
+  assert.equal(named.fallback, false);
+  assert.match(named.text, /“About” page/);
 
   const time = converse('what time is it', [], { page: about, now });
   assert.equal(time.fallback, false);
