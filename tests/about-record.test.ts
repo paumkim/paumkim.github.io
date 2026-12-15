@@ -161,9 +161,12 @@ test('the record is grouped by what the facts are about', () => {
     new URL('../src/features/about/AboutRecord.astro', import.meta.url),
     'utf8',
   );
-  for (const group of ['record-identity', 'record-family', 'record-work']) {
+  for (const group of ['record-family', 'record-work']) {
     assert.match(component, new RegExp(`id="${group}"`));
   }
+  // Identity rows sit directly under the record heading, with no subheading.
+  assert.match(component, /<dl class="record-identity">/);
+  assert.doesNotMatch(component, /id="record-identity"/);
   // Real group sections, not just styled rows.
   assert.match(component, /<section class="record-group"/);
   // A group with no facts stays off the page.
