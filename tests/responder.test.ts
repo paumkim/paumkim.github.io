@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer } from '../src/shared/prompt/responder.ts';
+import { answer, rankIntents } from '../src/shared/prompt/responder.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 
 test('answers a question about identity', () => {
   const result = answer('Who are you?');
@@ -60,4 +61,28 @@ test('a one-letter typo still finds the intent', () => {
   const result = answer('give me emain');
   assert.equal(result.fallback, false);
   assert.equal(result.match?.id, 'contact');
+});
+
+test('a longer exact keyword wins a tied score', () => {
+  // "site" belongs to the this-site answer, "cookies" to the privacy page:
+  // both score 2, and the more specific word is the one that was asked about.
+  const matches = rankIntents('does the site use cookies', generated);
+  const [best, runnerUp] = matches;
+  assert.equal(best.score, runnerUp.score);
+  assert.equal(best.intent.id.startsWith('privacy'), true);
+  assert.equal(runnerUp.intent.id, 'this-site');
+});
+
+test('an equal tie still keeps the intent order', () => {
+  // Both intents match the same word, so there is no more specific one:
+  // the earlier registered intent stays first.
+  const matches = rankIntents('lab', generated);
+  assert.equal(matches[0].intent.id, 'projects');
+});
+
+test('the cookies question is answered from the privacy page', () => {
+  const result = answer('does the site use cookies', generated);
+  assert.equal(result.fallback, false);
+  assert.equal(result.match?.id.startsWith('privacy'), true);
+  assert.match(result.text, /no cookies/i);
 });
