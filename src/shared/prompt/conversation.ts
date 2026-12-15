@@ -45,6 +45,7 @@ import {
 } from './theme.ts';
 import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
 import { CLEAR_REPLY, clearRequest, type ClearTool } from './clear.ts';
+import { acknowledgement, acknowledgementReply } from './acknowledge.ts';
 import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
 
@@ -254,6 +255,15 @@ function decide(
   if (clearRequest(text)) {
     record('Recognized a clear request', 'the transcript will be emptied');
     return { fallback: false, text: CLEAR_REPLY, tool: { name: 'clear' } };
+  }
+
+  // A bare yes/no reply has no subject of its own: it is not a keyword ("no"
+  // is not a privacy question) and not an unknown prompt either. It gets one
+  // short honest line instead.
+  const ack = acknowledgement(text);
+  if (ack) {
+    record('Read a yes/no reply', ack);
+    return { fallback: false, text: acknowledgementReply(ack) };
   }
 
   // Questions about the bar itself ("are you a person?") get an honest

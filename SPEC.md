@@ -230,6 +230,11 @@ content is hidden. Adding an event is one JSON entry.
 - [x] Prompt shape is read from the prompt itself (`src/shared/prompt/shape.ts`): kind
   (greeting, thanks, yes/no, wh-question, imperative, statement), question word,
   negation, and the subject phrase. It reads form only and never decides a fact.
+- [x] A prompt that is only a yes/no reply ("yes", "no", "ok", "sure", "maybe",
+  "no thanks") is answered as the reply it is: "no" is not read as the privacy page
+  and "yes" is not a cold fallback. It gets one short honest line, and a real
+  question that follows the word keeps its own path ("no cookies" stays a privacy
+  question).
 - [x] A multi-part prompt is answered part by part when the parts land on different
   grounded sources (page, clock, page script, calculator, site content) or say
   different things from the same source ("2+2 and 3+3", "2 plus 2 and 3 plus 3":

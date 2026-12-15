@@ -118,3 +118,7 @@ Do NOT call it: spellcheck, autocorrect, fuzzy match
 ### Emptying the Prompt bar transcript and its stored session from a command
 Canonical: Clear request
 Do NOT call it: reset (that is the page play), new chat model
+
+### A prompt that only answers yes/no/ok instead of asking; it gets one short honest line, never a keyword match
+Canonical: Acknowledgement
+Do NOT call it: small talk, confirmation, filler
