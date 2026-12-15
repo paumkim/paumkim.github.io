@@ -2,7 +2,7 @@
 title: goal-loop
 year: 2026
 status: live
-summary: Workspace generator that creates project rules, a spec, and a task loop in milliseconds.
+summary: Workspace generator that turns a spec into a bounded task loop with rules and docs in milliseconds.
 link: https://github.com/paumkim/goal-loop
 ---
 

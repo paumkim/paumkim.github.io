@@ -34,6 +34,27 @@ test('the agents page states the published GitHub Pages limits', () => {
   assert.match(page, /business, an online store, or a\s+SaaS product/);
 });
 
+test('llms.txt mirrors the offers, the contact, and the project repos', () => {
+  const llms = read('src/pages/llms.txt.ts');
+  for (const part of ['Starter work', 'Availability', 'Contact', 'Projects', 'getCollection']) {
+    assert.ok(llms.includes(part), `missing ${part}`);
+  }
+  assert.match(llms, /project\.data\.link/);
+});
+
+test('the head carries Person, WebSite, and the offers as structured data', () => {
+  const base = read('src/shared/layout/Base.astro');
+  for (const type of ["'@type': 'Person'", "'@type': 'WebSite'", "'@type': 'ProfessionalService'"]) {
+    assert.ok(base.includes(type), `missing ${type}`);
+  }
+  assert.match(base, /hasOfferCatalog/);
+  assert.match(base, /application\/ld\+json/);
+});
+
+test('the prompt bar says it answers locally', () => {
+  assert.match(read('src/shared/layout/PromptBar.astro'), /local answers · no API calls/);
+});
+
 test('the agents page is linked from the footer', () => {
   assert.match(read('src/shared/layout/Base.astro'), /href=\{href\('\/agents\/'\)\}>For agents</);
 });

@@ -23,15 +23,49 @@ const isWork = path.includes('/work');
 const isAbout = path.includes('/about');
 const isFaq = path.includes('/faq');
 
-const person = {
+// One graph per page: who this is, what the site is, and what can be done
+// here, so agentic search tools extract the profile without guessing.
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Pau Kim',
-  url: new URL(href('/'), origin).href,
-  jobTitle: 'Early-career Automation Engineer',
-  knowsAbout: ['Agent reproducibility and automation', 'Model evaluation', 'Model routing'],
-  sameAs: ['https://github.com/paumkim'],
-  email: 'mailto:paukim.portfolio@gmail.com',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${new URL(href('/'), origin).href}#person`,
+      name: 'Pau Kim',
+      url: new URL(href('/'), origin).href,
+      jobTitle: 'Early-career Automation Engineer',
+      knowsAbout: ['Agent reproducibility and automation', 'Model evaluation', 'Model routing'],
+      sameAs: ['https://github.com/paumkim'],
+      email: 'mailto:paukim.portfolio@gmail.com',
+      seeks: {
+        '@type': 'Demand',
+        name: 'Junior automation role, small pilot projects, authorized early-access model testing',
+      },
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${new URL(href('/'), origin).href}#website`,
+      name: 'Pau Kim',
+      url: new URL(href('/'), origin).href,
+      inLanguage: 'en',
+      author: { '@id': `${new URL(href('/'), origin).href}#person` },
+    },
+    {
+      '@type': 'ProfessionalService',
+      name: 'Starter work',
+      provider: { '@id': `${new URL(href('/'), origin).href}#person` },
+      areaServed: 'Remote',
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Starter work',
+        itemListElement: [
+          'Early-access model evaluation: authorized testing on real tasks, reported by role, within agreed caps and confidentiality',
+          'Agent workflow cost and routing audit: where a script or a cheaper model tier can safely replace an expensive default',
+          'One bounded automation pilot: one task, a budget cap, a fallback, and verification against tests and logs',
+        ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+      },
+    },
+  ],
 };
 ---
 
@@ -70,7 +104,7 @@ const person = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={asset('/social-card.svg')} />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
-    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
     <div class="shell">

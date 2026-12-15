@@ -89,6 +89,7 @@ const links = generated.links as PromptLink[];
     <p class="prompt-status" role="status">
       <span class="prompt-status-dot" aria-hidden="true">●</span>
       <span data-prompt-status>session ready</span>
+      <span class="prompt-local">local answers · no API calls</span>
       <span class="prompt-hint" aria-hidden="true">
         Enter to send · Shift+Enter for a new line
       </span>
@@ -660,11 +661,26 @@ const links = generated.links as PromptLink[];
     line-height: 1;
   }
 
+  /* Says plainly what the bar is: a local script, not a live model. */
+  .prompt-local {
+    padding: 0 0.45rem;
+    border: 1px solid var(--prompt-line);
+    border-radius: var(--radius-pill);
+    color: var(--prompt-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
   .prompt-hint {
     margin-left: auto;
   }
 
   @media (max-width: 40rem) {
+    .prompt-local {
+      display: none;
+    }
+
     .prompt-bar {
       bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
     }
