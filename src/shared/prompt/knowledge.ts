@@ -143,6 +143,75 @@ export function faqPairs(source: string): { question: string; answer: string }[]
   return pairs;
 }
 
+/**
+ * One intent per privacy section, plus a general one for "privacy" itself.
+ *
+ * The privacy page is a promise the footer makes on every page, so the bar
+ * should answer from it instead of falling back to email. Keywords are the
+ * heading, the section's bold labels, and the words only this page uses:
+ * `shared` is the vocabulary the rest of the site already owns, so a word
+ * that also appears elsewhere (a project, the FAQ, a link name) is not a
+ * privacy word and cannot steal another prompt's match.
+ */
+export function privacyIntents(
+  source: string,
+  shared: Set<string>,
+): GeneratedIntent[] {
+  const intents: GeneratedIntent[] = [];
+  const facts: string[] = [];
+  // The matcher also credits a prefix hit ("site" for "sitemap"), so a word
+  // collides when it is shared exactly or either one is a prefix of the other.
+  // A phrase ("keep track") is specific by itself: only an exact copy collides.
+  const taken = (keyword: string) =>
+    keyword.includes(' ')
+      ? shared.has(keyword)
+      : [...shared].some((owned) => owned === keyword || owned.startsWith(keyword) || keyword.startsWith(owned));
+
+  for (const [heading, text] of sections(source)) {
+    // The reply is the section's own prose, one sentence per paragraph; a
+    // bullet's bold label is kept so "Hosting: GitHub serves the site."
+    // reads as a fact and not a stray word.
+    const sentences = text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const bold = line.match(/^-\s+\*\*([^*]+)\*\*\s*(.*)$/);
+        if (bold) return `${bold[1].replace(/[.:]+$/, '')}: ${firstSentence(bold[2], 220)}`;
+        return firstSentence(line.replace(/^-\s+/, ''), 220);
+      })
+      .filter(Boolean);
+    const reply = sentences.slice(0, 3).join(' ');
+    facts.push(sentences[0]);
+
+    const labels = [...text.matchAll(/\*\*([^*]+)\*\*/g)].flatMap((match) => words(match[1]));
+    const distinctive = words(text).filter((word) => !taken(word));
+    // Adjacent heading words as a phrase too: "keep track" hits where the
+    // single word "keep" is owned by the rest of the site.
+    const headingWords = words(heading);
+    const bigrams = headingWords.slice(0, -1).map((word, index) => `${word} ${headingWords[index + 1]}`);
+    const keywords = [
+      ...new Set([...questionKeywords(heading), ...bigrams, ...labels, ...distinctive]),
+    ].filter((keyword) => !taken(keyword));
+
+    intents.push({
+      id: `privacy-${heading.replace(/\s+/g, '-')}`,
+      origin: 'privacy',
+      keywords,
+      replies: [reply],
+    });
+  }
+
+  intents.unshift({
+    id: 'privacy',
+    origin: 'privacy',
+    keywords: ['privacy', 'privacy policy', 'policies'],
+    replies: [[firstSentence(body(source), 400), ...facts.slice(0, 2)].join(' ')],
+  });
+
+  return intents;
+}
+
 /** Parse the bullet list under "## What I have actually done" on About. */
 export function doneItems(source: string): string[] {
   const text = sections(source).get('what i have actually done');
@@ -166,6 +235,8 @@ export function generateKnowledge(input: {
   projects: RawProject[];
   about: string;
   faq: string;
+  /** The privacy page's markdown, when the caller reads it. */
+  privacy?: string;
 }): GeneratedKnowledge {
   const intents: GeneratedIntent[] = [];
   const links: GeneratedLink[] = [];
@@ -238,6 +309,21 @@ export function generateKnowledge(input: {
     { names: ['agents page', 'agents', 'for agents'], label: 'For agents', url: '/agents/' },
     { names: ['privacy page', 'privacy', 'privacy policy', 'policies'], label: 'Privacy & policies', url: '/privacy/' },
   );
+
+  // The privacy page answers from its own text, with keywords only for words
+  // the rest of the site does not already use (see privacyIntents): every
+  // word of the other pages, the generated keywords, the link names, and the
+  // project topics count as taken.
+  if (input.privacy) {
+    const shared = new Set<string>();
+    for (const doc of [...input.projects.map((project) => project.source), input.about, input.faq]) {
+      for (const word of words(doc)) shared.add(word);
+    }
+    for (const intent of intents) for (const keyword of intent.keywords) shared.add(keyword.toLowerCase());
+    for (const link of links) for (const name of link.names) shared.add(name.toLowerCase());
+    for (const topic of topics) for (const word of topic.words) shared.add(word);
+    intents.push(...privacyIntents(input.privacy, shared));
+  }
 
   return { intents, links, topics };
 }

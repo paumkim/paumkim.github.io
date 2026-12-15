@@ -30,6 +30,7 @@ const content = () => ({
     })),
   about: read('content/about.md'),
   faq: read('content/faq.md'),
+  privacy: read('content/privacy.md'),
 });
 
 test('frontmatter parses the simple key: value shape', () => {
@@ -140,5 +141,38 @@ test('a link request for a page or profile is answered with its URL', () => {
   ];
   for (const [prompt, url] of cases) {
     assert.equal(findLink(prompt, generated.links)?.url, url, prompt);
+  }
+});
+
+test('the privacy page answers from its own text', () => {
+  // The footer links the privacy page on every page, so questions about what
+  // the site tracks are answered from it, not deflected to email.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['what is tracked', 'do you use cookies', 'do you track me']) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.fallback, false, prompt);
+    assert.match(result.match?.id ?? '', /^privacy/, prompt);
+    assert.match(result.text, /cookies|trackers|analytics/i, prompt);
+  }
+  const policy = answer('what is your privacy policy', knowledge);
+  assert.equal(policy.match?.id, 'privacy');
+});
+
+test('the privacy intents do not steal prompts other pages own', () => {
+  // Words the rest of the site uses stay out of the privacy keywords, so a
+  // project question, a link, or a page fact still reaches its own answer.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of [
+    'what is goal-loop',
+    'tell me about model lab',
+    'how do you choose models',
+    'are you open to work',
+    'how do i reach you',
+    'use dark mode',
+    'tilt the page',
+    'what time is it',
+  ]) {
+    const result = answer(prompt, knowledge);
+    assert.doesNotMatch(result.match?.id ?? '', /^privacy/, prompt);
   }
 });

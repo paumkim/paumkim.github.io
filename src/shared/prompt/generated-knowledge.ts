@@ -142,6 +142,184 @@ export const generated: GeneratedKnowledge = {
       "replies": [
         "What the About page says I have done: Built goal-loop, which generates a ready agent workspace — project rules, docs, a spec, and a task loop — in milliseconds. Built this site. Run sustained agent sessions, back to back, for long stretches. Tested many models on the same real tasks."
       ]
+    },
+    {
+      "id": "privacy",
+      "origin": "privacy",
+      "keywords": [
+        "privacy",
+        "privacy policy",
+        "policies"
+      ],
+      "replies": [
+        "This site is a few static pages on GitHub Pages. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
+      ]
+    },
+    {
+      "id": "privacy-what-is-tracked",
+      "origin": "privacy",
+      "keywords": [
+        "what is tracked",
+        "hosting",
+        "theme",
+        "choice",
+        "nothing",
+        "cookies",
+        "ads",
+        "trackers",
+        "fingerprinting",
+        "third-party",
+        "fonts",
+        "serves",
+        "web",
+        "processes",
+        "request",
+        "such",
+        "address",
+        "under",
+        "belongs",
+        "security",
+        "operations",
+        "toggle",
+        "stores",
+        "value",
+        "storage",
+        "device",
+        "sent",
+        "clearing",
+        "removes",
+        "network",
+        "type",
+        "receive",
+        "message",
+        "accounts",
+        "payments"
+      ],
+      "replies": [
+        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: GitHub serves the site. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
+      ]
+    },
+    {
+      "id": "privacy-what-i-keep-track-of",
+      "origin": "privacy",
+      "keywords": [
+        "what i keep track of",
+        "keep track",
+        "inbox",
+        "replies",
+        "nothing",
+        "visitor",
+        "side",
+        "export",
+        "sell",
+        "lose",
+        "theme",
+        "value",
+        "new",
+        "host",
+        "means",
+        "line",
+        "quiet",
+        "omission"
+      ],
+      "replies": [
+        "My inbox, for replies. Nothing else. The theme value lives only in the reader's browser."
+      ]
+    },
+    {
+      "id": "privacy-search-engines-and-other-sites",
+      "origin": "privacy",
+      "keywords": [
+        "search engines and other sites",
+        "search engines other",
+        "search engines",
+        "engines other",
+        "other sites",
+        "found",
+        "people",
+        "gaming",
+        "ranking",
+        "robots",
+        "txt",
+        "crawlers",
+        "points",
+        "llms",
+        "canonical",
+        "url",
+        "entry",
+        "html",
+        "cloaking",
+        "stuffing",
+        "doorway",
+        "hidden",
+        "expired-domain",
+        "tricks",
+        "auto-generated",
+        "schemes",
+        "paid",
+        "affiliate",
+        "automated",
+        "traffic",
+        "fake",
+        "engagement",
+        "visible",
+        "true",
+        "google",
+        "spam",
+        "developers",
+        "search",
+        "essentials",
+        "spam-policies",
+        "covers",
+        "other",
+        "engines",
+        "penalize",
+        "purpose"
+      ],
+      "replies": [
+        "I want to be found by the people I am for, without gaming the ranking. robots.txt is open to crawlers and points at the sitemap and llms.txt. Every page has one canonical URL and one sitemap entry."
+      ]
+    },
+    {
+      "id": "privacy-fact-checking",
+      "origin": "privacy",
+      "keywords": [
+        "fact-checking",
+        "claim",
+        "behind",
+        "metrics",
+        "benchmarks",
+        "numbers",
+        "such",
+        "hosting",
+        "source",
+        "quoted",
+        "summaries",
+        "row",
+        "cannot",
+        "silently",
+        "wrong",
+        "stale"
+      ],
+      "replies": [
+        "Every claim about work has evidence behind it: a repository, a page on this site, or a test. Numbers, such as hosting limits, are checked against the source and linked where they are quoted. Project summaries come from the same content as the project pages, so the row and the page cannot drift apart silently."
+      ]
+    },
+    {
+      "id": "privacy-your-choices",
+      "origin": "privacy",
+      "keywords": [
+        "your choices",
+        "block",
+        "storage",
+        "theme",
+        "follows",
+        "system",
+        "preference"
+      ],
+      "replies": [
+        "Block local storage and the site still works; the theme follows your system preference. Block scripts or use reader mode; every page is readable without JavaScript."
+      ]
     }
   ],
   "links": [
