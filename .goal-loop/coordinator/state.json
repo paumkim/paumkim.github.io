@@ -878,15 +878,18 @@
     },
     "privacy-policy-vocabulary": {
       "agent": "build",
-      "paths": "src/shared/prompt/knowledge.ts,tests/prompt-knowledge.test.ts",
+      "paths": "src/shared/prompt/knowledge.ts,tests/prompt-knowledge.test.ts,src/shared/prompt/generated-knowledge.ts,SPEC.md",
       "branch": "wt/privacy-policy-vocabulary",
       "worktree": "worktree/wt-privacy-policy-vocabulary",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T13:36:40Z",
-      "activityAt": "2026-12-15T13:36:40Z",
-      "activity": "claimed privacy-policy-vocabulary — ready for work",
+      "activityAt": "2026-12-15T14:04:32Z",
+      "activity": "submitted privacy-policy-vocabulary — awaiting merge",
       "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
-      "sessionAt": "2026-12-15T13:36:40Z"
+      "sessionAt": "2026-12-15T13:36:40Z",
+      "submittedAt": "2026-12-15T14:04:32Z",
+      "mergedAt": "2026-12-15T14:04:36Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
