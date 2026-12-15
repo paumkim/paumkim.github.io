@@ -4,11 +4,19 @@
  * The matcher is exact on purpose, but a reader types "emain" for "email" or
  * "githb" for "github" and the whole answer is lost to one letter. This module
  * corrects a token only when it is unknown to the vocabulary, at least four
- * letters long, and exactly one edit away (a substitution, a deletion, or an
- * adjacent transposition) from a known word. A known word is never touched, and
- * the first letter must match: one-edit pairs of real words ("where"/"here",
+ * letters long, and exactly one edit away (a missing, extra, wrong, or swapped
+ * letter) from a known word. A known word is never touched, and the first
+ * letter must match: one-edit pairs of real words ("where"/"here",
  * "much"/"such", "live"/"give") usually differ there, so a real word is not
  * rewritten into a different one.
+ *
+ * Two more guards keep a real word from being rewritten when the first letter
+ * agrees. At exactly four letters a wrong letter is not trusted, only a
+ * missing, extra, or swapped one: four-letter English is dense, so a
+ * one-substitution neighbor is often another real word ("life"/"live",
+ * "love"/"live", "hate"/"have"), while a swap is what a fast typo actually
+ * produces ("waht"). And the correction must be unambiguous: when two known
+ * words are equally close, the intended one is a guess, so neither is taken.
  *
  * Pure and small: the edit distance runs on short tokens, and the vocabulary
  * is built by the caller from the words it already matches on.
@@ -22,19 +30,31 @@ export function correctTypos(text: string, vocabulary: Iterable<string>): string
     .map((token) => {
       if (token.length < 4 || known.has(token) || !/^[a-z]+$/.test(token)) return token;
       let best: string | null = null;
-      let bestDistance = 2;
+      let ambiguous = false;
       for (const word of known) {
         if (word[0] !== token[0]) continue;
         if (Math.abs(word.length - token.length) > 1) continue;
-        const distance = editDistance(token, word);
-        if (distance < bestDistance) {
-          bestDistance = distance;
-          best = word;
+        if (token.length === 4 && isSubstitution(token, word)) continue;
+        if (editDistance(token, word) !== 1) continue;
+        if (best) {
+          ambiguous = true;
+          break;
         }
+        best = word;
       }
-      return best ?? token;
+      return !ambiguous && best ? best : token;
     })
     .join(' ');
+}
+
+/** True when a and b have the same length and differ at exactly one letter. */
+function isSubstitution(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let differing = 0;
+  for (let index = 0; index < a.length; index += 1) {
+    if (a[index] !== b[index]) differing += 1;
+  }
+  return differing === 1;
 }
 
 /** Optimal string alignment: Levenshtein plus one adjacent transposition. */
