@@ -190,7 +190,9 @@ content is hidden. Adding an event is one JSON entry.
   with a number ("i have 3 apples"), a date (2024-2025), or 24/7 is answered as
   before, even framed as a question ("what is 24/7"). Division by zero is
   reported, not crashed, and overflow is told apart from it: a result too large
-  for a number says so instead of blaming a zero divisor.
+  for a number says so instead of blaming a zero divisor, and a zero divisor
+  that yields NaN (0/0, 1%0) is still named a zero divisor. Number words scale
+  past a million (billion, trillion).
 - [x] Multi-operation answers show the working: the expression is reduced one
   real operation at a time ("2 * (3 + 4)" → "2 * 7" → "14"), in operation
   order, not a script written after the fact. A one-operation answer stays one
