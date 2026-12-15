@@ -1444,6 +1444,33 @@
       "submittedAt": "2026-12-15T21:54:28Z",
       "mergedAt": "2026-12-15T21:54:32Z",
       "mergedInto": "dev"
+    },
+    "ci-gateway": {
+      "agent": "build",
+      "paths": "workers/ci-gateway,.github/workflows/agent.yml,.github/workflows/deploy-workers.yml,package.json,tests/ci-gateway.test.ts,README.md",
+      "branch": "wt/ci-gateway",
+      "worktree": "worktree/wt-ci-gateway",
+      "status": "claimed",
+      "createdAt": "2026-12-15T22:01:10Z",
+      "activityAt": "2026-12-15T22:01:10Z",
+      "activity": "claimed ci-gateway — ready for work",
+      "session": "ses_d869283a2ffehtxKnPi9U1ET6W",
+      "sessionAt": "2026-12-15T22:01:10Z"
+    },
+    "single-part-keeps-answer": {
+      "agent": "build",
+      "paths": "src/shared/prompt/conversation.ts,tests/prompt-conversation.test.ts,SPEC.md",
+      "branch": "wt/single-part-keeps-answer",
+      "worktree": "worktree/wt-single-part-keeps-answer",
+      "status": "done",
+      "createdAt": "2026-12-15T22:03:01Z",
+      "activityAt": "2026-12-15T22:06:19Z",
+      "activity": "submitted single-part-keeps-answer — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T22:03:01Z",
+      "submittedAt": "2026-12-15T22:06:19Z",
+      "mergedAt": "2026-12-15T22:06:23Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
