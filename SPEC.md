@@ -173,7 +173,8 @@ content is hidden. Adding an event is one JSON entry.
 ## Acceptance criteria
 - [x] Home page answers who / what / how to reach (single column, responsive), states
   early-career positioning and availability, and offers starter work via email.
-- [x] Every internal link resolves; the contact address is a `mailto:` link.
+- [x] Every internal link resolves (checked by the postbuild guard); the contact
+  address is a `mailto:` link.
 - [x] Adding a markdown file to `content/projects/` adds a build/practice page with no
   layout change (goal-loop, Model Lab, and this site are listed).
 - [x] About, FAQ, and Responder copy match the early-career positioning; no placeholders,
@@ -350,7 +351,9 @@ Run in the `wt-prompt-page-scripts` worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (65 files).
 - [x] `npm run build` succeeds: 10 page(s) built, including `/about/` and `/faq/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
-  `check-sitemap: ok - 9 pages, sitemap, robots.txt and llms.txt agree`.
+  `check-sitemap: ok - 9 pages, sitemap, robots.txt, llms.txt and internal links agree`.
+  The guard also fails on a broken `href`/`src` in a built page, and on llms.txt
+  disagreeing with the build in either direction, under a project-site base too.
 - [x] `npm test` passes: 154 tests, 0 failures (the page script cases alongside
   the calculator steps, the Personal record age, salary, hourly, project, and
   Income CLI cases, conversation memory, generated knowledge, reply
