@@ -35,6 +35,25 @@ test('questions about the bar get an honest answer', () => {
   assert.match(result.text, /small script running in your browser/);
 });
 
+test('natural phrasings of a self question are answered honestly', () => {
+  for (const prompt of [
+    'are you real',
+    'are you alive',
+    'are you a machine',
+    'are you a computer',
+    'are you sentient',
+    'are you conscious',
+  ]) {
+    assert.match(smallTalk(prompt) ?? '', /not a person/, prompt);
+    assert.match(converse(prompt, [], options).text, /small script running in your browser/, prompt);
+  }
+  for (const prompt of ['do you have feelings', 'do you have emotions']) {
+    assert.match(smallTalk(prompt) ?? '', /no feelings/i, prompt);
+  }
+  // A prompt with another subject keeps it: "really" is not "real".
+  assert.equal(smallTalk('are you really open to work'), null);
+});
+
 test('a model question about the bar is a self report, not model-choice advice', () => {
   for (const prompt of [
     'what model are you?',
@@ -68,12 +87,17 @@ test('small talk only answers when the prompt is about the bar', () => {
     'can you help',
     'what can you do',
     'what do you know',
+    'what can i ask you',
+    'what can i ask here',
+    'what should i ask',
+    'what should i ask you',
     'how are you',
     'am i talking to a human',
     'is this a person',
   ]) {
     assert.notEqual(smallTalk(prompt), null, prompt);
   }
+  assert.equal(smallTalk('what can i ask you about goal-loop'), null);
   assert.match(converse('help me choose a model', [], options).text, /Script first|choose by task role/);
   assert.match(converse('how are you open to work', [], options).text, /junior automation role/);
   assert.match(converse('who is a person i can contact', [], options).text, /paukim\.portfolio@gmail\.com/);
