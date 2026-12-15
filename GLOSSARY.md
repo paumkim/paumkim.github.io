@@ -111,7 +111,7 @@ Do NOT call it: intent, syntax tree, NLU, part-of-speech tag
 Canonical: Procedural reply
 Do NOT call it: generative model, hallucination engine, template picker
 
-### A one-edit correction of an unknown prompt word against the vocabulary the matcher already knows
+### A one-edit correction of an unknown prompt word against the vocabulary the matcher already knows, never of a real English word
 Canonical: Typo repair
 Do NOT call it: spellcheck, autocorrect, fuzzy match
 

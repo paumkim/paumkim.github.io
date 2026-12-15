@@ -18,9 +18,20 @@
  * produces ("waht"). And the correction must be unambiguous: when two known
  * words are equally close, the intended one is a guess, so neither is taken.
  *
+ * The last guard is English itself: a token that is a real word is never
+ * rewritten, however close it sits to a site word. "status" is one edit from
+ * "states" and "county" from "country", but a reader who writes one meant it.
+ * The word list is generated (script/generate-typo-guard.mjs) and ships only
+ * the common English words that collide with the Prompt bar's vocabulary, so
+ * it follows the content as it grows without carrying a dictionary.
+ *
  * Pure and small: the edit distance runs on short tokens, and the vocabulary
  * is built by the caller from the words it already matches on.
  */
+
+import { realWords } from './generated-typo-guard.ts';
+
+const real = new Set(realWords);
 
 /** Correct the unknown tokens of an already-normalized prompt. */
 export function correctTypos(text: string, vocabulary: Iterable<string>): string {
@@ -29,6 +40,7 @@ export function correctTypos(text: string, vocabulary: Iterable<string>): string
     .split(' ')
     .map((token) => {
       if (token.length < 4 || known.has(token) || !/^[a-z]+$/.test(token)) return token;
+      if (real.has(token)) return token;
       let best: string | null = null;
       let ambiguous = false;
       for (const word of known) {
@@ -83,4 +95,29 @@ function editDistance(a: string, b: string): number {
     previous.splice(0, previous.length, ...current);
   }
   return previous[b.length];
+}
+
+/**
+ * The words in `english` that one-edit repair could rewrite into a word of
+ * `vocabulary`: same first letter, length within one, exactly one edit. This is
+ * the neighborhood rule `correctTypos` applies, shared with the guard
+ * generator (script/generate-typo-guard.mjs) so the shipped list cannot drift
+ * from the runtime. It is deliberately conservative: the four-letter and
+ * ambiguity refinements are left out, since guarding an extra word only means
+ * leaving it alone.
+ */
+export function englishGuard(english: Iterable<string>, vocabulary: Iterable<string>): string[] {
+  const targets = [...vocabulary];
+  const guarded = new Set<string>();
+  for (const word of english) {
+    if (word.length < 4 || !/^[a-z]+$/.test(word)) continue;
+    for (const target of targets) {
+      if (target[0] !== word[0]) continue;
+      if (Math.abs(target.length - word.length) > 1) continue;
+      if (editDistance(word, target) !== 1) continue;
+      guarded.add(word);
+      break;
+    }
+  }
+  return [...guarded].sort();
 }

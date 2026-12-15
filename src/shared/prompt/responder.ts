@@ -178,9 +178,10 @@ export interface IntentMatch {
 /**
  * Every word the matcher could see, for one-edit typo repair. Replies count
  * too: a word the site itself writes is a real word, so a same-first-letter
- * swap like "from"/"form" is never read as a typo.
+ * swap like "from"/"form" is never read as a typo. The guard generator builds
+ * the same set, so it is exported.
  */
-function vocabulary(list: Intent[]): Set<string> {
+export function vocabulary(list: Intent[]): Set<string> {
   const known = new Set<string>();
   const learn = (text: string) => {
     for (const token of normalize(text).split(' ')) {
