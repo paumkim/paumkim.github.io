@@ -45,6 +45,11 @@ Adding a project = adding a file. No layout edits.
   models, the lucid loop, current status, contact.
 - `/faq` short answers: who/what, experience, open to work, model-testing
   access, cost and model choice, contact. Plus a prefilled email link.
+- `/agents` how agents should read this site (plain HTML, sitemap, llms.txt),
+  what local docs is and its limits, and the published GitHub Pages limits and
+  what keeps the site within GitHub's terms. Linked from the footer.
+- `/llms.txt` a plain-text map for language models, generated at build time;
+  `robots.txt` points at it and at the sitemap.
 
 Global footer: a Prompt bar (with suggested prompts that fill the field but do
 not submit), GitHub, email.
@@ -107,7 +112,7 @@ Run in the early-career / Model Lab worktree for this revision:
 - [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints.
 - [x] `npm run build` succeeds: 8 static pages built (`/`, `/about/`, `/faq/`, `/work/`,
   `/work/goal-loop/`, `/work/model-lab/`, `/work/this-site/`, `/404.html`).
-- [x] `npm test` passes: 82 tests, 0 failures (conversation memory, generated
+- [x] `npm test` passes: 86 tests, 0 failures (conversation memory, generated
   knowledge pipeline, reply composition, links, and turn grouping alongside the
   Responder intents).
 - [x] `npm run check:boundaries` exits 0. Note: the script is still the starter no-op that

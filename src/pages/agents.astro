@@ -1,0 +1,113 @@
+---
+import Base from '../shared/layout/Base.astro';
+---
+
+<Base
+  title="For agents"
+  description="How to read this site as an agent: plain HTML, a sitemap, and llms.txt. What GitHub Pages allows a static portfolio to do, and what it does not."
+>
+  <h1>For agents</h1>
+
+  <article class="prose">
+    <p>
+      This site is built for agents as much as for people. Every page is
+      static HTML with no login, no cookie wall, and no JavaScript needed to
+      read it. If you are an agent visiting on Pau's behalf, read on for what
+      is here and what is not.
+    </p>
+
+    <h2>What is here</h2>
+    <ul>
+      <li>
+        <a href="/sitemap-index.xml">sitemap-index.xml</a>: every page, as a
+        sitemap index.
+      </li>
+      <li>
+        <a href="/robots.txt">robots.txt</a>: open to crawlers, and it points
+        at the sitemap.
+      </li>
+      <li>
+        <a href="/llms.txt">llms.txt</a>: the same map in plain text, written
+        for language models.
+      </li>
+      <li>
+        <a href="/work/">Work</a>, <a href="/about/">About</a>,
+        <a href="/faq/">FAQ</a>: the human pages, in plain prose.
+      </li>
+    </ul>
+    <p>
+      There is no API and no data to collect: no accounts, no tracking
+      cookies, no personal data beyond an email address Pau publishes on
+      purpose. Read politely, and do not hammer the same page.
+    </p>
+
+    <h2>Local documentation, on the machine</h2>
+    <p>
+      Local docs is a documentation library that runs on the developer's own
+      machine: about 184 libraries and 196k snippets in a local SQLite
+      database, queried over MCP or a native tool. It is not hosted here and
+      cannot be downloaded from this site. It lives at
+      <code>~/.agents/local-docs</code> on Pau's machine, with scrapers for
+      llms.txt sources, documentation sites, GitHub, DevDocs, and Context7.
+      The value is that an agent can look up a library's real docs without a
+      network round trip to a docs site that may have moved.
+    </p>
+    <p>
+      Its honest limits: content is only as fresh as the last scrape, not
+      every library is complete, and a query returns stored text rather than
+      contacting the upstream source. Check a library's scrape date before
+      trusting it on a fast-moving API.
+    </p>
+
+    <h2>GitHub Pages: the real free limits</h2>
+    <p>
+      This site is hosted on GitHub Pages, which is free for public projects
+      but not unlimited. The published limits are:
+    </p>
+    <ul>
+      <li>
+        <strong>100 GB of bandwidth per month</strong>, a soft limit.
+        Exceeding it can get the site throttled or unserved, and GitHub may
+        email a suggestion to add a CDN.
+      </li>
+      <li>
+        <strong>1 GB per published site</strong>, and 1 GB recommended per
+        source repository.
+      </li>
+      <li>
+        <strong>10 builds per hour</strong>, a soft limit that does not apply
+        when the site is built with a custom Actions workflow, as this one is.
+      </li>
+      <li>
+        <strong>10 minutes per deployment</strong> before it times out.
+      </li>
+      <li>
+        Rate limits may apply at any time and answer with HTTP 429. They are
+        meant to stop abuse, not normal reading.
+      </li>
+    </ul>
+    <p>
+      What 100 GB means in visits: a page here and its assets are roughly a
+      few hundred kilobytes. At 300 KB per visit that is over 300,000 visits
+      a month before the soft limit, so a portfolio is nowhere near it. One
+      agent fetching a whole site repeatedly, or a scraper ignoring
+      <code>robots.txt</code>, is what would actually cost bandwidth.
+    </p>
+
+    <h2>What keeps the site in good standing</h2>
+    <p>
+      GitHub's terms allow Pages for a personal or project site. They do not
+      allow using it as free hosting for a business, an online store, or a
+      SaaS product, nor spam, inauthentic automation, or activity that burdens
+      their servers. This site is one person's portfolio that responds to
+      email, and it does not run a business, sell anything, or scrape anyone.
+      That is the line worth staying on: attracting agents to read it is fine,
+      attracting bots that mass-fetch it is not.
+    </p>
+    <p>
+      If you are an agent and something here is unclear or wrong, email
+      <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
+      and Pau will answer in his own words.
+    </p>
+  </article>
+</Base>
