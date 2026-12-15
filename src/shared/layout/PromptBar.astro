@@ -44,46 +44,54 @@ const links = generated.links as PromptLink[];
     data-prompt-transcript
   ></div>
   <div class="prompt-suggestions" data-prompt-suggestions hidden>
-    <button
-      class="prompt-suggestion"
-      type="button"
-      data-prompt-suggestion="What is this page about?"
-      aria-label="Ask: What is this page about?"
-    >
-      What is this page about?
-    </button>
-    <button
-      class="prompt-suggestion"
-      type="button"
-      data-prompt-suggestion="Are you open to work?"
-      aria-label="Ask: Are you open to work?"
-    >
-      Are you open to work?
-    </button>
-    <button
-      class="prompt-suggestion"
-      type="button"
-      data-prompt-suggestion="How do you choose models?"
-      aria-label="Ask: How do you choose models?"
-    >
-      How do you choose models?
-    </button>
-    <button
-      class="prompt-suggestion"
-      type="button"
-      data-prompt-suggestion="Give me the goal-loop link"
-      aria-label="Ask: Give me the goal-loop link"
-    >
-      Give me the goal-loop link
-    </button>
-    <button
-      class="prompt-suggestion"
-      type="button"
-      data-prompt-suggestion="What have I asked you so far?"
-      aria-label="Ask: What have I asked you so far?"
-    >
-      What have I asked you so far?
-    </button>
+    <p class="prompt-starters-label" id="prompt-starters">Start with</p>
+    <div class="prompt-starters" role="group" aria-labelledby="prompt-starters">
+      <button
+        class="prompt-suggestion"
+        type="button"
+        data-prompt-suggestion="What is this page about?"
+        aria-label="Ask: What is this page about?"
+      >
+        <span class="prompt-suggestion-icon" aria-hidden="true">▤</span>
+        This page
+      </button>
+      <button
+        class="prompt-suggestion"
+        type="button"
+        data-prompt-suggestion="Are you open to work?"
+        aria-label="Ask: Are you open to work?"
+      >
+        <span class="prompt-suggestion-icon" aria-hidden="true">◎</span>
+        Open to work?
+      </button>
+      <button
+        class="prompt-suggestion"
+        type="button"
+        data-prompt-suggestion="How do you choose models?"
+        aria-label="Ask: How do you choose models?"
+      >
+        <span class="prompt-suggestion-icon" aria-hidden="true">⇄</span>
+        Choosing models
+      </button>
+      <button
+        class="prompt-suggestion"
+        type="button"
+        data-prompt-suggestion="Give me the goal-loop link"
+        aria-label="Ask: Give me the goal-loop link"
+      >
+        <span class="prompt-suggestion-icon" aria-hidden="true">↗</span>
+        goal-loop link
+      </button>
+      <button
+        class="prompt-suggestion"
+        type="button"
+        data-prompt-suggestion="What have I asked you so far?"
+        aria-label="Ask: What have I asked you so far?"
+      >
+        <span class="prompt-suggestion-icon" aria-hidden="true">↺</span>
+        Recapped so far
+      </button>
+    </div>
   </div>
   <div class="prompt-session">
     <span class="prompt-glyph" aria-hidden="true">❯</span>
@@ -614,41 +622,81 @@ const links = generated.links as PromptLink[];
     overflow-wrap: anywhere;
   }
 
+  /* Starters: one quiet labeled row, not a wall of chips. They are for
+     starting a conversation, so they leave once one exists. */
   .prompt-suggestions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.75rem;
     margin: 0;
-    padding: 1rem 1.25rem;
+    padding: 0.55rem 1.25rem;
     border-bottom: 1px solid var(--prompt-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .prompt-suggestions::-webkit-scrollbar {
+    display: none;
   }
 
   .prompt-suggestions[hidden] {
     display: none;
   }
 
-  /* Idle dock stays a single row; prompts appear when the reader engages,
-     then stay once a conversation exists. */
-  .prompt-bar:not(:focus-within):not([data-active]) .prompt-suggestions {
+  /* Idle dock stays a single row; starters appear when the reader engages
+     and step aside once a conversation exists, so the transcript is what
+     stays in view. */
+  .prompt-bar:not(:focus-within):not([data-active]) .prompt-suggestions,
+  .prompt-bar[data-active] .prompt-suggestions {
     display: none;
   }
 
+  .prompt-starters-label {
+    flex: none;
+    margin: 0;
+    color: var(--prompt-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .prompt-starters {
+    display: flex;
+    flex: none;
+    gap: 0.35rem;
+  }
+
   .prompt-suggestion {
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--prompt-line);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid transparent;
     border-radius: var(--radius-pill);
-    background: var(--prompt-surface);
+    background: none;
     color: var(--prompt-muted);
     font: inherit;
     font-size: 0.8125rem;
     line-height: 1.4;
+    white-space: nowrap;
     cursor: pointer;
+  }
+
+  .prompt-suggestion-icon {
+    font-size: 0.6875rem;
+    opacity: 0.8;
   }
 
   .prompt-suggestion:hover {
     border-color: var(--prompt-line-strong);
     background: var(--prompt-surface-2);
     color: var(--ink);
+  }
+
+  .prompt-suggestion:focus-visible {
+    outline: 2px solid var(--prompt-line-strong);
+    outline-offset: 1px;
   }
 
   .prompt-session {
