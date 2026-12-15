@@ -35,6 +35,26 @@ test('questions about the bar get an honest answer', () => {
   assert.match(result.text, /small script running in your browser/);
 });
 
+test('a model question about the bar is a self report, not model-choice advice', () => {
+  for (const prompt of [
+    'what model are you?',
+    'which model are you',
+    'what model do you use',
+    'do you use a model',
+    'what are you',
+    'are you a language model',
+  ]) {
+    assert.match(smallTalk(prompt) ?? '', /not a person/, prompt);
+    assert.match(converse(prompt, [], options).text, /small script running in your browser/, prompt);
+  }
+});
+
+test('model-choice questions about the work stay work answers', () => {
+  assert.equal(smallTalk('how do you choose models?'), null);
+  assert.equal(smallTalk('what are you working on?'), null);
+  assert.match(converse('how do you choose models?', [], options).text, /Script first|choose by task role/);
+});
+
 test('a thin match keeps its answer but offers a rephrase', () => {
   const text = composeReply('zzz', 'Some reply.', { confident: false });
   assert.match(text, /^Some reply\. If that missed, name a project/);
