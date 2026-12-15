@@ -219,6 +219,22 @@ content is hidden. Adding an event is one JSON entry.
 - [x] "Give me that link" resolves against the most recent topic even when an unrelated
   turn ("what time is it?") came after it.
 
+## Procedural reply
+- [x] A confident reply is assembled in layers (`src/shared/prompt/procedural.ts`)
+  from a seeded chooser: the matched fact, a frame that continues the transcript
+  (after a fallback, or on the same subject), and at most one supporting sentence
+  from the same intent's facts. The seed is the prompt, the fact, and the earlier
+  prompts, so the same conversation assembles the same reply and a different one
+  reshapes the wording.
+- [x] Assembly is a placement check, not free generation: every word of the
+  assembled reply must exist in its palette (the intent's facts, the surface
+  templates, the prompt, real topic titles, the email). A line that fails the
+  check is rejected, the plain fact is returned, and the rejection stays in the
+  Trace.
+- [x] Support is only added to a one-sentence fact, and only when the sentence adds
+  at least three words the fact did not have: a reply grows by one sentence, never
+  into a lecture. A thin match is never decorated; it keeps the fact and the hedge.
+
 ## Personal record
 - [x] Structured facts live in `content/record.json` (the `record` collection, loaded
   with `file()`). Only the display name and residence are published; birth date,

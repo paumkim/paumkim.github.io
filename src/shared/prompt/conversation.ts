@@ -30,6 +30,7 @@ import {
 } from './memory.ts';
 import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, smallTalk } from './compose.ts';
+import { assembleReply } from './procedural.ts';
 import { questionParts } from './shape.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
@@ -355,15 +356,35 @@ function decide(
     (result.match?.score ?? CONFIDENT_SCORE) >= CONFIDENT_SCORE;
   if (!confident) record('Hedged the reply', 'the match was thin');
 
+  // A confident answer is assembled in layers (a frame from the transcript,
+  // the fact, one supporting sentence) and checked against its palette. A
+  // thin match keeps the plain fact and the hedge: decoration would overclaim.
+  const assembled = confident
+    ? assembleReply({
+        prompt: text,
+        reply: result.text,
+        replies:
+          [...intents, ...(options.intents ?? [])].find((entry) => entry.id === result.match?.id)
+            ?.replies ?? [result.text],
+        turns,
+        topics,
+        email: options.email,
+      })
+    : null;
+  if (assembled && assembled.moves.length > 1) {
+    record('Assembled the reply', assembled.moves.join(' → '));
+  }
+  const body = assembled?.text ?? result.text;
+
   const topic = projectMatch(text, options.topics ?? []);
   if (topic) {
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
       record('Attached the project page', page.url);
-      return { ...result, text: compose(result.text, confident), href: page.url };
+      return { ...result, text: compose(body, confident), href: page.url };
     }
   }
-  return { ...result, text: compose(result.text, confident) };
+  return { ...result, text: compose(body, confident) };
 }
 
 /**
