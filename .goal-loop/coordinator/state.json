@@ -365,6 +365,21 @@
       "submittedAt": "2026-12-15T03:26:52Z",
       "mergedAt": "2026-12-15T03:26:56Z",
       "mergedInto": "dev"
+    },
+    "prompt-thought-block": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,src/shared/layout,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-thought-block",
+      "worktree": "worktree/wt-prompt-thought-block",
+      "status": "done",
+      "createdAt": "2026-12-15T03:46:21Z",
+      "activityAt": "2026-12-15T04:01:19Z",
+      "activity": "submitted prompt-thought-block — awaiting merge",
+      "session": "ses_d8c840796ffeFPiuxTeS0mhFO2",
+      "sessionAt": "2026-12-15T03:46:21Z",
+      "submittedAt": "2026-12-15T04:01:19Z",
+      "mergedAt": "2026-12-15T04:01:22Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
