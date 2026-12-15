@@ -1534,6 +1534,38 @@
       "submittedAt": "2026-12-15T23:13:56Z",
       "mergedAt": "2026-12-15T23:14:01Z",
       "mergedInto": "dev"
+    },
+    "zomi-curation": {
+      "agent": "build",
+      "paths": "script/**,tests/**,package.json,.gitignore,GLOSSARY.md,docs/adr",
+      "branch": "wt/zomi-curation",
+      "worktree": "worktree/wt-zomi-curation",
+      "status": "claimed",
+      "createdAt": "2026-12-15T23:24:37Z",
+      "activityAt": "2026-12-15T23:24:37Z",
+      "activity": "claimed zomi-curation — ready for work",
+      "session": "ses_d84047501ffeA8Try66Lc9Covf",
+      "sessionAt": "2026-12-15T23:24:37Z"
+    },
+    "prompt-tool-questions": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/theme.ts,src/shared/prompt/play.ts,tests/prompt-theme-request.test.ts,tests/prompt-play.test.ts",
+      "branch": "wt/prompt-tool-questions",
+      "worktree": "worktree/wt-prompt-tool-questions",
+      "status": "done",
+      "createdAt": "2026-12-15T23:35:15Z",
+      "activityAt": "2026-12-15T23:40:51Z",
+      "activity": "submitted prompt-tool-questions — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-15T23:35:15Z",
+      "forcedOverlapWith": [
+        "zomi-curation"
+      ],
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T23:35:16Z",
+      "submittedAt": "2026-12-15T23:40:51Z",
+      "mergedAt": "2026-12-15T23:40:55Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
