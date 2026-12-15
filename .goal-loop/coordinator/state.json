@@ -1369,6 +1369,21 @@
       "submittedAt": "2026-12-15T21:02:46Z",
       "mergedAt": "2026-12-15T21:02:49Z",
       "mergedInto": "dev"
+    },
+    "prompt-inflected-words": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests,SPEC.md,content/privacy.md",
+      "branch": "wt/prompt-inflected-words",
+      "worktree": "worktree/wt-prompt-inflected-words",
+      "status": "done",
+      "createdAt": "2026-12-15T21:08:17Z",
+      "activityAt": "2026-12-15T21:13:12Z",
+      "activity": "submitted prompt-inflected-words — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T21:08:17Z",
+      "submittedAt": "2026-12-15T21:13:12Z",
+      "mergedAt": "2026-12-15T21:13:15Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
