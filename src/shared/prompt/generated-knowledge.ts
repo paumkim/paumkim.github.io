@@ -378,7 +378,8 @@ export const generated: GeneratedKnowledge = {
       "id": "privacy-email",
       "origin": "privacy",
       "keywords": [
-        "with my email"
+        "with my email",
+        "my email"
       ],
       "replies": [
         "If you write to me, I receive your address and your message, and I use them only to reply."

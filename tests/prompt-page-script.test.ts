@@ -39,6 +39,8 @@ test('the record script recites only what the record publishes', () => {
   assert.match(unknown?.text ?? '', /does not publish a birth date/);
   assert.doesNotMatch(unknown?.text ?? '', /years old/);
   assert.match(matchScript('where does pau live', { path: '/about/', lines: published })?.text ?? '', /United States/);
+  // "live" alone no longer claims a site-status question for the residence.
+  assert.equal(matchScript('is the site live', { path: '/about/', lines: published }), null);
 
   const full = recordLines({
     fullName: 'Pau Kim',

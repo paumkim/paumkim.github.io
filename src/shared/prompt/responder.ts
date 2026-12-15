@@ -130,8 +130,10 @@ export const intents: Intent[] = [
   {
     id: 'this-site',
     // "deployed" is the reader's word for where the site runs; the reply
-    // names both hosts, so the deployment words belong to it.
-    keywords: ['site', 'website', 'built this', 'astro', 'how did you make', 'deploy', 'deployed', 'deployment'],
+    // names both hosts, so the deployment words belong to it. "live" alone is
+    // the residence intent's word, so the status question keeps its two-word
+    // phrase ("site live") and outranks it.
+    keywords: ['site', 'website', 'site live', 'live site', 'built this', 'astro', 'how did you make', 'deploy', 'deployed', 'deployment'],
     replies: [
       'This site is static Astro served from Cloudflare Workers, with GitHub Pages as the fallback: content collections for projects, a light and dark theme, and this prompt bar. No backend, so every answer here comes from a fixed script.',
     ],
