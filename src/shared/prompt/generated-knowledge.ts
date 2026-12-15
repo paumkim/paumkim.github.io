@@ -150,13 +150,17 @@ export const generated: GeneratedKnowledge = {
         "where do you live",
         "where are you based",
         "where are you located",
+        "where are you from",
         "location",
         "located",
         "live",
         "lives",
         "based",
         "residence",
-        "country"
+        "country",
+        "united",
+        "states",
+        "america"
       ],
       "replies": [
         "Pau Kim lives in United States of America."

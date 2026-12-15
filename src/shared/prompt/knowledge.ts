@@ -234,7 +234,7 @@ export interface RawRecord {
  * theme value lives in the browser" cannot answer "where do you live".
  */
 const LOCATION_WORDS = [
-  'where do you live', 'where are you based', 'where are you located',
+  'where do you live', 'where are you based', 'where are you located', 'where are you from',
   'location', 'located', 'live', 'lives', 'based', 'residence', 'country',
 ];
 
@@ -249,7 +249,9 @@ export function recordIntents(record: RawRecord): GeneratedIntent[] {
     {
       id: 'record-location',
       origin: 'record',
-      keywords: LOCATION_WORDS,
+      // The place's own words too, so naming the country ("united states")
+      // finds the same answer as asking where.
+      keywords: [...LOCATION_WORDS, ...words(record.livesIn)],
       replies: [`Pau Kim lives in ${record.livesIn}.`],
     },
   ];

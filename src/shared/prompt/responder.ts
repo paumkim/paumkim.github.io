@@ -175,15 +175,21 @@ export interface IntentMatch {
   phrase: boolean;
 }
 
-/** Every word the matcher could see, for one-edit typo repair. */
+/**
+ * Every word the matcher could see, for one-edit typo repair. Replies count
+ * too: a word the site itself writes is a real word, so a same-first-letter
+ * swap like "from"/"form" is never read as a typo.
+ */
 function vocabulary(list: Intent[]): Set<string> {
   const known = new Set<string>();
-  for (const intent of list) {
-    for (const keyword of intent.keywords) {
-      for (const token of normalize(keyword).split(' ')) {
-        if (token.length >= 4) known.add(token);
-      }
+  const learn = (text: string) => {
+    for (const token of normalize(text).split(' ')) {
+      if (token.length >= 4) known.add(token);
     }
+  };
+  for (const intent of list) {
+    for (const keyword of intent.keywords) learn(keyword);
+    for (const reply of intent.replies) learn(reply);
   }
   return known;
 }

@@ -181,9 +181,16 @@ test('privacy answers words the page uses that nothing else routes on', () => {
 
 test('a published residence answers location questions, not privacy', () => {
   // The record is the source for where Pau lives; the privacy page's "the
-  // theme value lives in the browser" must never answer it.
+  // theme value lives in the browser" must never answer it. "where are you
+  // from" is one same-first-letter swap from the privacy page's "form", and a
+  // word the site itself writes is not a typo; naming the country is the same
+  // question as asking where.
   const knowledge = generateKnowledge(content());
-  for (const prompt of ['where do you live', 'where are you based', 'where are you located']) {
+  const prompts = [
+    'where do you live', 'where are you based', 'where are you located',
+    'where are you from', 'are you in the united states', 'what country do you live in',
+  ];
+  for (const prompt of prompts) {
     const result = answer(prompt, knowledge);
     assert.equal(result.fallback, false, prompt);
     assert.equal(result.match?.id, 'record-location', prompt);
