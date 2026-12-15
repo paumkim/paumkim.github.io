@@ -6,6 +6,7 @@
  * strings; the bar renders them as text.
  */
 
+import { slugWords } from './memory.ts';
 import { correctTypos } from './typo.ts';
 
 export interface Intent {
@@ -163,7 +164,8 @@ function normalize(text: string): string {
 }
 
 function words(text: string): string[] {
-  return normalize(text)
+  // A slug reads as its words: "model-lab" offers "model" and "lab".
+  return slugWords(text)
     .split(' ')
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
 }

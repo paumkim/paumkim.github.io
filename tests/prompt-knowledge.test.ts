@@ -114,6 +114,17 @@ test('topic matching attributes a prompt to a project', () => {
   assert.equal(projectMatch('what is the airspeed of a swallow', generated.topics), null);
 });
 
+test('a project slug reads as its words', () => {
+  // The URL slug is the project's own name: "model-lab" must reach the
+  // Model Lab answer, not the model-choice one.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['what is model-lab', 'tell me about model-lab']) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.match?.id, 'project-model-lab', prompt);
+  }
+  assert.equal(projectMatch('model-lab', generated.topics)?.slug, 'model-lab');
+});
+
 test('every page the layout links can be handed back by name', () => {
   // The footer and nav link these pages; a link request for one must find the
   // catalog entry, not fall back to email. The layout's hrefs are the list.

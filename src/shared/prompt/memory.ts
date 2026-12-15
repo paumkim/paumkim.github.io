@@ -41,6 +41,15 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/**
+ * A slug reads as its words: "model-lab" is "model lab". Matching a name or a
+ * phrase built from the words of a project slug must not depend on whether the
+ * prompt kept the hyphen.
+ */
+export function slugWords(text: string): string {
+  return normalize(text).replace(/-+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export function isRecall(prompt: string): boolean {
   return RECALL.test(normalize(prompt));
 }

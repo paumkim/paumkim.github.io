@@ -31,6 +31,7 @@ export const generated: GeneratedKnowledge = {
       "origin": "project/model-lab",
       "keywords": [
         "model lab",
+        "model-lab",
         "model",
         "lab",
         "many",
@@ -50,6 +51,7 @@ export const generated: GeneratedKnowledge = {
       "origin": "project/this-site",
       "keywords": [
         "this site",
+        "this-site",
         "this",
         "site",
         "zero-backend",
