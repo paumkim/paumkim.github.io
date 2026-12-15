@@ -725,6 +725,21 @@
       "submittedAt": "2026-12-15T09:03:28Z",
       "mergedAt": "2026-12-15T09:03:34Z",
       "mergedInto": "dev"
+    },
+    "prompt-link-catalog": {
+      "agent": "build",
+      "paths": "src/shared/prompt,tests",
+      "branch": "wt/prompt-link-catalog",
+      "worktree": "worktree/wt-prompt-link-catalog",
+      "status": "done",
+      "createdAt": "2026-12-15T09:26:14Z",
+      "activityAt": "2026-12-15T09:28:26Z",
+      "activity": "submitted prompt-link-catalog — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-15T09:26:14Z",
+      "submittedAt": "2026-12-15T09:28:26Z",
+      "mergedAt": "2026-12-15T09:28:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
