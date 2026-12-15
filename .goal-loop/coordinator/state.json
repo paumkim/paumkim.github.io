@@ -955,12 +955,15 @@
       "paths": "src/shared/prompt/memory.ts,src/shared/prompt/conversation.ts,tests/prompt-memory.test.ts,tests/prompt-conversation.test.ts",
       "branch": "wt/ordinal-recall",
       "worktree": "worktree/wt-ordinal-recall",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-15T14:44:34Z",
-      "activityAt": "2026-12-15T14:44:34Z",
-      "activity": "claimed ordinal-recall — ready for work",
+      "activityAt": "2026-12-15T14:48:48Z",
+      "activity": "submitted ordinal-recall — awaiting merge",
       "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
-      "sessionAt": "2026-12-15T14:44:34Z"
+      "sessionAt": "2026-12-15T14:44:34Z",
+      "submittedAt": "2026-12-15T14:48:48Z",
+      "mergedAt": "2026-12-15T14:48:51Z",
+      "mergedInto": "dev"
     },
     "readme-hosting-roles": {
       "agent": "build",
