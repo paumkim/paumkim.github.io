@@ -175,7 +175,8 @@ export const generated: GeneratedKnowledge = {
         "privacy",
         "privacy policy",
         "policies",
-        "newsletter"
+        "newsletter",
+        "mailing list"
       ],
       "replies": [
         "This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
@@ -202,8 +203,6 @@ export const generated: GeneratedKnowledge = {
         "primary",
         "copy",
         "fallback",
-        "web",
-        "server",
         "host",
         "processes",
         "request",
@@ -233,7 +232,6 @@ export const generated: GeneratedKnowledge = {
         "key",
         "network",
         "write",
-        "list",
         "accounts",
         "forms",
         "payments",
@@ -320,7 +318,6 @@ export const generated: GeneratedKnowledge = {
         "search",
         "essentials",
         "spam-policies",
-        "list",
         "engines",
         "penalize"
       ],

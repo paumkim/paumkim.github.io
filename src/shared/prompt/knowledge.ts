@@ -166,12 +166,12 @@ const EARLIER_MATCHERS = [
 const GENERIC_PROSE = new Set([
   'again', 'against', 'also', 'any', 'anyone', 'anywhere', 'apart', 'behind',
   'changes', 'come', 'comes', 'covers', 'each', 'else', 'even', 'every',
-  'fixed', 'found', 'get', 'here', 'into', 'just', 'like', 'line', 'mean',
-  'means', 'message', 'never', 'new', 'one', 'ones', 'only', 'other', 'others',
-  'over', 'own', 'people', 'per', 'personal', 'personally', 'purpose', 'quiet',
-  'receive', 'reply', 'same', 'say', 'says', 'sent', 'side', 'small',
-  'something', 'stays', 'still', 'such', 'true', 'type', 'under', 'value',
-  'via', 'want', 'without', 'wrong',
+  'fixed', 'found', 'get', 'here', 'into', 'just', 'like', 'line', 'list',
+  'mean', 'means', 'message', 'never', 'new', 'one', 'ones', 'only', 'other',
+  'others', 'over', 'own', 'people', 'per', 'personal', 'personally', 'purpose',
+  'quiet', 'receive', 'reply', 'same', 'say', 'says', 'sent', 'server', 'side',
+  'small', 'something', 'stays', 'still', 'such', 'true', 'type', 'under',
+  'value', 'via', 'want', 'web', 'without', 'wrong',
 ]);
 
 /**
@@ -238,9 +238,10 @@ export function privacyIntents(
   intents.unshift({
     id: 'privacy',
     origin: 'privacy',
-    // "newsletter" is the reader's word for the mailing list the page says it
-    // does not keep; the page's own prose supplies the rest of the keywords.
-    keywords: ['privacy', 'privacy policy', 'policies', 'newsletter'],
+    // "newsletter" and "mailing list" are the reader's words for the list the
+    // page says it does not keep; the page's own prose supplies the rest of
+    // the keywords.
+    keywords: ['privacy', 'privacy policy', 'policies', 'newsletter', 'mailing list'],
     replies: [[firstSentence(body(source), 400), ...facts.slice(0, 2)].join(' ')],
   });
 
