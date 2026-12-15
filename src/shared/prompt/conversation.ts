@@ -121,8 +121,47 @@ function decide(
   const parts = questionParts(text);
   if (parts.length > 1) {
     const now = options.now ?? new Date();
+    // A part that asks for a tool ("use dark mode and who are you") is
+    // answered by that tool, not by a keyword coincidence; one tool per reply
+    // can be applied, so a later request is told how instead.
+    let tool: PromptTool | PlayTool | undefined;
     const answered = parts
       .map((part) => {
+        const theme = themeRequest(part);
+        if (theme) {
+          const next = resolveTheme(theme, options.theme);
+          if (!tool) {
+            tool = { name: 'theme', theme: next };
+            record('Recognized a theme request', `${options.theme ?? 'unknown'} → ${next}`);
+            return {
+              id: 'theme',
+              text: options.theme === next ? `It is already ${next} mode.` : `Switched to ${next} mode.`,
+            };
+          }
+          return {
+            id: 'theme-guidance',
+            text: themeGuidance(part, options.theme) ?? 'Use the toggle in the header to switch it.',
+          };
+        }
+        const aboutTheme = themeGuidance(part, options.theme);
+        if (aboutTheme) return { id: 'theme-guidance', text: aboutTheme };
+        const play = playRequest(part);
+        if (play) {
+          if (!tool) {
+            tool = { name: 'play', effect: play };
+            record('Recognized a page play', play);
+            return { id: 'play', text: playReply(play, options.reducedMotion) };
+          }
+          return {
+            id: 'play-guidance',
+            text: playGuidance(part) ?? 'Say it on its own to play it.',
+          };
+        }
+        const aboutPlay = playGuidance(part);
+        if (aboutPlay) return { id: 'play-guidance', text: aboutPlay };
+        // Clearing mid-answer would delete the answer itself: only a whole
+        // prompt that is a clear request clears.
+        if (clearRequest(part)) return null;
         if (isHereQuestion(part) && options.page) {
           return { id: 'page', text: hereAnswer(options.page) };
         }
@@ -161,7 +200,11 @@ function decide(
       const finished = distinct.map((entry) =>
         /[.?!]$/.test(entry.text.trim()) ? entry.text.trim() : `${entry.text.trim()}.`,
       );
-      return { fallback: false, text: compose(finished.join(' ')) };
+      return {
+        fallback: false,
+        text: compose(finished.join(' ')),
+        ...(tool ? { tool } : {}),
+      };
     }
   }
 

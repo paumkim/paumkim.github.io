@@ -186,6 +186,51 @@ test('a steps request inside a multi-part prompt keeps its working', () => {
   assert.match(result.text, /3 \+ 3 = 6/);
 });
 
+test('a theme request inside a multi-part prompt is applied, not searched', () => {
+  const result = converse('use dark mode and who are you', [], { links });
+  assert.deepEqual(result.tool, { name: 'theme', theme: 'dark' });
+  assert.match(result.text, /Switched to dark mode/);
+  assert.match(result.text, /Pau Kim/);
+  assert.doesNotMatch(result.text, /Many models tested/);
+});
+
+test('a theme request that changes nothing says so, and still answers the rest', () => {
+  const result = converse('use dark mode and who are you', [], { links, theme: 'dark' });
+  assert.deepEqual(result.tool, { name: 'theme', theme: 'dark' });
+  assert.match(result.text, /already dark mode/);
+  assert.match(result.text, /Pau Kim/);
+});
+
+test('a page play inside a multi-part prompt still plays', () => {
+  const result = converse('tilt and who are you', [], { links });
+  assert.deepEqual(result.tool, { name: 'play', effect: 'tilt' });
+  assert.match(result.text, /Tilted the page/);
+  assert.match(result.text, /Pau Kim/);
+});
+
+test('one tool per reply: a second request is told how instead of claimed', () => {
+  const result = converse('use dark mode and use light mode', [], { links });
+  assert.deepEqual(result.tool, { name: 'theme', theme: 'dark' });
+  assert.match(result.text, /Switched to dark mode/);
+  assert.match(result.text, /toggle in the header/);
+  assert.doesNotMatch(result.text, /Switched to light mode/);
+});
+
+test('a theme mention in a multi-part prompt gets guidance, not a keyword coincidence', () => {
+  const result = converse('what is dark mode and who are you', [], { links });
+  assert.equal(result.tool, undefined);
+  assert.match(result.text, /toggle in the header/);
+  assert.match(result.text, /Pau Kim/);
+  assert.doesNotMatch(result.text, /Many models tested/);
+});
+
+test('a clear part never clears in the middle of a multi-part answer', () => {
+  const result = converse('clear and who are you', [], { links });
+  assert.equal(result.tool, undefined);
+  assert.match(result.text, /Pau Kim/);
+  assert.doesNotMatch(result.text, /cookies/);
+});
+
 test('the same prompt again is answered another way when it can be', () => {
   const first = converse('who are you', [], { links });
   const history: Turn[] = [

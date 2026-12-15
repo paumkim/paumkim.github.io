@@ -107,7 +107,9 @@ content is hidden. Adding an event is one JSON entry.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say
-  different things, and the same
+  different things, a part that asks for the theme or a page play is answered by that
+  tool (one tool per reply; a second request is told how, and a clear part never clears
+  mid-answer), and the same
   prompt asked twice is answered another way from the same intent when it can be. A
   one-letter typo is repaired against the words the matcher already knows, so “emain”
   still reaches email and a known word is never rewritten; a common English word is
@@ -234,7 +236,10 @@ content is hidden. Adding an event is one JSON entry.
   "plus" is arithmetic before it is a conjunction, so it separates only when no
   stronger separator already did). A part that matches nothing
   is left out, never padded with a fallback, and each part stays whole, so nothing is
-  invented to join them; a steps request inside a part keeps its working.
+  invented to join them; a steps request inside a part keeps its working. A part that
+  asks for the theme or a page play is answered by that tool, not by a keyword
+  coincidence: one tool per reply is applied, a second request gets guidance instead,
+  and a clear part never clears the transcript mid-answer.
 - [x] The same prompt asked twice gets another reply from the same intent when one
   exists, prefixed "More on that:"; the variation stays as grounded as the first answer.
 - [x] A fallback echoes the subject it could not answer (when the prompt has one) and
