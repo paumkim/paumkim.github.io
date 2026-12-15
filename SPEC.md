@@ -229,7 +229,10 @@ content is hidden. Adding an event is one JSON entry.
 - [x] "Give me that link" resolves against the most recent topic even when an unrelated
   turn ("what time is it?") came after it. Only a request with no subject of its own
   borrows the earlier topic: a named request ("where is my data stored") keeps its own
-  words, so a previous project turn cannot hijack it.
+  words, so a previous project turn cannot hijack it, however many turns precede it.
+- [x] A named link request that finds no link is still a question: when the site
+  content answers it confidently, that answer is given; otherwise the honest
+  missing-link reply stands.
 - [x] Typo repair (`src/shared/prompt/typo.ts`) corrects only an unknown lowercase token
   of four letters or more that is one edit (including an adjacent swap) from a word the
   matcher already knows. A known word is never rewritten.

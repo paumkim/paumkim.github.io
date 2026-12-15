@@ -304,7 +304,9 @@ function decide(
     // words, so an unrelated previous turn cannot hijack the name.
     const bare = contentWords(text).every((word) => ['link', 'links', 'url', 'href'].includes(word));
     let link = bare ? findLink(text, links, lastPrompt) : findLink(text, links);
-    if (!link && turns.length > 1) {
+    // Only a bare request borrows an earlier topic; a named one keeps its own
+    // words even when the transcript has more turns to borrow from.
+    if (!link && bare && turns.length > 1) {
       const earlier = recentTopicPrompt(turns.slice(0, -1), options.topics ?? []);
       if (earlier) link = findLink(text, links, earlier);
     }
@@ -317,10 +319,20 @@ function decide(
       };
     }
     record('Looked for a link', 'none matched');
-    return {
-      fallback: true,
-      text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
-    };
+    // A named request is still a question: when the site content answers it
+    // clearly ("where is my data stored"), fall through to that answer. A
+    // bare request, or a weak match, keeps the honest missing-link reply.
+    const named = bare ? null : answer(text, options);
+    const answered =
+      named !== null &&
+      !named.fallback &&
+      ((named.match?.phrase ?? false) || (named.match?.score ?? 0) >= CONFIDENT_SCORE);
+    if (!answered) {
+      return {
+        fallback: true,
+        text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
+      };
+    }
   }
 
   // "Why?" / "Tell me more" borrows the previous question, then falls back
