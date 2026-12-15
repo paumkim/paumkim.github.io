@@ -73,7 +73,10 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
   lines.push({
     id: 'lives-in',
     origin: 'record',
-    keywords: ['where does he live', 'where do you live', 'live', 'lives', 'located', 'country'],
+    // "live" alone is too weak: "is the site live" is a status question, not
+    // a residence one. The phrases keep the location asks, and the responder's
+    // record intent still answers a bare "where does <name> live".
+    keywords: ['where does he live', 'where do you live', 'where does', 'live in', 'lives in', 'located', 'country'],
     text: `Pau Kim lives in ${record.livesIn}.`,
   });
 

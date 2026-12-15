@@ -174,9 +174,11 @@ test('the email promise answers what happens to my email', () => {
   // "email" is the mail link's name, so plain email questions still get the
   // address; asking what is done with it gets the privacy page's own promise.
   const knowledge = generateKnowledge(content());
-  const handling = answer('what do you do with my email', knowledge);
-  assert.equal(handling.match?.id, 'privacy-email');
-  assert.match(handling.text, /only to reply/i);
+  for (const prompt of ['what do you do with my email', 'do you keep my email', 'do you store my email']) {
+    const handling = answer(prompt, knowledge);
+    assert.equal(handling.match?.id, 'privacy-email', prompt);
+    assert.match(handling.text, /only to reply/i, prompt);
+  }
   const address = answer('what is your email', knowledge);
   assert.equal(address.match?.id, 'contact');
   assert.match(address.text, /paukim\.portfolio@gmail\.com/);
@@ -218,6 +220,17 @@ test('a published residence answers location questions, not privacy', () => {
     assert.equal(result.fallback, false, prompt);
     assert.equal(result.match?.id, 'record-location', prompt);
     assert.match(result.text, /United States of America/, prompt);
+  }
+});
+
+test('a site-status question is not answered as a residence', () => {
+  // "live" alone is the residence intent's word; asking whether the site is
+  // live pairs it with "site", and that phrase is the site's own.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['is the site live', 'is your site live', 'is this a live site']) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.match?.id, 'this-site', prompt);
+    assert.match(result.text, /Cloudflare Workers/, prompt);
   }
 });
 
