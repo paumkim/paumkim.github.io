@@ -1984,6 +1984,21 @@
       "submittedAt": "2026-12-16T07:09:55Z",
       "mergedAt": "2026-12-16T07:10:04Z",
       "mergedInto": "dev"
+    },
+    "advancement-test-suite-guard": {
+      "agent": "subq-savant",
+      "paths": "packages/coordinator/bin/merge-next.sh,tests/**",
+      "branch": "wt/advancement-test-suite-guard",
+      "worktree": "worktree/wt-advancement-test-suite-guard",
+      "status": "done",
+      "createdAt": "2026-12-16T07:16:27Z",
+      "activityAt": "2026-12-16T07:18:34Z",
+      "activity": "submitted advancement-test-suite-guard — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T07:16:27Z",
+      "submittedAt": "2026-12-16T07:18:34Z",
+      "mergedAt": "2026-12-16T07:18:44Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
