@@ -1684,6 +1684,21 @@
       "submittedAt": "2026-12-16T01:00:06Z",
       "mergedAt": "2026-12-16T01:00:09Z",
       "mergedInto": "dev"
+    },
+    "prompt-privacy-link-source": {
+      "agent": "build",
+      "paths": "src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts,src/shared/prompt/generated-typo-guard.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/prompt-privacy-link-source",
+      "worktree": "worktree/wt-prompt-privacy-link-source",
+      "status": "done",
+      "createdAt": "2026-12-16T01:07:39Z",
+      "activityAt": "2026-12-16T01:11:29Z",
+      "activity": "submitted prompt-privacy-link-source — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T01:07:39Z",
+      "submittedAt": "2026-12-16T01:11:29Z",
+      "mergedAt": "2026-12-16T01:11:33Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
