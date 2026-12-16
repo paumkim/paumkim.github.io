@@ -72,6 +72,9 @@ Adding a project = adding a file. No layout edits.
   from the site and the projects: pages, starter offers, availability, contact,
   and each project's page and repository. `robots.txt` points at it and at the
   sitemap.
+- `/notes/rss.xml` the Notes feed (RSS 2.0): every published note, newest first,
+  generated at build time from the same collection the pages read. The head
+  links it as an alternate feed.
 - The head carries one JSON-LD graph: Person (with seeks), WebSite, and the
   starter offers as a ProfessionalService OfferCatalog, so agentic search
   tools extract the profile without guessing.

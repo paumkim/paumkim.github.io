@@ -96,6 +96,12 @@ const structuredData = {
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Pau Kim — Notes"
+      href={href('/notes/rss.xml')}
+    />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Pau Kim" />
@@ -113,6 +119,7 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="shell">
       <header class="site-header">
         <a class="brand" href={href('/')}>Pau Kim</a>
@@ -169,7 +176,7 @@ const structuredData = {
         </nav>
       </header>
 
-      <main>
+      <main id="main" tabindex="-1">
         <slot />
       </main>
 
