@@ -14,6 +14,7 @@ const css = readFileSync(
   new URL('../src/shared/styles/global.css', import.meta.url),
   'utf8',
 );
+const tokens = readFileSync(new URL('../design/tokens.css', import.meta.url), 'utf8');
 
 test('the toggle controls the transcript and starts hidden', () => {
   assert.match(bar, /id="prompt-transcript"/);
@@ -54,9 +55,9 @@ test('the bar docks over the page without reflowing it', () => {
   assert.match(bar, /position: fixed/);
   assert.match(bar, /z-index: 20/);
   assert.match(bar, /min\(100%, var\(--prompt-measure\)\)/);
-  assert.match(css, /--prompt-measure:\s*44rem;/);
+  assert.match(tokens, /--prompt-measure:\s*44rem;/);
   // Defined once, at the base width: no breakpoint may widen it with the shell.
-  assert.equal(css.match(/--prompt-measure:/g)?.length, 1);
+  assert.equal(tokens.match(/--prompt-measure:/g)?.length, 1);
   assert.doesNotMatch(bar, /min\(100%, var\(--measure\)\)/);
   assert.match(bar, /2 \* clamp\(1\.25rem, 4vw, 1\.5rem\)/);
   assert.match(css, /padding-bottom: 8rem/);

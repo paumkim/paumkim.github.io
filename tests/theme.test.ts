@@ -7,7 +7,11 @@ import { readFileSync } from 'node:fs';
 // Floors: ink on paper >= 7:1; muted (gray) text >= 4.5:1;
 // structural borders (rule-strong) >= 3:1; hairlines (rule) >= 2:1.
 
-const css = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+const globalCss = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+const tokenCss = readFileSync(new URL('../design/tokens.css', import.meta.url), 'utf8');
+// The theme values live in the token sheet, which global.css imports; read
+// both so the floors are checked against what actually ships.
+const css = `${tokenCss}\n${globalCss}`;
 
 function block(selector: string): string {
   const start = css.indexOf(selector);
@@ -92,3 +96,24 @@ test('desktop viewports widen the shell past the base reading measure', () => {
   }
 });
 
+
+test('the token sheet is the single source of theme values', () => {
+  assert.match(globalCss, /@import\s+url\(["']\.\.\/\.\.\/\.\.\/design\/tokens\.css["']\)/);
+  // No theme token is redefined in the stylesheet: print is the one override.
+  const beforePrint = globalCss.slice(0, globalCss.indexOf('@media print'));
+  assert.doesNotMatch(
+    beforePrint,
+    /--(?:paper|surface|surface-2|ink|gray|rule|rule-strong|selection|measure|prompt-[a-z-]+|radius-[a-z]+)\s*:/,
+  );
+});
+
+test('print overrides only tokens the sheet defines', () => {
+  const print = globalCss.slice(globalCss.indexOf('@media print'));
+  const defined = new Set([
+    ...vars(block(':root {')).keys(),
+    ...vars(block(':root[data-theme="dark"] {')).keys(),
+  ]);
+  for (const name of vars(print).keys()) {
+    assert.ok(defined.has(name), `print defines --${name}, which the token sheet does not`);
+  }
+});

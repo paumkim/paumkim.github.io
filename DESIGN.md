@@ -19,37 +19,43 @@ Read `.agents/skills/design-identity/SKILL.md` before changing anything here.
 
 ## Palette
 
-One accent, tinted neutrals, reserved status colors. Values live in `design/tokens.css`.
+Warm paper, near-black ink, one muted gray, structural rules. Values live in `design/tokens.css`, which `global.css` imports; the table below restates them.
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| bg | #f7f6f3 | #141311 | page |
-| surface | #ffffff | #1d1b18 | cards, inputs |
-| ink | #1c1b19 | #ece9e2 | body text |
-| muted | #5f5c56 | #a8a49b | hints, metadata |
-| line | #e4e1da | #302d28 | borders |
-| accent | #c2410c | #fb923c | primary action, links |
-| accent-ink | #ffffff | #1c1b19 | text on accent |
-| ok / warn / danger | #166534 / #92400e / #b91c1c | #4ade80 / #fbbf24 / #f87171 | status only |
+| bg (`--paper`) | #fafaf7 | #131312 | page |
+| surface | #ffffff | #1e1d1b | cards, inputs |
+| surface-2 | #f1efe9 | #26231f | hover, inset panels |
+| ink | #161616 | #eceae4 | body text |
+| muted (`--gray`) | #555550 | #a9a59c | hints, metadata |
+| line (`--rule`) | #a09d92 | #555149 | hairlines |
+| line-strong | #83837a | #716c64 | structural borders, hover |
+| selection | #e7e7df | #33322d | text selection |
+| prompt-surface | #ffffff | #1e1d1b | Prompt bar |
+| prompt-muted | #555550 | #a9a59c | Prompt bar hints |
+| prompt-line | #7d7d74 | #7a766d | Prompt bar borders |
+| prompt-line-strong | #555550 | #969087 | Prompt bar focus |
 
-Why this accent: <one line>.
+No accent fill and no status color ship in the theme today: hierarchy comes from ink, weight and underline. Add one only when a surface needs it, with the reason recorded here.
 
 ## Typography
 
 | Role | Family | Weight | Size | Use |
 | --- | --- | --- | --- | --- |
-| display | <family> | 600–700 | clamp(1.95rem, 4vw, 2.44rem) | headings |
-| body | <family> | 400 | 1rem | prose, labels |
-| mono | <family> | 400 | 0.875rem | code, data |
+| display | body sans | 650 | `clamp(1.8rem, 6.4vw, 2.75rem)` hero, `clamp(1.75rem, 5vw, 2.125rem)` h1 | headings |
+| body | system sans | 400 | 1.0625rem | prose, labels |
+| small | system sans | 400 | 0.9375rem | nav, footer, summaries |
+| meta | system sans | 400 | 0.875rem / 0.8125rem | metadata, labels |
+| mono | system mono | 400 | 0.75-0.8125rem | code, data, tags |
 
-Scale: <1.25>; measure: <65ch>; line height: <1.6 body, 1.15 display>.
+One family for headings and body; the mono face only for data. Measure: 44rem base, 58rem at 64rem, 68rem at 100rem. Line height: 1.65 body, 1.15 headings. Sizes are literal in the stylesheets today: the scale is not tokenized yet.
 
 ## Space, shape, motion
 
-- Spacing: 4px grid, `--space-1` through `--space-8`.
-- Radii: <4 | 8 | 12 | pill>; one rule for controls, one for surfaces.
-- Elevation: two shadows at most; borders before shadows.
-- Motion: `--ease-out` for enter, `--ease-in` for exit, 120/180/280ms; respect reduced motion.
+- Spacing: 4px grid in practice (0.25rem to 4rem), literal in the stylesheets; no space tokens yet.
+- Radii: 2 / 4 / 6 / 8px (`--radius-sm` to `--radius-pill`); controls and chips use md to pill, cards use lg.
+- Elevation: borders before shadows; only the Prompt bar floats, with its own shadow.
+- Motion: `--ease-out` (with an ease-out fallback), 120/180/280ms for UI, 900ms for the page play; respect reduced motion.
 
 ## Icons and illustration
 
@@ -73,17 +79,20 @@ Scale: <1.25>; measure: <65ch>; line height: <1.6 body, 1.15 display>.
 
 ```
 design/
-  tokens.css       the values
-  mark.svg         the mark, currentColor
-  favicon.svg      32px legible
-  social-card.svg  1200x630
+  tokens.css        the values
+public/
+  favicon.svg       the icon
+  social-card.svg   the share card
 ```
+
+There is no separate mark file: the wordmark is set in type.
 
 ## Decisions
 
 | Date | Decision | Why | Reversed by |
 | --- | --- | --- | --- |
 | | starter identity adopted | no identity existed yet | a recorded replacement |
+| 2026-12-16 | token sheet reconciled with the shipped theme and imported by `global.css` | the sheet was stale and unread, so changing it did nothing | a new token layer or a different stylesheet entry |
 
 ## Anti-patterns
 
