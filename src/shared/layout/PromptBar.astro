@@ -425,8 +425,15 @@ const links = generated.links as PromptLink[];
       const target = event.target;
       if (target instanceof Element && target.closest('[data-prompt-toggle]')) return;
       if (collapsed) setCollapsed(false);
-      // A click on the strip's chrome engages it: the field takes focus,
-      // which also reveals the status foot. Controls keep their own behavior.
+      // The bar's text is meant to be read, selected and copied: a click on
+      // the transcript, or any click while a selection is live, keeps that
+      // selection (and the copy with it) instead of pulling focus into the
+      // field. A click on the strip's chrome still engages it: the field
+      // takes focus, which also reveals the status foot. Controls keep
+      // their own behavior.
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed) return;
+      if (target instanceof Element && target.closest('[data-prompt-transcript]')) return;
       if (!(target instanceof Element) || !target.closest('button, a, input, textarea')) {
         input.focus();
       }
