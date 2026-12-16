@@ -296,6 +296,9 @@ const LOCATION_WORDS = [
   'where is pau', 'where does pau live', 'where is pau based', 'where is pau located',
   'where is pau from',
   'location', 'located', 'live', 'lives', 'based', 'residence', 'country',
+  // Country synonyms and the colloquial "in the US": the record's words cover
+  // "united states" and "america", but "us" alone is too common to own.
+  'in the us', 'usa',
 ];
 
 /**
