@@ -1969,6 +1969,21 @@
       "submittedAt": "2026-12-16T06:52:16Z",
       "mergedAt": "2026-12-16T06:52:25Z",
       "mergedInto": "dev"
+    },
+    "design-tokens-single-source": {
+      "agent": "subq-savant",
+      "paths": "design,DESIGN.md,src/shared/styles/global.css,tests/theme.test.ts,tests/prompt-collapse.test.ts,tests/prompt-theme.test.ts",
+      "branch": "wt/design-tokens-single-source",
+      "worktree": "worktree/wt-design-tokens-single-source",
+      "status": "done",
+      "createdAt": "2026-12-16T07:04:26Z",
+      "activityAt": "2026-12-16T07:09:55Z",
+      "activity": "submitted design-tokens-single-source — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T07:04:26Z",
+      "submittedAt": "2026-12-16T07:09:55Z",
+      "mergedAt": "2026-12-16T07:10:04Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
