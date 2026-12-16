@@ -1619,6 +1619,38 @@
       "submittedAt": "2026-12-16T00:14:50Z",
       "mergedAt": "2026-12-16T00:14:54Z",
       "mergedInto": "dev"
+    },
+    "zomi-spelling-formatter": {
+      "agent": "build",
+      "paths": "script/**,tests/**,docs/adr,README.md,GLOSSARY.md,package.json,.gitignore",
+      "branch": "wt/zomi-spelling-formatter",
+      "worktree": "worktree/wt-zomi-spelling-formatter",
+      "status": "claimed",
+      "createdAt": "2026-12-16T00:19:28Z",
+      "activityAt": "2026-12-16T00:19:28Z",
+      "activity": "claimed zomi-spelling-formatter — ready for work",
+      "session": "ses_d84047501ffeA8Try66Lc9Covf",
+      "sessionAt": "2026-12-16T00:19:28Z"
+    },
+    "prompt-generic-words": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/prompt-generic-words",
+      "worktree": "worktree/wt-prompt-generic-words",
+      "status": "done",
+      "createdAt": "2026-12-16T00:22:12Z",
+      "activityAt": "2026-12-16T00:26:49Z",
+      "activity": "submitted prompt-generic-words — awaiting merge",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-16T00:22:12Z",
+      "forcedOverlapWith": [
+        "zomi-spelling-formatter"
+      ],
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T00:22:12Z",
+      "submittedAt": "2026-12-16T00:26:49Z",
+      "mergedAt": "2026-12-16T00:26:53Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
