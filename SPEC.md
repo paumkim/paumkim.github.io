@@ -337,7 +337,9 @@ content is hidden. Adding an event is one JSON entry.
   annualizing it. Currencies are grouped, never converted. An empty ledger renders no
   income group.
 - [x] `npm run income -- add|list|remove|clear` is the write path (the Income CLI), so
-  the ledger is updated by command, not by hand-editing JSON.
+  the ledger is updated by command, not by hand-editing JSON. The CLI refuses what the
+  content schema would refuse — a currency that is not a three-letter code, or hourly
+  `hoursPerWeek` over 168 — and writes nothing when it refuses.
 - [x] A row with no fact renders "Not listed yet" inside a shown group; a group with
   no facts is not rendered. Nothing is inferred or invented.
 - [x] A location question ("where do you live", "where are you based", "where are you
@@ -371,6 +373,8 @@ Run in the `wt-pau-by-name` worktree for this revision:
   import graph of `src/` and fails on a `shared -> feature/app`, `feature -> app`,
   cross-feature-without-index, or `app -> feature internals` edge
   (`tests/boundaries.test.ts` pins the policy, the reader, and the real tree).
+  The reader skips regex literals too, so a quote, backtick, or `//` inside a
+  regex cannot swallow the imports after it; a `/` after an operand is division.
 - [x] `npm run knowledge:check`: `generated-knowledge.ts is up to date`.
 - [x] Built output spot-checked: `/about/` renders "Full name: Pau Kim" and
   "Lives in: United States of America" directly under the record heading, with no
