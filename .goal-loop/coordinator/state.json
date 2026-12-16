@@ -1789,6 +1789,21 @@
       "submittedAt": "2026-12-16T05:09:12Z",
       "mergedAt": "2026-12-16T05:09:15Z",
       "mergedInto": "dev"
+    },
+    "center-home-hero": {
+      "agent": "build",
+      "paths": "src/pages/index.astro,src/shared/styles/global.css",
+      "branch": "wt/center-home-hero",
+      "worktree": "worktree/wt-center-home-hero",
+      "status": "done",
+      "createdAt": "2026-12-16T05:12:53Z",
+      "activityAt": "2026-12-16T05:13:56Z",
+      "activity": "submitted center-home-hero — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T05:12:53Z",
+      "submittedAt": "2026-12-16T05:13:56Z",
+      "mergedAt": "2026-12-16T05:14:00Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
