@@ -146,7 +146,12 @@ export const intents: Intent[] = [
   },
   {
     id: 'hello',
-    keywords: ['hi', 'hello', 'hey', 'yo', 'hola'],
+    // Every greeting the reply composition already recognizes, so a polite
+    // opener is greeted instead of falling through to the email fallback.
+    keywords: [
+      'hi', 'hello', 'hey', 'yo', 'hola',
+      'greetings', 'good morning', 'good afternoon', 'good evening',
+    ],
     replies: [
       'Hello. Ask me about my work, goal-loop, or whether I am open to new projects.',
     ],
@@ -155,6 +160,16 @@ export const intents: Intent[] = [
     id: 'thanks',
     keywords: ['thanks', 'thank you', 'cheers', 'appreciate'],
     replies: ['You are welcome. Anything else you want to know?'],
+  },
+  {
+    id: 'goodbye',
+    // A farewell is small talk too: it closes the conversation instead of
+    // being reported as an unknown subject.
+    keywords: [
+      'bye', 'goodbye', 'good bye', 'good night', 'goodnight',
+      'see you', 'see ya', 'take care',
+    ],
+    replies: ['Goodbye. Thanks for stopping by.'],
   },
 ];
 
