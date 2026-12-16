@@ -1654,6 +1654,21 @@
       "submittedAt": "2026-12-16T00:26:49Z",
       "mergedAt": "2026-12-16T00:26:53Z",
       "mergedInto": "dev"
+    },
+    "prompt-common-phrasings": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/responder.ts,src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts,tests/responder.test.ts,tests/prompt-knowledge.test.ts,src/shared/prompt/generated-typo-guard.ts",
+      "branch": "wt/prompt-common-phrasings",
+      "worktree": "worktree/wt-prompt-common-phrasings",
+      "status": "done",
+      "createdAt": "2026-12-16T00:43:56Z",
+      "activityAt": "2026-12-16T00:47:31Z",
+      "activity": "submitted prompt-common-phrasings — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T00:43:56Z",
+      "submittedAt": "2026-12-16T00:47:31Z",
+      "mergedAt": "2026-12-16T00:47:36Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
