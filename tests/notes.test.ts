@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { sortNotes } from '../src/features/notes/order.ts';
 
 // Notes are dated strings (YYYY-MM-DD), so lexicographic order is calendar
@@ -31,4 +32,12 @@ test('same-day notes break ties by title, and the input stays in place', () => {
     input.map((entry) => entry.data.title),
     ['zeta', 'alpha'],
   );
+});
+
+test('the shelf landing shows three notes and links to the full list', () => {
+  // The landing is the shelf: the three newest notes, plus a way to the rest.
+  // A source check keeps the page's shape pinned without a browser.
+  const landing = readFileSync('src/pages/notes/index.astro', 'utf8');
+  assert.match(landing, /notes\.slice\(0, 3\)/);
+  assert.match(landing, /href\('\/notes\/all\/'\)/);
 });

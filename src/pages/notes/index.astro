@@ -1,24 +1,87 @@
 ---
 import Base from '../../shared/layout/Base.astro';
-import { getNotes, NotesList } from '../../features/notes/index';
+import { getNotes, NotesShelf } from '../../features/notes/index';
+import { href } from '../../shared/url';
 
 const notes = await getNotes();
+const recent = notes.slice(0, 3);
 ---
 
 <Base
   title="Notes"
   description="Short learnings, ideas and plans by Pau Kim, tagged TIL, Idea or Plan."
 >
-  <h1>Notes</h1>
-  <p class="lead">
-    Short things I learn, ideas I want to keep, and plans in progress. Quick to
-    write, quicker to look up later.
-  </p>
-  {
-    notes.length > 0 ? (
-      <NotesList notes={notes} />
-    ) : (
-      <p class="meta">No notes yet.</p>
-    )
-  }
+  <section class="notes-hero">
+    <p class="notes-kicker">The shelf</p>
+    <h1 class="notes-title">Notes</h1>
+    <p class="lead">
+      Short things I learn, ideas I keep, and plans in progress. The three
+      newest are on the shelf; the rest are one click away.
+    </p>
+  </section>
+
+  <section aria-labelledby="recent-notes">
+    <h2 class="label" id="recent-notes">Recently shelved</h2>
+    {
+      recent.length > 0 ? (
+        <NotesShelf notes={recent} />
+      ) : (
+        <p class="meta">The shelf is empty for now.</p>
+      )
+    }
+    {
+      notes.length > 0 && (
+        <p class="shelf-more">
+          <a class="shelf-button" href={href('/notes/all/')}>
+            Browse the whole shelf →
+          </a>
+        </p>
+      )
+    }
+  </section>
 </Base>
+
+<style>
+  .notes-hero {
+    margin-bottom: 2rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .notes-kicker {
+    margin: 0 0 0.75rem;
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .notes-title {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 8vw, 3.25rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .shelf-more {
+    margin: 1.5rem 0 0;
+  }
+
+  .shelf-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .shelf-button:hover {
+    text-decoration: underline;
+  }
+</style>

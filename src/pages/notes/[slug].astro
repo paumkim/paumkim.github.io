@@ -6,7 +6,10 @@ import { href } from '../../shared/url';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
-  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+  // `/notes/all/` is a real page; a note must not shadow it.
+  return notes
+    .filter((note) => note.id !== 'all')
+    .map((note) => ({ params: { slug: note.id }, props: { note } }));
 }
 
 const { note } = Astro.props;
