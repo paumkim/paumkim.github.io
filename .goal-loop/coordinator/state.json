@@ -2044,6 +2044,21 @@
       "submittedAt": "2026-12-16T09:17:56Z",
       "mergedAt": "2026-12-16T09:18:04Z",
       "mergedInto": "dev"
+    },
+    "prompt-strip-reveal": {
+      "agent": "subq",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-reveal.test.ts",
+      "branch": "wt/prompt-strip-reveal",
+      "worktree": "worktree/wt-prompt-strip-reveal",
+      "status": "done",
+      "createdAt": "2026-12-16T09:30:24Z",
+      "activityAt": "2026-12-16T09:34:30Z",
+      "activity": "submitted prompt-strip-reveal — awaiting merge",
+      "session": "ses_d81d984a1ffeS3W6wuaVlEN894",
+      "sessionAt": "2026-12-16T09:30:24Z",
+      "submittedAt": "2026-12-16T09:34:30Z",
+      "mergedAt": "2026-12-16T09:34:38Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
