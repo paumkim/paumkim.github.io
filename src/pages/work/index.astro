@@ -5,7 +5,7 @@ import { getProjects, ProjectList } from '../../features/work/index';
 const projects = await getProjects();
 ---
 
-<Base title="Work" description="Projects and practice notes by Pau Kim, tagged public or private.">
+<Base title="Work" description="Projects and practice notes by Pau Kim, with private work named only.">
   <h1>Work</h1>
-  <ProjectList projects={projects} showVisibility />
+  <ProjectList projects={projects} />
 </Base>

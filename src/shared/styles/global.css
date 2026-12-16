@@ -432,24 +432,17 @@ a.project-title:hover {
   white-space: nowrap;
 }
 
-/* Work visibility: every entry on /work says whether its details are
-   shareable, so a private project is named without inviting questions. */
+/* Work visibility: only the exception is tagged. A private row cannot be
+   opened, so the tag takes the arrow's place at the right edge. */
 .project-tag {
+  justify-self: end;
   align-self: center;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-pill);
   color: var(--gray);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.6875rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.project-tag-private {
-  border-color: var(--rule-strong);
-  color: var(--ink);
 }
 
 .project-summary {

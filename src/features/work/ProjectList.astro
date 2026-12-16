@@ -4,11 +4,9 @@ import { href } from '../../shared/url';
 
 interface Props {
   projects: Project[];
-  /** Tag each entry Public/Private; /work does, the homepage selection does not. */
-  showVisibility?: boolean;
 }
 
-const { projects, showVisibility = false } = Astro.props;
+const { projects } = Astro.props;
 ---
 
 <ul class="projects">
@@ -26,14 +24,13 @@ const { projects, showVisibility = false } = Astro.props;
               <span class="project-title">{project.data.title}</span>
             )}
             <span class="project-meta">{project.data.year}</span>
-            {showVisibility && (
-              <span class={`project-tag project-tag-${project.data.visibility}`}>
-                {isPublic ? 'Public' : 'Private'}
-              </span>
-            )}
           </div>
           <p class="project-summary">{project.data.summary}</p>
-          {isPublic && <span class="project-arrow" aria-hidden="true">View →</span>}
+          {isPublic ? (
+            <span class="project-arrow" aria-hidden="true">View →</span>
+          ) : (
+            <span class="project-tag">Private</span>
+          )}
         </li>
       );
     })
