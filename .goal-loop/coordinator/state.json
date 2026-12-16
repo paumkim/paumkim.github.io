@@ -1849,6 +1849,21 @@
       "submittedAt": "2026-12-16T05:42:07Z",
       "mergedAt": "2026-12-16T05:42:10Z",
       "mergedInto": "dev"
+    },
+    "frost-prompt-bar": {
+      "agent": "build",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-theme.test.ts",
+      "branch": "wt/frost-prompt-bar",
+      "worktree": "worktree/wt-frost-prompt-bar",
+      "status": "done",
+      "createdAt": "2026-12-16T05:45:06Z",
+      "activityAt": "2026-12-16T05:57:09Z",
+      "activity": "submitted frost-prompt-bar — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T05:45:06Z",
+      "submittedAt": "2026-12-16T05:57:09Z",
+      "mergedAt": "2026-12-16T05:57:13Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
