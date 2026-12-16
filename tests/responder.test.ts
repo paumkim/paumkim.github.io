@@ -54,11 +54,21 @@ test('answers a question about availability', () => {
 });
 
 test('a question about writing code reaches the skills answer', () => {
-  for (const prompt of ['Can you code?', 'Do you code?']) {
+  for (const prompt of ['Can you code?', 'Do you code?', 'Do you write code?']) {
     const result = answer(prompt);
     assert.equal(result.fallback, false, prompt);
     assert.equal(result.match?.id, 'skills', prompt);
     assert.match(result.text, /TypeScript|Astro|agent/i, prompt);
+  }
+});
+
+test('role words reach the work answer', () => {
+  // "engineer" already names the role; "developer" and "programmer" are the
+  // same question in the reader's words, not a question about anyone else.
+  for (const prompt of ['Are you a developer?', 'are you a programmer']) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'what', prompt);
   }
 });
 

@@ -50,7 +50,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'what',
-    keywords: ['what do you do', 'what you do', 'work', 'job', 'role', 'automation', 'engineer'],
+    keywords: ['what do you do', 'what you do', 'work', 'job', 'role', 'automation', 'engineer', 'developer', 'programmer'],
     replies: [
       'Early-career agent automation. I build agent workspaces and harnesses, supervise agents through sustained sessions, and test models on real tasks. No loyalty to any provider or model.',
       'I design the environment agents run in: project rules, docs, a spec, and a task loop generated in the right shape before work begins. Then I supervise the run and break loops when the agent gets stuck.',
@@ -126,7 +126,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'skills',
-    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know', 'code', 'coding'],
+    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know', 'code', 'coding', 'write code'],
     replies: [
       'Early-career, with sustained hands-on agent work: supervising and correcting agents through long sessions, breaking loops, building goal-loop and this site in TypeScript and Astro, and testing many models on real tasks by task success, retries, tool use, time, and cost per successful task.',
     ],

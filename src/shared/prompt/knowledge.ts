@@ -224,7 +224,11 @@ export function privacyIntents(
     facts.push(sentences[0]);
 
     const labels = [...text.matchAll(/\*\*([^*]+)\*\*/g)].flatMap((match) => words(match[1]));
-    const distinctive = words(text).filter((word) => !taken(word) && !GENERIC_PROSE.has(word));
+    // A URL is not prose: its host and path ("https", "com", "developers")
+    // name nothing on this page, and a keyword is supposed to identify it. A
+    // markdown link's label still reads as text.
+    const prose = text.replace(/https?:\/\/\S+/g, ' ');
+    const distinctive = words(prose).filter((word) => !taken(word) && !GENERIC_PROSE.has(word));
     // Adjacent heading words as a phrase too: "keep track" hits where the
     // single word "keep" is owned by the rest of the site.
     const headingWords = words(heading);
