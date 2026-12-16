@@ -2119,6 +2119,21 @@
       "submittedAt": "2026-12-16T10:12:42Z",
       "mergedAt": "2026-12-16T10:12:51Z",
       "mergedInto": "dev"
+    },
+    "prompt-focus-glow-audit": {
+      "agent": "subq",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-reveal.test.ts",
+      "branch": "wt/prompt-focus-glow-audit",
+      "worktree": "worktree/wt-prompt-focus-glow-audit",
+      "status": "done",
+      "createdAt": "2026-12-16T10:23:27Z",
+      "activityAt": "2026-12-16T10:25:21Z",
+      "activity": "submitted prompt-focus-glow-audit — awaiting merge",
+      "session": "ses_d81d984a1ffeS3W6wuaVlEN894",
+      "sessionAt": "2026-12-16T10:23:27Z",
+      "submittedAt": "2026-12-16T10:25:21Z",
+      "mergedAt": "2026-12-16T10:25:30Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
