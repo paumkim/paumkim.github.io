@@ -17,23 +17,25 @@ const mailto = (subject: string) =>
 ---
 
 <Base>
-  <p class="hero-status"><span aria-hidden="true">●</span> Available — junior roles · pilots · model evals<CelebrationRibbon celebrations={celebrations} variant="pill" /></p>
+  <div class="hero">
+    <p class="hero-status"><span aria-hidden="true">●</span> Available — junior roles · pilots · model evals<CelebrationRibbon celebrations={celebrations} variant="pill" /></p>
 
-  <h1 class="hero-title">
-    Agent systems that keep working when the model, provider, or price changes.
-  </h1>
+    <h1 class="hero-title">
+      Agent systems that keep working when the model, provider, or price changes.
+    </h1>
 
-  <p class="lead">
-    I'm Pau Kim, an early-career automation engineer building resilient agent
-    harnesses and breaking failure loops.
-  </p>
+    <p class="lead">
+      I'm Pau Kim, an early-career automation engineer building resilient agent
+      harnesses and breaking failure loops.
+    </p>
 
-  <p class="hero-actions">
-    <a class="hero-primary" href={mailto('Hello Pau')}>Email me →</a>
-    <button type="button" class="hero-secondary" data-copy-brief>⧉ Copy Pilot Brief</button>
-    <span class="copy-status" role="status" data-copy-status></span>
-    <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
-  </p>
+    <p class="hero-actions">
+      <a class="hero-primary" href={mailto('Hello Pau')}>Email me →</a>
+      <button type="button" class="hero-secondary" data-copy-brief>⧉ Copy Pilot Brief</button>
+      <span class="copy-status" role="status" data-copy-status></span>
+      <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
+    </p>
+  </div>
 
   <section aria-labelledby="selected-work">
     <h2 class="label" id="selected-work">Selected work</h2>

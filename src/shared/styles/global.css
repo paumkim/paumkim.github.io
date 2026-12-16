@@ -270,6 +270,22 @@ h1 {
   letter-spacing: 0;
 }
 
+/* Home hero: the opening block is centered for a landing-page feel; the
+   sections below stay left-aligned so the page does not become centered
+   everything. */
+.hero {
+  text-align: center;
+}
+
+.hero .hero-title,
+.hero .lead {
+  margin-inline: auto;
+}
+
+.hero .hero-actions {
+  justify-content: center;
+}
+
 .hero-status {
   display: inline-flex;
   flex-wrap: wrap;
