@@ -82,6 +82,12 @@ test('repeat returns the latest exchange', () => {
 test('link requests are recognized', () => {
   assert.equal(isLinkRequest('Give me that link'), true);
   assert.equal(isLinkRequest('what is the URL for goal-loop?'), true);
+  // A named page is a link request in the idioms a reader uses for it.
+  assert.equal(isLinkRequest('Show me the FAQ'), true);
+  assert.equal(isLinkRequest('give me your email'), true);
+  assert.equal(isLinkRequest('open your GitHub'), true);
+  // Without a page name the same opener is a content question.
+  assert.equal(isLinkRequest('show me an example'), false);
   assert.equal(isLinkRequest('who are you'), false);
 });
 

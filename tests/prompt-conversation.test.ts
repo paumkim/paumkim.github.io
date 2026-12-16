@@ -127,6 +127,26 @@ test('a link request returns the link it names', () => {
   assert.match(repo.text, /goal-loop source/);
 });
 
+test('showing or giving a named page returns its link', () => {
+  // The same page catalog "open the FAQ" reaches, by the idioms a reader
+  // actually types: the named page, not the verb, decides the answer.
+  for (const [prompt, href] of [
+    ['show me the FAQ', '/faq/'],
+    ['give me the privacy page', '/privacy/'],
+    ['show me your GitHub', 'https://github.com/paumkim'],
+    ['open your notes', '/notes/'],
+  ] as const) {
+    const linked = converse(prompt, [], { links });
+    assert.equal(linked.href, href, prompt);
+    assert.match(linked.text, /Here it is/, prompt);
+  }
+
+  // Without a page name the opener is just a verb: the content answer stays.
+  const example = converse('show me an example', [], generated);
+  assert.equal(example.href, undefined);
+  assert.match(example.text, /goal-loop/);
+});
+
 test('a link request that names something keeps its own words', () => {
   // A named request must not borrow an earlier turn's topic: after a
   // goal-loop turn, "where is my data stored" is still not a goal-loop link.
