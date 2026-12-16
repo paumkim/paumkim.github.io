@@ -1669,6 +1669,21 @@
       "submittedAt": "2026-12-16T00:47:31Z",
       "mergedAt": "2026-12-16T00:47:36Z",
       "mergedInto": "dev"
+    },
+    "prompt-role-url-keywords": {
+      "agent": "build",
+      "paths": "src/shared/prompt/knowledge.ts,src/shared/prompt/responder.ts,src/shared/prompt/generated-knowledge.ts,src/shared/prompt/generated-typo-guard.ts,tests/prompt-knowledge.test.ts,tests/responder.test.ts",
+      "branch": "wt/prompt-role-url-keywords",
+      "worktree": "worktree/wt-prompt-role-url-keywords",
+      "status": "done",
+      "createdAt": "2026-12-16T00:56:53Z",
+      "activityAt": "2026-12-16T01:00:06Z",
+      "activity": "submitted prompt-role-url-keywords — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T00:56:53Z",
+      "submittedAt": "2026-12-16T01:00:06Z",
+      "mergedAt": "2026-12-16T01:00:09Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
