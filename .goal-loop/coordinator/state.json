@@ -1999,6 +1999,21 @@
       "submittedAt": "2026-12-16T07:18:34Z",
       "mergedAt": "2026-12-16T07:18:44Z",
       "mergedInto": "dev"
+    },
+    "prompt-page-request-idioms": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests/prompt-memory.test.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/prompt-page-request-idioms",
+      "worktree": "worktree/wt-prompt-page-request-idioms",
+      "status": "done",
+      "createdAt": "2026-12-16T07:30:50Z",
+      "activityAt": "2026-12-16T07:32:41Z",
+      "activity": "submitted prompt-page-request-idioms — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T07:30:50Z",
+      "submittedAt": "2026-12-16T07:32:41Z",
+      "mergedAt": "2026-12-16T07:32:51Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
