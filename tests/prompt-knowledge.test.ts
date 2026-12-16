@@ -323,6 +323,18 @@ test('ordinary prose words are not privacy keywords', () => {
   }
 });
 
+test('a profile or code question is not a privacy question', () => {
+  // "link" and "source" are ordinary English in the privacy page's prose
+  // ("link schemes", "checked against the source"), and the matcher also
+  // credits a prefix hit: "linkedin" reached "link" and "linked", and "open
+  // source" reached "source", so both answered with a privacy paragraph.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of ['do you have linkedin', 'is this open source', 'source code', 'links']) {
+    const result = answer(prompt, knowledge);
+    assert.doesNotMatch(result.match?.id ?? '', /^privacy/, prompt);
+  }
+});
+
 test('a URL is not a privacy keyword', () => {
   // The privacy page links to the hosts' policies and to Google's spam
   // policies. A URL's own words ("https", "com", "developers") name nothing
