@@ -96,22 +96,18 @@ test('prompt bar uses the prompt theme vars, not the faint generic ones', () => 
   assert.doesNotMatch(style, /\.prompt-send:disabled[^}]*opacity/);
 });
 
-test('prompt bar frosts the scrolling page behind it instead of slicing it', () => {
+test('prompt bar is a solid opaque dock, with no blur or edge scrim', () => {
   const style = bar.slice(bar.indexOf('<style>'));
-  // Translucent surface over a blurred backdrop, gated on support so
-  // browsers without backdrop-filter keep the opaque fallback above.
-  assert.match(style, /@supports \([^)]*backdrop-filter/);
-  assert.match(style, /color-mix\(in srgb, var\(--prompt-surface\) 82%, transparent\)/);
-  assert.match(style, /backdrop-filter:\s*blur\(14px\)/);
-  // The edge scrim fades scrolling text at both bar edges; overflow
-  // clipping would cut it off at the border, so it stays off.
-  assert.match(style, /\.prompt-bar::before/);
-  assert.match(style, /linear-gradient\(\s*to bottom,/);
-  assert.match(style, /var\(--paper\) 92%/);
-  assert.match(style, /mask-image:/);
+  // The bar's own rule paints the solid prompt surface, full strength.
+  assert.match(style, /\.prompt-bar \{[^}]*background:\s*var\(--prompt-surface\);/);
+  // No frost: the backdrop blur smeared the scrolling page and the scrim
+  // gradient snapped to the new theme's paper mid-cross-fade, leaving a
+  // harsh band over the still-fading page. Both stay out.
+  assert.doesNotMatch(style, /backdrop-filter/);
+  assert.doesNotMatch(style, /blur\(/);
+  assert.doesNotMatch(style, /\.prompt-bar::before/);
+  assert.doesNotMatch(style, /color-mix\(in srgb, var\(--prompt-surface\)/);
   assert.doesNotMatch(style, /\.prompt-bar \{[^}]*overflow:\s*hidden/);
-  // Reduced transparency turns the frost off entirely.
-  assert.match(style, /@media \(prefers-reduced-transparency: reduce\)/);
 });
 
 test('runtime transcript entries are styled globally so they actually apply', () => {
