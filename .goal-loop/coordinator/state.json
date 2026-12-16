@@ -1774,6 +1774,21 @@
       "submittedAt": "2026-12-16T02:39:58Z",
       "mergedAt": "2026-12-16T02:40:02Z",
       "mergedInto": "dev"
+    },
+    "less-round-corners": {
+      "agent": "opencode",
+      "paths": "src/shared/styles/global.css",
+      "branch": "wt/less-round-corners",
+      "worktree": "worktree/wt-less-round-corners",
+      "status": "done",
+      "createdAt": "2026-12-16T05:08:38Z",
+      "activityAt": "2026-12-16T05:09:12Z",
+      "activity": "submitted less-round-corners — awaiting merge",
+      "session": "ses_d82c07c40ffe0Zmz3200qHJtmf",
+      "sessionAt": "2026-12-16T05:08:38Z",
+      "submittedAt": "2026-12-16T05:09:12Z",
+      "mergedAt": "2026-12-16T05:09:15Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
