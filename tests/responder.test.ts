@@ -162,3 +162,28 @@ test('a question frame yields to the prompt’s subject', () => {
   assert.equal(alone.match?.id, 'what');
   assert.equal(alone.match?.phrase, true);
 });
+
+test('availability questions keep the hire answer', () => {
+  // "job" and "role" are availability words, not only work words, and
+  // "clients" is a hiring word the privacy page also uses in passing.
+  for (const prompt of [
+    'what job are you looking for',
+    'are you job hunting',
+    'do you want a job',
+    'what roles are you after',
+    'what position are you looking for',
+    'are you looking for clients',
+    'can I hire you for a project',
+  ]) {
+    const result = answer(prompt, generated);
+    assert.equal(result.match?.id, 'hire', prompt);
+  }
+});
+
+test('the work answer keeps "your job" and "your role"', () => {
+  // Those words moved to the availability answer, so the work question is
+  // carried by its own phrases instead.
+  for (const prompt of ['what is your job', 'what is your role']) {
+    assert.equal(answer(prompt).match?.id, 'what', prompt);
+  }
+});

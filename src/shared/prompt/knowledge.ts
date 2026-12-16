@@ -9,6 +9,8 @@
  * Pure functions over strings: no filesystem, no Astro, testable in node.
  */
 
+import { intents as barIntents } from './responder.ts';
+
 export interface RawProject {
   /** The file name without .md, which is also the route slug. */
   slug: string;
@@ -457,6 +459,7 @@ export function generateKnowledge(input: {
     for (const intent of intents) for (const keyword of intent.keywords) shared.add(keyword.toLowerCase());
     for (const link of links) for (const name of link.names) shared.add(name.toLowerCase());
     for (const topic of topics) for (const word of topic.words) shared.add(word);
+    for (const bar of barIntents) for (const keyword of bar.keywords) shared.add(keyword.toLowerCase());
     // The checks before keyword matching own their own words too: a theme
     // request ("use dark mode"), a page play ("tilt the page"), or a clock
     // question must not be answered from the privacy page instead.

@@ -50,7 +50,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'what',
-    keywords: ['what do you do', 'what you do', 'work', 'job', 'role', 'automation', 'engineer', 'developer', 'programmer'],
+    keywords: ['what do you do', 'what you do', 'work', 'your job', 'your role', 'automation', 'engineer', 'developer', 'programmer'],
     replies: [
       'Early-career agent automation. I build agent workspaces and harnesses, supervise agents through sustained sessions, and test models on real tasks. No loyalty to any provider or model.',
       'I design the environment agents run in: project rules, docs, a spec, and a task loop generated in the right shape before work begins. Then I supervise the run and break loops when the agent gets stuck.',
@@ -109,9 +109,11 @@ export const intents: Intent[] = [
   {
     id: 'hire',
     keywords: [
-      'hire', 'available', 'open to', 'open for work', 'job', 'client', 'opportunit',
+      'hire', 'hire you', 'available', 'open to', 'open for work',
+      'job', 'role', 'position', 'client', 'clients', 'opportunit',
       'freelance', 'contract', 'build me', 'can you build', 'work with you',
       'help me', 'what are you looking for', 'looking for work', 'looking for a role',
+      'looking for a job', 'job hunting',
     ],
     replies: [
       'Yes. I am early-career and open to a junior automation role, small pilot projects, and authorized early-access model testing. Send me a note with the task and budget and I will reply personally.',

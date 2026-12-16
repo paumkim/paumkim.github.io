@@ -359,6 +359,7 @@ test('the privacy intents do not steal prompts other pages own', () => {
     'tell me about model lab',
     'how do you choose models',
     'are you open to work',
+    'are you looking for clients',
     'how do i reach you',
     'use dark mode',
     'tilt the page',
