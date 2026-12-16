@@ -271,7 +271,16 @@ h1 {
 }
 
 .hero-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
   margin: 0 0 1.25rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
   color: var(--gray);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(0.72rem, 3.4vw, 0.8125rem);
@@ -280,10 +289,22 @@ h1 {
   text-wrap: balance;
 }
 
-.hero-status span {
+.hero-status > span {
   color: var(--ink);
   font-size: 0.6em;
   vertical-align: 0.15em;
+}
+
+.celebration-pill {
+  display: inline;
+}
+
+.celebration-pill[hidden] {
+  display: none;
+}
+
+.celebration-pill-line[hidden] {
+  display: none;
 }
 
 .hero-title {
@@ -298,31 +319,56 @@ h1 {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1.75rem;
   margin: 1.5rem 0 0;
 }
 
-.hero-actions a {
-  padding: 0.25rem 0;
-}
-
-.hero-actions a:first-child {
+.hero-actions a.hero-primary {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: var(--paper);
   font-weight: 600;
+  text-decoration: none;
 }
 
-.hero-actions a + a {
+.hero-actions a.hero-primary:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.hero-actions button.hero-secondary {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.hero-actions button.hero-secondary:hover {
+  background: var(--surface-2);
+}
+
+.hero-actions a:not(.hero-primary) {
+  padding: 0.25rem 0;
   color: var(--gray);
   text-decoration: none;
 }
 
-.hero-actions a + a:hover {
+.hero-actions a:not(.hero-primary):hover {
   color: var(--ink);
   text-decoration: underline;
 }
 
-.hero-actions a + a:hover {
-  color: var(--ink);
-  text-decoration: underline;
+.copy-status {
+  color: var(--gray);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
 }
 
 /* Celebration ribbon: one quiet sentence on the day itself. No card, no
@@ -382,7 +428,7 @@ p {
 
 .projects li {
   display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr) 1.5rem;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
   gap: 0 1.25rem;
   align-items: baseline;
   padding: 1.5rem 0;
@@ -450,34 +496,44 @@ p {
 }
 
 .offers {
+  display: grid;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: offer;
+}
+
+@media (min-width: 36rem) {
+  .offers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .offers li {
-  display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr);
-  gap: 1rem;
-  padding: 1.15rem 0;
-  border-bottom: 1px solid var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 1rem 1.1rem 1.1rem;
   color: var(--gray);
   font-size: 0.9375rem;
   line-height: 1.6;
 }
 
-.offers li::before {
-  counter-increment: offer;
-  content: counter(offer, decimal-leading-zero);
-  padding-top: 0.2rem;
+.offer-tag {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill);
   color: var(--gray);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
 }
 
 .offers strong {
+  display: block;
+  margin-bottom: 0.25rem;
   color: var(--ink);
   font-weight: 600;
 }
@@ -730,11 +786,6 @@ a[target="_blank"]::after {
 
   .hero-actions {
     gap: 0.5rem 1.25rem;
-  }
-
-  .offers li {
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    gap: 0.75rem;
   }
 }
 

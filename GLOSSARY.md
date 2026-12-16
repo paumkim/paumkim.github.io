@@ -150,3 +150,11 @@ Do NOT call it: autocorrect list, correction table, fix list, proposed replaceme
 ### The corpus-derived frequency table used as a starting point for a core lexicon
 Canonical: Core word profile
 Do NOT call it: frequency list, vocabulary list, lexicon
+
+### Pick a sample task and see script vs small model vs frontier routing, with a loop guard
+Canonical: Routing demo
+Do NOT call it: simulator, widget, playground
+
+### A `/...` prompt acting immediately, e.g. /help
+Canonical: Prompt shortcut
+Do NOT call it: Prompt tool, command palette

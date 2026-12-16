@@ -26,6 +26,7 @@ const path = Astro.url.pathname;
 const isWork = path.includes('/work');
 const isAbout = path.includes('/about');
 const isFaq = path.includes('/faq');
+const isAgents = path.includes('/agents');
 
 // One graph per page: who this is, what the site is, and what can be done
 // here, so agentic search tools extract the profile without guessing.
@@ -118,6 +119,7 @@ const structuredData = {
           <a href={href('/work/')} aria-current={isWork ? 'page' : undefined}>Work</a>
           <a href={href('/about/')} aria-current={isAbout ? 'page' : undefined}>About</a>
           <a href={href('/faq/')} aria-current={isFaq ? 'page' : undefined}>FAQ</a>
+          <a href={href('/agents/')} aria-current={isAgents ? 'page' : undefined}>Agent view</a>
           <button
             class="theme-toggle"
             type="button"

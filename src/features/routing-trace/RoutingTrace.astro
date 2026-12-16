@@ -1,0 +1,179 @@
+---
+/**
+ * The routing demo card: pick a sample task and see the illustrative route,
+ * cost, latency, and loop guard. Simulated locally in the browser — no API
+ * call, no model. Without JavaScript the first trace stays readable.
+ */
+import { ROUTING_ROUTES } from './routing';
+
+const first = ROUTING_ROUTES[0];
+---
+
+<div class="routing-trace" data-routing-trace>
+  <p class="routing-title">
+    <strong>Routing &amp; Loop-Breaker Trace</strong>
+    <span class="routing-badge">Interactive demo</span>
+  </p>
+  <p class="routing-note">
+    Pick a task: simulated locally in your browser — no API call, no model.
+  </p>
+  <div class="routing-tabs" role="group" aria-label="Pick a task">
+    {
+      ROUTING_ROUTES.map((route) => (
+        <button
+          type="button"
+          class="routing-tab"
+          aria-pressed={route.id === first.id ? 'true' : 'false'}
+          data-route-id={route.id}
+        >
+          {route.label}
+        </button>
+      ))
+    }
+  </div>
+  <div class="routing-output" data-routing-output aria-live="polite">
+    <p>Route: {first.route} · Cost: {first.cost} · Latency: {first.latency}</p>
+    <p>{first.guard}</p>
+    {first.lines.map((line) => <p>{'> '}{line}</p>)}
+  </div>
+  <noscript>
+    <p class="routing-note">Enable JavaScript to switch tasks — the first trace is shown.</p>
+  </noscript>
+</div>
+
+<script>
+  import { routeFor } from './routing';
+
+  const root = document.querySelector<HTMLElement>('[data-routing-trace]');
+  if (root) {
+    const output = root.querySelector<HTMLElement>('[data-routing-output]');
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-route-id]');
+    if (output) {
+      const render = (id: string) => {
+        const route = routeFor(id);
+        const line = (text: string) => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text;
+          return paragraph;
+        };
+        output.replaceChildren(
+          line(`Route: ${route.route} · Cost: ${route.cost} · Latency: ${route.latency}`),
+          line(route.guard),
+          ...route.lines.map((text) => line(`> ${text}`)),
+        );
+      };
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          for (const other of buttons) {
+            other.setAttribute(
+              'aria-pressed',
+              String(other === button),
+            );
+          }
+          render(button.getAttribute('data-route-id') ?? '');
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .routing-trace {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .routing-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+
+  .routing-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    padding: 0.1rem 0.5rem;
+    color: var(--gray);
+  }
+
+  .routing-note {
+    margin: 0.5rem 0 1rem;
+    color: var(--gray);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .routing-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .routing-tab {
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0.35rem 0.8rem;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .routing-tab:hover {
+    background: var(--surface-2);
+  }
+
+  .routing-tab[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .routing-tab:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .routing-output {
+    margin-top: 1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    padding: 0.85rem 1rem;
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .routing-output p {
+    margin: 0;
+  }
+
+  .routing-output p + p {
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 30rem) {
+    .routing-tabs {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .routing-tab {
+      text-align: left;
+    }
+  }
+</style>
