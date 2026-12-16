@@ -2164,6 +2164,21 @@
       "submittedAt": "2026-12-16T15:27:36Z",
       "mergedAt": "2026-12-16T15:27:45Z",
       "mergedInto": "dev"
+    },
+    "prompt-bar-stable-position": {
+      "agent": "build",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-reveal.test.ts,tests/prompt-collapse.test.ts",
+      "branch": "wt/prompt-bar-stable-position",
+      "worktree": "worktree/wt-prompt-bar-stable-position",
+      "status": "done",
+      "createdAt": "2026-12-16T15:41:09Z",
+      "activityAt": "2026-12-16T15:47:15Z",
+      "activity": "submitted prompt-bar-stable-position — awaiting merge",
+      "session": "ses_d80cf4a2cffedNb61BvI554jB3",
+      "sessionAt": "2026-12-16T15:41:09Z",
+      "submittedAt": "2026-12-16T15:47:15Z",
+      "mergedAt": "2026-12-16T15:47:28Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
