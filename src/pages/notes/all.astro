@@ -1,0 +1,23 @@
+---
+import Base from '../../shared/layout/Base.astro';
+import { getNotes, NotesList } from '../../features/notes/index';
+import { href } from '../../shared/url';
+
+const notes = await getNotes();
+---
+
+<Base
+  title="All notes"
+  description="Every note by Pau Kim, newest first, tagged TIL, Idea or Plan."
+>
+  <p class="back"><a href={href('/notes/')}>← Notes</a></p>
+  <h1>All notes</h1>
+  <p class="lead">The whole shelf, newest first.</p>
+  {
+    notes.length > 0 ? (
+      <NotesList notes={notes} />
+    ) : (
+      <p class="meta">No notes yet.</p>
+    )
+  }
+</Base>
