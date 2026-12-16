@@ -1894,6 +1894,21 @@
       "submittedAt": "2026-12-16T06:15:51Z",
       "mergedAt": "2026-12-16T06:15:55Z",
       "mergedInto": "dev"
+    },
+    "fix-theme-switch-prompt-blur": {
+      "agent": "muse-ember",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-theme.test.ts",
+      "branch": "wt/fix-theme-switch-prompt-blur",
+      "worktree": "worktree/wt-fix-theme-switch-prompt-blur",
+      "status": "done",
+      "createdAt": "2026-12-16T06:18:43Z",
+      "activityAt": "2026-12-16T06:23:24Z",
+      "activity": "submitted fix-theme-switch-prompt-blur — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T06:18:43Z",
+      "submittedAt": "2026-12-16T06:23:24Z",
+      "mergedAt": "2026-12-16T06:23:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
