@@ -27,6 +27,7 @@ const isWork = path.includes('/work');
 const isAbout = path.includes('/about');
 const isFaq = path.includes('/faq');
 const isAgents = path.includes('/agents');
+const isNotes = path.includes('/notes');
 
 // One graph per page: who this is, what the site is, and what can be done
 // here, so agentic search tools extract the profile without guessing.
@@ -117,6 +118,7 @@ const structuredData = {
         <a class="brand" href={href('/')}>Pau Kim</a>
         <nav class="site-nav" aria-label="Primary">
           <a href={href('/work/')} aria-current={isWork ? 'page' : undefined}>Work</a>
+          <a href={href('/notes/')} aria-current={isNotes ? 'page' : undefined}>Notes</a>
           <a href={href('/about/')} aria-current={isAbout ? 'page' : undefined}>About</a>
           <a href={href('/faq/')} aria-current={isFaq ? 'page' : undefined}>FAQ</a>
           <a href={href('/agents/')} aria-current={isAgents ? 'page' : undefined}>Agent view</a>

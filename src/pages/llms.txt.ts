@@ -15,6 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
     (a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title),
   );
 
+  const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.localeCompare(a.data.date) || a.data.title.localeCompare(b.data.title),
+  );
+
   const body = `# Pau Kim
 
 > Early-career automation engineer building model-agnostic agent systems:
@@ -24,6 +28,7 @@ export const GET: APIRoute = async ({ site }) => {
 ## Pages
 - [Home](${url('/')}): who Pau is, selected work, starter offers.
 - [Work](${url('/work/')}): projects and practice notes.
+- [Notes](${url('/notes/')}): short learnings, ideas and plans, tagged TIL / Idea / Plan.
 - [About](${url('/about/')}): what he has done, how he chooses models, the lucid loop.
 - [FAQ](${url('/faq/')}): short answers on availability, model testing, contact.
 - [For agents](${url('/agents/')}): how agents should read this site, and the real GitHub Pages limits of the fallback host.
@@ -54,8 +59,18 @@ ${projects
     return `${line}\n${page}${repo}`;
   })
   .join('\n')}
-
-## Notes
+${notes.length > 0
+    ? `
+## Note posts
+${notes
+  .map(
+    (note) =>
+      `- [${note.data.title}](${url(`/notes/${note.id}/`)}) (${note.data.tag}, ${note.data.date})`,
+  )
+  .join('\n')}
+`
+    : ''}
+## Site notes
 - Static HTML, read without JavaScript. No API, no accounts, no tracking.
 - The Prompt bar answers from a local script in the browser: no API calls.
 - Sitemap: ${url('/sitemap-index.xml')}

@@ -796,8 +796,14 @@ a[target="_blank"]::after {
 }
 
 @media (max-width: 30rem) {
+  .site-header {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
   .site-nav {
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   .hero-actions {

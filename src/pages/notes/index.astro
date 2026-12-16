@@ -1,0 +1,24 @@
+---
+import Base from '../../shared/layout/Base.astro';
+import { getNotes, NotesList } from '../../features/notes/index';
+
+const notes = await getNotes();
+---
+
+<Base
+  title="Notes"
+  description="Short learnings, ideas and plans by Pau Kim, tagged TIL, Idea or Plan."
+>
+  <h1>Notes</h1>
+  <p class="lead">
+    Short things I learn, ideas I want to keep, and plans in progress. Quick to
+    write, quicker to look up later.
+  </p>
+  {
+    notes.length > 0 ? (
+      <NotesList notes={notes} />
+    ) : (
+      <p class="meta">No notes yet.</p>
+    )
+  }
+</Base>

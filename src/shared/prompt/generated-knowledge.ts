@@ -476,6 +476,16 @@ export const generated: GeneratedKnowledge = {
     },
     {
       "names": [
+        "notes page",
+        "notes",
+        "learnings",
+        "ideas"
+      ],
+      "label": "Notes",
+      "url": "/notes/"
+    },
+    {
+      "names": [
         "agents page",
         "agents",
         "for agents"

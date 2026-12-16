@@ -62,4 +62,19 @@ const record = defineCollection({
   }),
 });
 
-export const collections = { projects, faq, about, privacy, record, celebrations };
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './content/notes' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.union([
+      z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      // An unquoted YAML date parses as a Date; keep it a YYYY-MM-DD string.
+      z.date().transform((value) => value.toISOString().slice(0, 10)),
+    ]),
+    tag: z.enum(['TIL', 'Idea', 'Plan']),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, faq, about, privacy, record, celebrations, notes };
