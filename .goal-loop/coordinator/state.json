@@ -1714,6 +1714,21 @@
       "submittedAt": "2026-12-16T01:22:22Z",
       "mergedAt": "2026-12-16T01:22:26Z",
       "mergedInto": "dev"
+    },
+    "prompt-availability-ownership": {
+      "agent": "build",
+      "paths": "src/shared/prompt/responder.ts,src/shared/prompt/knowledge.ts,src/shared/prompt/generated-knowledge.ts,tests/responder.test.ts,tests/prompt-knowledge.test.ts,src/shared/prompt/generated-typo-guard.ts",
+      "branch": "wt/prompt-availability-ownership",
+      "worktree": "worktree/wt-prompt-availability-ownership",
+      "status": "done",
+      "createdAt": "2026-12-16T01:41:29Z",
+      "activityAt": "2026-12-16T01:51:58Z",
+      "activity": "submitted prompt-availability-ownership — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T01:41:29Z",
+      "submittedAt": "2026-12-16T01:51:58Z",
+      "mergedAt": "2026-12-16T01:52:01Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
