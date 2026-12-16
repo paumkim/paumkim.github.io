@@ -355,14 +355,15 @@ content is hidden. Adding an event is one JSON entry.
   deploy refreshes it.
 
 ## Verification
-Run in the `wt-pau-by-name` worktree for this revision:
-- [x] `npm run check` passes: 0 errors, 0 warnings, 0 hints (93 files).
-- [x] `npm run build` succeeds: 10 page(s) built, including `/about/` and `/faq/`.
+Counts (tests, files, pages) are computed at gate time by
+`script/gate/spec-check.ts`; none is stored here, so this section cannot go stale:
+- [x] `npm run check` passes with no errors or warnings.
+- [x] `npm run build` succeeds, including `/about/` and `/faq/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
-  `check-sitemap: ok - 9 pages, sitemap, robots.txt, llms.txt and internal links agree`.
+  `check-sitemap: ok` — pages, sitemap, robots.txt, llms.txt and internal links agree.
   The guard also fails on a broken `href`/`src` in a built page, and on llms.txt
   disagreeing with the build in either direction, under a project-site base too.
-- [x] `npm test` passes: 325 tests, 0 failures (the page script cases alongside
+- [x] `npm test` passes (the page script cases alongside
   the calculator steps, the Personal record age, salary, hourly, project, and
   Income CLI cases, conversation memory, generated knowledge, reply
   composition, links, and the Responder intents).
