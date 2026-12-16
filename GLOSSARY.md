@@ -134,3 +134,19 @@ Do NOT call it: Zomi corpus, Tedim dataset, zomi_src, raw download
 ### The streaming script that normalizes, deduplicates, filters, rewraps, splits, and reports on the Zomi dataset
 Canonical: Data curation pipeline
 Do NOT call it: data curriated, cleaning script, filter only, preprocessing
+
+### The conservative CLI that normalizes Zomi orthography/formatting, reports spelling and case variants, and distills the guide
+Canonical: Zomi spelling formatter
+Do NOT call it: spelling corrector, autocorrect, fixer, text cleaner
+
+### The generated Markdown reference that records the corpus's observed spelling, formatting, variants, and caveats
+Canonical: Zomi spelling and style guide
+Do NOT call it: spelling document, lexicon, grammar book, style sheet alone
+
+### The human review of frequency groups before any spelling is chosen or applied
+Canonical: Variant review
+Do NOT call it: autocorrect list, correction table, fix list, proposed replacements
+
+### The corpus-derived frequency table used as a starting point for a core lexicon
+Canonical: Core word profile
+Do NOT call it: frequency list, vocabulary list, lexicon

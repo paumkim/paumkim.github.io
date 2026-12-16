@@ -34,6 +34,33 @@ On the current snapshot this yields 2,055,387 prose records, 499,922 translation
 records (249,961 pairs, both directions), and 517 comments. See
 `docs/adr/0006-zomi-curation-pipeline.md` for filters, limits, and the split rule.
 
+## Spell and distill the Zomi corpus
+
+`script/zomi-spell.ts` is a conservative spelling formatter and a generated
+style guide. It normalizes unambiguous orthography/formatting noise (mojibake,
+curly quotes, the multiple apostrophe styles, spaces before punctuation, and
+invisible characters) and never changes lexical forms, capitalization, or
+diacritics. It also analyzes a curated directory and writes
+`docs/zomi-spelling-guide.md` with observed orthography, issue/script counts, a
+variant-review list, final-token and punctuation profiles, a top-word profile,
+and grammar caveats.
+
+```sh
+npm run zomi:spell           # regenerate docs/zomi-spelling-guide.md
+npm run zomi:spell:check     # fail if the guide is stale
+npm run zomi:spell:report    # write spell-report.json + guide to data/zomi-spell
+node script/zomi-spell.ts format --input corpus.txt --output corpus.fmt.txt
+```
+
+Run `npm run zomi:curate` first if `data/zomi-curated` does not exist. The
+guide is descriptive, not prescriptive: it does not autocorrect and does
+not choose a dialect. Review the variant tables with a native speaker or
+dialect editor before using the output for a masterpiece. On the current
+snapshot it covers 2,055,387 prose records and 589,494 surface forms, and it
+flags 83,686 curly-quote records, 21,048 space-before-punctuation records,
+17,383 code/brace records, 1,529 mojibake records, and 12,375 records with
+Latin diacritics. See `docs/adr/0007-zomi-spelling-formatter.md`.
+
 ## Add a project
 
 Create `content/projects/<slug>.md`:
