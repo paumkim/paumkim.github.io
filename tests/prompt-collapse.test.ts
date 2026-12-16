@@ -33,6 +33,14 @@ test('a click outside folds the conversation, a click inside opens it', () => {
   assert.match(bar, /form\.toggleAttribute\('data-collapsed', next\)/);
 });
 
+test('a click on bar text keeps the selection instead of focusing the field', () => {
+  // Selecting transcript text and clicking it must not move focus into the
+  // textarea: the copy shortcut follows focus, not the highlight.
+  assert.match(bar, /const selection = window\.getSelection\(\)/);
+  assert.match(bar, /if \(selection && !selection\.isCollapsed\) return/);
+  assert.match(bar, /target\.closest\('\[data-prompt-transcript\]'\)\) return/);
+});
+
 test('collapsed styles hide the transcript and chips, not the input', () => {
   assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-transcript/);
   assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-reveal-starters/);
