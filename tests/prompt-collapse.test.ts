@@ -41,9 +41,8 @@ test('a click on bar text keeps the selection instead of focusing the field', ()
   assert.match(bar, /target\.closest\('\[data-prompt-transcript\]'\)\) return/);
 });
 
-test('collapsed styles hide the transcript and chips, not the input', () => {
+test('collapsed styles hide the transcript, not the input', () => {
   assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-transcript/);
-  assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-reveal-starters/);
   assert.doesNotMatch(bar, /\.prompt-bar\[data-collapsed\] \.prompt-session/);
 });
 
@@ -71,22 +70,21 @@ test('the bar docks over the page without reflowing it', () => {
   assert.match(css, /padding-bottom: 8rem/);
 });
 
-test('an idle dock stays one row until the reader engages', () => {
+test('an idle dock stays one row until a conversation exists', () => {
   assert.match(bar, /data-active/);
   assert.match(
     bar,
-    /\.prompt-bar:not\(:focus-within\):not\(\[data-active\]\) \.prompt-reveal-starters/,
+    /\.prompt-bar:not\(\[data-active\]\):not\(\[data-collapsed\]\) \.prompt-reveal-foot/,
   );
+  // No starters row: the idle dock is only the composer.
+  assert.doesNotMatch(bar, /prompt-reveal-starters|prompt-suggestions/);
 });
 
-test('starters are one labeled row that leaves once the conversation starts', () => {
-  // One quiet group under a label, not five full-sentence chips stacked.
-  assert.match(bar, /class="prompt-starters-label"[^>]*>Start with</);
-  assert.match(bar, /role="group" aria-labelledby="prompt-starters"/);
-  assert.equal(bar.match(/class="prompt-suggestion"/g)?.length, 6);
-  // Each chip keeps the full question for the ask, and a short face.
-  assert.match(bar, /data-prompt-suggestion="What is this page about\?"/);
-  assert.match(bar, /aria-label="Ask: What is this page about\?"/);
-  // A conversation hides them; they are for starting, not for clutter.
-  assert.match(bar, /\.prompt-bar\[data-active\] \.prompt-reveal-starters/);
+test('the composer is one slim row: no glyph, a circular send', () => {
+  assert.doesNotMatch(bar, /<span class="prompt-glyph"/);
+  assert.doesNotMatch(bar, /<kbd/);
+  assert.match(bar, /class="prompt-send-icon"/);
+  assert.match(bar, /<span class="sr-only">Send<\/span>/);
+  assert.match(bar, /\.prompt-send \{[^}]*border-radius: 50%/);
+  assert.match(bar, /\.prompt-session \{[^}]*border-radius: var\(--radius-xl\)/);
 });

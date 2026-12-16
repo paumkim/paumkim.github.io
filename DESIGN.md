@@ -53,7 +53,7 @@ One family for headings and body; the mono face only for data. Measure: 44rem ba
 ## Space, shape, motion
 
 - Spacing: 4px grid in practice (0.25rem to 4rem), literal in the stylesheets; no space tokens yet.
-- Radii: 2 / 4 / 6 / 8px (`--radius-sm` to `--radius-pill`); controls and chips use md to pill, cards use lg.
+- Radii: 2 / 4 / 6 / 8 / 12px (`--radius-sm` to `--radius-xl`); controls and chips use md to pill, cards use lg, the Prompt bar's floating layers use xl.
 - Elevation: borders before shadows; only the Prompt bar floats, with its own shadow.
 - Motion: `--ease-out` (with an ease-out fallback), 120/180/280ms for UI, 900ms for the page play; respect reduced motion.
 

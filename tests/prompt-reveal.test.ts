@@ -3,20 +3,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // The idle Prompt bar is a strip: the status foot is reassurance, not an
-// action, so it waits for engagement (focus or click) or an existing
-// conversation. A collapsed bar keeps it, because that is where
-// "N messages held" and the Open toggle live.
+// action, so it waits for a conversation. A collapsed bar keeps it, because
+// that is where "N messages held" and the Open toggle live.
 
 const bar = readFileSync(
   new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
   'utf8',
 );
 
-test('the status foot waits for engagement', () => {
+test('the status foot waits for a conversation', () => {
   assert.match(bar, /class="prompt-reveal prompt-reveal-foot"/);
   assert.match(
     bar,
-    /\.prompt-bar:not\(:focus-within\):not\(\[data-active\]\):not\(\[data-collapsed\]\) \.prompt-reveal-foot/,
+    /\.prompt-bar:not\(\[data-active\]\):not\(\[data-collapsed\]\) \.prompt-reveal-foot/,
   );
   // Collapsed is exempt: the summary and the Open toggle live in the foot.
   assert.doesNotMatch(bar, /\[data-collapsed\] \.prompt-reveal-foot/);
@@ -40,12 +39,12 @@ test('the reveal is one motion that respects reduced motion', () => {
 
 test('focus is a quiet border, not an animated glow', () => {
   // The ring overlay and its transition were extra motion on top of the
-  // reveal; focus reads from the border color alone.
+  // reveal; focus reads from the composer border color alone.
   assert.match(
     bar,
-    /\.prompt-bar:focus-within \{\s*border-color: var\(--prompt-line-strong\);/,
+    /\.prompt-session:focus-within \{\s*border-color: var\(--prompt-line-strong\);/,
   );
-  assert.doesNotMatch(bar, /\.prompt-bar:focus-within \{[^}]*box-shadow/);
+  assert.doesNotMatch(bar, /\.prompt-session:focus-within \{[^}]*box-shadow/);
   assert.doesNotMatch(bar, /box-shadow 180ms/);
 });
 

@@ -149,14 +149,11 @@ content is hidden. Adding an event is one JSON entry.
   order, and what they found) and shown in a collapsed "Trace · N steps"
   block above the reply: expandable, counted, kept out of the transcript text,
   and dropped from stored-turn replay like the mail link. Enter
-  sends, Shift+Enter adds a line, and the field grows with the text. Suggested prompts fill the
-  field (`type="button"`, accessible labels) and never auto-submit. The starters
-  are one labeled row ("Start with") of short chips, each carrying the full
-  question for the ask; they appear when the bar is engaged and leave once a
-  conversation exists, so the transcript is what stays in view. The row scrolls
-  sideways on touch and with the mouse wheel. While the wheel is aimed at the
-  row it only moves the row: at either edge the event is still consumed, so the
-  page underneath never scrolls by accident.
+  sends, Shift+Enter adds a line, and the field grows with the text. The bar is
+  two floating layers, not one stacked box: the transcript is its own rounded
+  card above a one-row composer, and the status caption sits under the
+  composer. The composer carries no glyph; its circular send button keeps an
+  accessible "Send" label and the prefilled mail fallback.
 - The Responder is deterministic and local: no network, no model, no API key, no backend.
   Intents cover identity, work, projects, availability, contact, skills, goal-loop, this
   site, model testing / early access, model choice and cost, and the lucid loop.
