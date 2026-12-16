@@ -399,7 +399,7 @@ function render(
 ): string {
   const collapsed = values.get(node);
   if (collapsed !== undefined) {
-    const text = formatValue(collapsed);
+    const text = formatStepValue(collapsed);
     return collapsed < 0 && parentPrecedence > 0 ? `(${text})` : text;
   }
   if (node.kind === 'number') return node.raw;
@@ -488,6 +488,17 @@ export function formatValue(value: number): string {
   return group(text);
 }
 
+/**
+ * A value inside a step line: twelve digits when they read back as the same
+ * number, the shortest exact form otherwise. A rounded operand can change the
+ * next operation completely ("3 % (3 % 0.1)": the inner 0.0999… prints as
+ * 0.1, and 3 % 0.1 is not 3 % 0.0999…), and a step is pasted back to be checked.
+ */
+function formatStepValue(value: number): string {
+  const short = String(Number(value.toPrecision(12)));
+  return group(Number(short) === value ? short : String(value));
+}
+
 /** Group the whole part of a number: 1000000 → 1,000,000. */
 function group(text: string): string {
   const [whole, fraction] = text.split('.');
@@ -540,9 +551,11 @@ export function calcAnswer(prompt: string): CalcResult | null {
   // The last operation always lands on the answer, and repeated renders say
   // nothing new: keep only the real intermediate lines.
   const final = formatValue(value);
+  const exactFinal = formatStepValue(value);
   const kept: CalcStep[] = [];
   for (const step of steps) {
-    if (step.expression === final) continue;
+    // The last reduction is the answer itself, however it is spelled.
+    if (step.expression === final || step.expression === exactFinal) continue;
     if (kept.at(-1)?.expression === step.expression) continue;
     kept.push(step);
   }

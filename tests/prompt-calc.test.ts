@@ -202,6 +202,10 @@ test('a printed step line reads back as arithmetic', () => {
     '2 ^ 70',
     '10 * 9 * 19 - 12 * 6 ^ 3',
     '1,000 - 2,000',
+    // A short display that does not round-trip: 3 % 0.1 prints as "0.1" at
+    // twelve digits, and 3 % 0.1 is nowhere near 3 % 0.0999…
+    '3 % (3 % 0.1)',
+    'sqrt(7) - 3 % (3 % 0.1)',
   ]) {
     const result = calcAnswer(prompt);
     assert.ok(result, prompt);
