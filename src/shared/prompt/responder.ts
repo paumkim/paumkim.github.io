@@ -260,7 +260,15 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
       if (tokenSet.has(phraseKeyword)) {
         score += 2;
         longest = Math.max(longest, phraseKeyword.length);
-      } else if (tokens.some((token) => sharesPrefix(token, phraseKeyword))) {
+      } else if (
+        // A hyphenated keyword is a compound name ("model-lab", "goal-loop"):
+        // half of a name is not the name, so it matches whole only. Its
+        // segments are keywords of their own where they mean something
+        // ("model", "goal"), and counting the slug again for them would let
+        // Model Lab outrank the answer that owns the word model choice.
+        !phraseKeyword.includes('-') &&
+        tokens.some((token) => sharesPrefix(token, phraseKeyword))
+      ) {
         score += 1;
       }
     }

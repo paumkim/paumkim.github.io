@@ -9,6 +9,7 @@ export const generated: GeneratedKnowledge = {
       "origin": "project/goal-loop",
       "keywords": [
         "goal-loop",
+        "goal loop",
         "goal",
         "loop",
         "workspace",

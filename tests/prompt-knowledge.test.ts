@@ -143,6 +143,22 @@ test('a project slug reads as its words', () => {
   assert.equal(projectMatch('model-lab', generated.topics)?.slug, 'model-lab');
 });
 
+test('a slug matches whole, so a project cannot own half its name', () => {
+  // "model" is model-choice's word: the Model Lab slug must not earn a second
+  // hit for it and outrank the answer that owns it. The whole slug still
+  // reaches the project, and the hyphenated name written as prose still does.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of [
+    "isn't the strongest model best",
+    'what is the best model',
+    'do you need the biggest model',
+  ]) {
+    assert.equal(answer(prompt, knowledge).match?.id, 'model-choice', prompt);
+  }
+  assert.equal(answer('what is model-lab', knowledge).match?.id, 'project-model-lab');
+  assert.equal(answer('goal loop', knowledge).match?.id, 'project-goal-loop');
+});
+
 test('every page the layout links can be handed back by name', () => {
   // The footer and nav link these pages; a link request for one must find the
   // catalog entry, not fall back to email. The layout's hrefs are the list.
