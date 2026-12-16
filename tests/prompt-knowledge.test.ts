@@ -114,6 +114,24 @@ test('topic matching attributes a prompt to a project', () => {
   assert.equal(projectMatch('what is the airspeed of a swallow', generated.topics), null);
 });
 
+test('an ordinary question is not a project question', () => {
+  // A summary is prose: its generic words ("many", "same", "real", "into",
+  // "turns") must not become project keywords or topic words, or "how many
+  // apples" answers as Model Lab and links to it.
+  const knowledge = generateKnowledge(content());
+  for (const prompt of [
+    'how many apples do i have',
+    'same thing',
+    'what is real',
+    'into the woods',
+    'turn left',
+  ]) {
+    const result = answer(prompt, knowledge);
+    assert.doesNotMatch(result.match?.id ?? '', /^project-/, prompt);
+    assert.equal(projectMatch(prompt, knowledge.topics), null, prompt);
+  }
+});
+
 test('a project slug reads as its words', () => {
   // The URL slug is the project's own name: "model-lab" must reach the
   // Model Lab answer, not the model-choice one.

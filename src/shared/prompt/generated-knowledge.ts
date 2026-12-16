@@ -13,10 +13,9 @@ export const generated: GeneratedKnowledge = {
         "loop",
         "workspace",
         "generator",
-        "turns",
         "spec",
-        "into",
-        "bounded"
+        "bounded",
+        "task"
       ],
       "replies": [
         "Workspace generator that turns a spec into a bounded task loop with rules and docs in milliseconds.",
@@ -34,12 +33,12 @@ export const generated: GeneratedKnowledge = {
         "model-lab",
         "model",
         "lab",
-        "many",
         "models",
         "tested",
-        "same",
-        "real",
-        "tasks"
+        "tasks",
+        "loop-breaking",
+        "field",
+        "notes"
       ],
       "replies": [
         "Many models tested on the same real tasks, with loop-breaking field notes from 12-hour sessions.",
@@ -52,7 +51,6 @@ export const generated: GeneratedKnowledge = {
       "keywords": [
         "this site",
         "this-site",
-        "this",
         "site",
         "zero-backend",
         "static",
@@ -518,9 +516,7 @@ export const generated: GeneratedKnowledge = {
         "goal-loop",
         "workspace",
         "generator",
-        "turns",
         "spec",
-        "into",
         "bounded",
         "task",
         "loop",
@@ -535,11 +531,8 @@ export const generated: GeneratedKnowledge = {
       "words": [
         "model",
         "lab",
-        "many",
         "models",
         "tested",
-        "same",
-        "real",
         "tasks",
         "loop-breaking",
         "field",
