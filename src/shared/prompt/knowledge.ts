@@ -156,22 +156,28 @@ const EARLIER_MATCHERS = [
 
 /**
  * Ordinary prose words that name no subject of their own: pronouns,
- * quantifiers, light verbs, filler nouns, and generic adjectives. The privacy
- * page is the one source that turns every word of its prose into a keyword, so
- * "stores one value" would make "one more" a privacy question and "like any
- * web server" would answer "do you like it". They are dropped from the
- * prose-derived keywords only: a heading or a bold label still keeps its own
- * words, because those are chosen to name the section.
+ * quantifiers, degree words, prepositions, light verbs, filler nouns, and
+ * generic adjectives. Any source that turns whole sentences into keywords
+ * drops them: the privacy page's prose would otherwise make "stores one
+ * value" answer "one more" and "like any web server" answer "do you like
+ * it", and a project summary's "many models tested on the same real tasks"
+ * would make "how many apples" a Model Lab question.
+ *
+ * They are dropped from prose-derived keywords only: a heading, a bold
+ * label, or a project title still keeps its own words, because those are
+ * chosen to name the section.
  */
 const GENERIC_PROSE = new Set([
-  'again', 'against', 'also', 'any', 'anyone', 'anywhere', 'apart', 'behind',
-  'changes', 'come', 'comes', 'covers', 'each', 'else', 'even', 'every',
-  'fixed', 'found', 'get', 'here', 'into', 'just', 'like', 'line', 'list',
-  'mean', 'means', 'message', 'never', 'new', 'one', 'ones', 'only', 'other',
-  'others', 'over', 'own', 'people', 'per', 'personal', 'personally', 'purpose',
-  'quiet', 'receive', 'reply', 'same', 'say', 'says', 'sent', 'server', 'side',
-  'small', 'something', 'stays', 'still', 'such', 'true', 'type', 'under',
-  'value', 'via', 'want', 'web', 'without', 'wrong',
+  'again', 'against', 'all', 'also', 'any', 'anyone', 'anywhere', 'apart',
+  'behind', 'changes', 'come', 'comes', 'covers', 'each', 'else', 'even',
+  'every', 'few', 'fixed', 'found', 'get', 'here', 'into', 'just', 'least',
+  'less', 'like', 'line', 'list', 'many', 'mean', 'means', 'message', 'more',
+  'most', 'much', 'never', 'new', 'now', 'once', 'one', 'ones', 'only',
+  'other', 'others', 'over', 'own', 'people', 'per', 'personal', 'personally',
+  'purpose', 'quiet', 'real', 'receive', 'reply', 'same', 'say', 'says',
+  'sent', 'server', 'several', 'side', 'small', 'some', 'something', 'stays',
+  'still', 'such', 'than', 'then', 'too', 'true', 'turns', 'type', 'under',
+  'value', 'very', 'via', 'want', 'web', 'without', 'wrong',
 ]);
 
 /**
@@ -348,6 +354,12 @@ export function generateKnowledge(input: {
     const title = meta.title || project.slug;
     const summary = meta.summary || sectionSummary(project.source, 'built');
     const lower = title.toLowerCase();
+    // A summary is prose, so it is read like the privacy page's: only words
+    // that can name the project become keywords and topic words.
+    const summaryWords = words(summary).filter((word) => !GENERIC_PROSE.has(word));
+    const nameWords = lower
+      .split(/[\s-]+/)
+      .filter((word) => word.length > 1 && !STOP.has(word) && !GENERIC_PROSE.has(word));
 
     const replies = [summary].filter(Boolean);
     for (const heading of ['problem', 'built', 'how it works', 'the lucid loop', 'limits & next']) {
@@ -361,12 +373,16 @@ export function generateKnowledge(input: {
       // The slug is a name the project is known by (its URL), so it reads
       // like the title: "model-lab" reaches Model Lab, not model choice.
       keywords: [
-        ...new Set([lower, project.slug, ...lower.split(/[\s-]+/), ...words(summary).slice(0, 6)]),
+        ...new Set([lower, project.slug, ...nameWords, ...summaryWords.slice(0, 6)]),
       ],
       replies: [...new Set(replies)],
     });
 
-    topics.push({ slug: project.slug, title, words: words(`${title} ${summary}`) });
+    topics.push({
+      slug: project.slug,
+      title,
+      words: [...new Set([...words(title), ...summaryWords])],
+    });
     links.push({
       names: [lower, `${lower} page`],
       label: title,
