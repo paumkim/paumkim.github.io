@@ -162,3 +162,7 @@ Do NOT call it: Prompt tool, command palette
 ### A short captured learning, idea, or plan, dated and tagged, kept on the Notes page for later
 Canonical: Note
 Do NOT call it: post, blog entry, memo, snippet, log entry (TIL is one tag, not the concept)
+
+### The repo `check` chain the coordinator runs on the merged tree before a lease lands
+Canonical: Merged-tree gate
+Do NOT call it: CI, preflight, typecheck (preflight is the merge-risk warning, typecheck is one segment)
