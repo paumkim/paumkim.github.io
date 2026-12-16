@@ -1819,6 +1819,21 @@
       "submittedAt": "2026-12-16T05:27:01Z",
       "mergedAt": "2026-12-16T05:27:05Z",
       "mergedInto": "dev"
+    },
+    "note-tag-guide": {
+      "agent": "opencode",
+      "paths": "content/notes,src/shared/prompt/generated-typo-guard.ts,src/shared/prompt/generated-knowledge.ts",
+      "branch": "wt/note-tag-guide",
+      "worktree": "worktree/wt-note-tag-guide",
+      "status": "done",
+      "createdAt": "2026-12-16T05:30:28Z",
+      "activityAt": "2026-12-16T05:30:49Z",
+      "activity": "submitted note-tag-guide — awaiting merge",
+      "session": "ses_d82c07c40ffe0Zmz3200qHJtmf",
+      "sessionAt": "2026-12-16T05:30:28Z",
+      "submittedAt": "2026-12-16T05:30:49Z",
+      "mergedAt": "2026-12-16T05:30:52Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
