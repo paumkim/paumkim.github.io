@@ -669,9 +669,10 @@ const links = generated.links as PromptLink[];
     box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
   }
 
+  /* Focus is one quiet border color change: no ring overlay and no glow
+     animation on top of the reveal, which is the bar's only motion. */
   .prompt-bar:focus-within {
     border-color: var(--prompt-line-strong);
-    box-shadow: 0 0 0 1px var(--prompt-line-strong);
   }
 
   /* Solid and opaque on purpose, with no backdrop blur or edge scrim:
@@ -731,15 +732,8 @@ const links = generated.links as PromptLink[];
     visibility: hidden;
   }
 
-  /* One motion each way for every reveal, the focus ring included, so the
-     ring does not pop while the bar grows. Reduced motion gets the swap. */
+  /* One motion each way for the reveal. Reduced motion gets the swap. */
   @media (prefers-reduced-motion: no-preference) {
-    .prompt-bar {
-      transition:
-        border-color 180ms var(--ease-out, ease-out),
-        box-shadow 180ms var(--ease-out, ease-out);
-    }
-
     .prompt-reveal {
       transition:
         grid-template-rows 180ms var(--ease-out, ease-out),
