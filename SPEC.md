@@ -20,9 +20,12 @@ and how to reach him without scrolling or guessing.
 - Email: paukim.portfolio@gmail.com (mailto link)
 - GitHub: https://github.com/paumkim
 
-### Projects (finished work and labeled practice)
-Unfinished projects are excluded on purpose: they cost more to explain than they return.
-Self-directed practice is listed only when labeled as practice, not client work or a product.
+### Projects (finished work, labeled practice, and named private work)
+Unfinished public projects are excluded on purpose: they cost more to explain than they return.
+A project marked `visibility: private` is the exception: it is named on `/work` with a Private
+tag, without a detail page, repository link, or Prompt-bar entry, so readers know what Pau is
+working on without guessing what can be shared. Self-directed practice is listed only when
+labeled as practice, not client work or a product.
 
 | Slug | Title | Status | One line |
 | --- | --- | --- | --- |
@@ -31,8 +34,8 @@ Self-directed practice is listed only when labeled as practice, not client work 
 | `this-site` | This site | live | Static Astro portfolio whose Prompt bar answers locally, with no model and no backend. |
 
 Each project is one markdown file in `content/projects/` with frontmatter:
-`title, year, status, summary, link` and a body of a few short paragraphs.
-Adding a project = adding a file. No layout edits.
+`title, year, status, visibility (public by default), summary, link` and a body of a few
+short paragraphs. Adding a project = adding a file. No layout edits.
 
 ### Pages
 - `/` complete shell: hero block (display headline, action row, proof strip,
@@ -40,8 +43,10 @@ Adding a project = adding a file. No layout edits.
   authorized early-access model testing), selected work (first 3), a compact
   Model Lab pointer linking to `/work/model-lab/`, and starter-work offers
   with a single email CTA.
-- `/work` all listed projects and practice notes, newest first.
-- `/work/<slug>` project detail. `model-lab` is labeled self-directed practice.
+- `/work` all listed projects and practice notes, newest first, each tagged
+  Public or Private.
+- `/work/<slug>` project detail for public projects. `model-lab` is labeled
+  self-directed practice.
 - `/about` early-career builder page: a Personal record (display name and residence
   published; birth date with the age derived at build time, birthplace, family,
   marriage, children, and an income ledger are supported but stay off the page while
@@ -181,6 +186,8 @@ content is hidden. Adding an event is one JSON entry.
   address is a `mailto:` link.
 - [x] Adding a markdown file to `content/projects/` adds a build/practice page with no
   layout change (goal-loop, Model Lab, and this site are listed).
+- [x] A `visibility: private` project is named on `/work` with a Private tag and has no
+  detail page, repository link, homepage slot, llms.txt entry, or Prompt knowledge.
 - [x] About, FAQ, and Responder copy match the early-career positioning; no placeholders,
   old jobs, education skeleton, or fake senior styling remain.
 - [x] About shows the Personal record; age and income totals are derived from

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { publicProjects } from '../features/work/index';
 
 // A plain-text map for language models, next to robots.txt: pages, what Pau
 // offers, how to reach him, and the project repositories, so an agent acting
@@ -11,7 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = (site ?? new URL('https://paumkim.github.io')).href.replace(/\/$/, '');
   const url = (path: string) => `${origin}${base}${path}`;
 
-  const projects = (await getCollection('projects')).sort(
+  const projects = publicProjects(await getCollection('projects')).sort(
     (a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title),
   );
 

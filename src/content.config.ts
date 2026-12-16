@@ -8,6 +8,9 @@ const projects = defineCollection({
     title: z.string(),
     year: z.number(),
     status: z.enum(['live', 'in progress']),
+    // Private projects are named on /work but keep their details off the
+    // site: no detail page, no repository link, no Prompt knowledge.
+    visibility: z.enum(['public', 'private']).default('public'),
     summary: z.string(),
     link: z.url().optional(),
   }),

@@ -166,3 +166,7 @@ Do NOT call it: post, blog entry, memo, snippet, log entry (TIL is one tag, not 
 ### The repo `check` chain the coordinator runs on the merged tree before a lease lands
 Canonical: Merged-tree gate
 Do NOT call it: CI, preflight, typecheck (preflight is the merge-risk warning, typecheck is one segment)
+
+### Whether a project's details are shareable: `public` gets a page and links, `private` is named on /work only
+Canonical: Work visibility
+Do NOT call it: secret flag, published/hidden, draft (that is a Note's unpublished state)
