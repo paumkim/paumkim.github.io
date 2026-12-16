@@ -635,7 +635,10 @@ const links = generated.links as PromptLink[];
 
 <style>
   /* A viewport dock, not a block in the footer: the transcript grows upward
-     over the page instead of pushing what the reader is looking at. */
+     over the page instead of pushing what the reader is looking at.
+     No overflow clipping: the ::before halo below has to extend past the
+     box, and every child that touches an edge is transparent, so nothing
+     square spills over the rounded corners. */
   .prompt-bar {
     position: fixed;
     left: 0;
@@ -651,12 +654,75 @@ const links = generated.links as PromptLink[];
     border-radius: var(--radius-lg);
     background: var(--prompt-surface);
     box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
-    overflow: hidden;
   }
 
   .prompt-bar:focus-within {
     border-color: var(--prompt-line-strong);
     box-shadow: 0 0 0 1px var(--prompt-line-strong);
+  }
+
+  /* Frosted dock: page text scrolling behind the bar is blurred instead
+     of slicing sharply at the bar's edges, which used to snag the eye on
+     every scroll. Browsers without backdrop-filter keep the opaque
+     surface above. */
+  @supports (-webkit-backdrop-filter: none) or (backdrop-filter: none) {
+    .prompt-bar {
+      background: color-mix(in srgb, var(--prompt-surface) 82%, transparent);
+      -webkit-backdrop-filter: blur(14px) saturate(1.35);
+      backdrop-filter: blur(14px) saturate(1.35);
+    }
+  }
+
+  /* Edge scrim: a paper gradient that peaks at the bar's top and bottom
+     edges and fades out 2rem beyond them, transparent behind the bar
+     itself (where the frost shows the blurred page). Text therefore
+     dissolves into the page color before it reaches an edge and the
+     half-cut line in the gap below the bar no longer jumps out. A plain
+     gradient, not a second backdrop blur: masked or extended
+     backdrop-filter halos are dropped or clipped inconsistently across
+     engines (verified in Chrome and Firefox), ordinary painting is not.
+     The horizontal mask fades the scrim's side edges over 1rem. */
+  .prompt-bar::before {
+    content: '';
+    position: absolute;
+    inset: -2rem -1rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--paper) 92%, transparent) 2rem,
+      transparent 4rem,
+      transparent calc(100% - 4rem),
+      color-mix(in srgb, var(--paper) 92%, transparent) calc(100% - 2rem),
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 1rem,
+      black calc(100% - 1rem),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 1rem,
+      black calc(100% - 1rem),
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .prompt-bar {
+      background: var(--prompt-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .prompt-bar::before {
+      display: none;
+    }
   }
 
   .prompt-transcript {
@@ -863,12 +929,13 @@ const links = generated.links as PromptLink[];
     outline-offset: 1px;
   }
 
+  /* Transparent on purpose: the bar's own surface (opaque fallback, frosted
+     where supported) shows through, never a second opaque layer. */
   .prompt-session {
     display: flex;
     align-items: flex-start;
     gap: 0.6rem;
     padding: 1rem 1.25rem 0.5rem;
-    background: var(--prompt-surface);
     color: var(--ink);
   }
 

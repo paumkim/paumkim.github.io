@@ -96,6 +96,24 @@ test('prompt bar uses the prompt theme vars, not the faint generic ones', () => 
   assert.doesNotMatch(style, /\.prompt-send:disabled[^}]*opacity/);
 });
 
+test('prompt bar frosts the scrolling page behind it instead of slicing it', () => {
+  const style = bar.slice(bar.indexOf('<style>'));
+  // Translucent surface over a blurred backdrop, gated on support so
+  // browsers without backdrop-filter keep the opaque fallback above.
+  assert.match(style, /@supports \([^)]*backdrop-filter/);
+  assert.match(style, /color-mix\(in srgb, var\(--prompt-surface\) 82%, transparent\)/);
+  assert.match(style, /backdrop-filter:\s*blur\(14px\)/);
+  // The edge scrim fades scrolling text at both bar edges; overflow
+  // clipping would cut it off at the border, so it stays off.
+  assert.match(style, /\.prompt-bar::before/);
+  assert.match(style, /linear-gradient\(\s*to bottom,/);
+  assert.match(style, /var\(--paper\) 92%/);
+  assert.match(style, /mask-image:/);
+  assert.doesNotMatch(style, /\.prompt-bar \{[^}]*overflow:\s*hidden/);
+  // Reduced transparency turns the frost off entirely.
+  assert.match(style, /@media \(prefers-reduced-transparency: reduce\)/);
+});
+
 test('runtime transcript entries are styled globally so they actually apply', () => {
   // Entries/mail are created by script and lack Astro's scope attribute;
   // a plain scoped selector would never match them.
