@@ -1604,6 +1604,21 @@
       "submittedAt": "2026-12-16T00:04:45Z",
       "mergedAt": "2026-12-16T00:04:49Z",
       "mergedInto": "dev"
+    },
+    "page-script-exact-question": {
+      "agent": "build",
+      "paths": "src/shared/prompt/page-script.ts,src/shared/prompt/conversation.ts,tests/prompt-page-script.test.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/page-script-exact-question",
+      "worktree": "worktree/wt-page-script-exact-question",
+      "status": "done",
+      "createdAt": "2026-12-16T00:12:22Z",
+      "activityAt": "2026-12-16T00:14:50Z",
+      "activity": "submitted page-script-exact-question — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T00:12:22Z",
+      "submittedAt": "2026-12-16T00:14:50Z",
+      "mergedAt": "2026-12-16T00:14:54Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
