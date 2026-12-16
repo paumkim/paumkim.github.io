@@ -43,8 +43,8 @@ short paragraphs. Adding a project = adding a file. No layout edits.
   authorized early-access model testing), selected work (first 3), a compact
   Model Lab pointer linking to `/work/model-lab/`, and starter-work offers
   with a single email CTA.
-- `/work` all listed projects and practice notes, newest first, each tagged
-  Public or Private.
+- `/work` all listed projects and practice notes, newest first. A private
+  entry is tagged Private at its right edge and does not link to details.
 - `/work/<slug>` project detail for public projects. `model-lab` is labeled
   self-directed practice.
 - `/about` early-career builder page: a Personal record (display name and residence

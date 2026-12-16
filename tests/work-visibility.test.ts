@@ -27,13 +27,16 @@ test('only public projects pass the visibility filter', () => {
   assert.deepEqual(publicProjects(projects).map((entry) => entry.id), ['open']);
 });
 
-test('/work tags every entry and links only the public ones', () => {
+test('/work tags the private exception and links only public entries', () => {
   const list = read('src/features/work/ProjectList.astro');
-  assert.match(list, /showVisibility\?: boolean/);
-  assert.match(list, /project-tag-\$\{project\.data\.visibility\}/);
-  assert.match(list, /\{isPublic \? \(/);
-  assert.match(list, /\{isPublic && <span class="project-arrow"/);
-  assert.match(read('src/pages/work/index.astro'), /<ProjectList projects=\{projects\} showVisibility \/>/);
+  assert.match(list, /isPublic \? \(/);
+  assert.match(list, /<span class="project-tag">Private<\/span>/);
+  assert.match(list, /<span class="project-arrow" aria-hidden="true">View →<\/span>/);
+  assert.doesNotMatch(list, />Public</);
+  assert.doesNotMatch(list, /showVisibility/);
+  assert.match(read('src/pages/work/index.astro'), /<ProjectList projects=\{projects\} \/>/);
+  // The tag sits in the arrow's right-edge slot, not in the narrow title column.
+  assert.match(read('src/shared/styles/global.css'), /\.project-tag \{[^}]*justify-self: end;/s);
 });
 
 test('private projects get no page and no public surface', () => {
