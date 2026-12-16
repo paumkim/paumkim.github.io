@@ -53,7 +53,11 @@ test('a stored conversation is restored and folded', () => {
 test('the bar docks over the page without reflowing it', () => {
   assert.match(bar, /position: fixed/);
   assert.match(bar, /z-index: 20/);
-  assert.match(bar, /min\(100%, var\(--measure\)\)/);
+  assert.match(bar, /min\(100%, var\(--prompt-measure\)\)/);
+  assert.match(css, /--prompt-measure:\s*44rem;/);
+  // Defined once, at the base width: no breakpoint may widen it with the shell.
+  assert.equal(css.match(/--prompt-measure:/g)?.length, 1);
+  assert.doesNotMatch(bar, /min\(100%, var\(--measure\)\)/);
   assert.match(bar, /2 \* clamp\(1\.25rem, 4vw, 1\.5rem\)/);
   assert.match(css, /padding-bottom: 8rem/);
 });

@@ -645,9 +645,10 @@ const links = generated.links as PromptLink[];
     right: 0;
     bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
     z-index: 20;
-    /* Match the shell's content column at every viewport. */
+    /* Own fixed measure, not the shell's: stays 44rem even when the
+       desktop shell widens past it. */
     width: calc(
-      min(100%, var(--measure)) - 2 * clamp(1.25rem, 4vw, 1.5rem)
+      min(100%, var(--prompt-measure)) - 2 * clamp(1.25rem, 4vw, 1.5rem)
     );
     margin: 0 auto;
     border: 1px solid var(--prompt-line);
