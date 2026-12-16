@@ -414,11 +414,14 @@ const links = generated.links as PromptLink[];
     });
 
     form.addEventListener('click', (event) => {
-      if (!collapsed) return;
-      if (event.target instanceof Element && event.target.closest('[data-prompt-toggle]')) {
-        return;
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-prompt-toggle]')) return;
+      if (collapsed) setCollapsed(false);
+      // A click on the strip's chrome engages it: the field takes focus,
+      // which also reveals the status foot. Controls keep their own behavior.
+      if (!(target instanceof Element) || !target.closest('button, a, input, textarea')) {
+        input.focus();
       }
-      setCollapsed(false);
     });
 
     form.addEventListener('focusin', () => {
@@ -946,12 +949,45 @@ const links = generated.links as PromptLink[];
     font-size: 0.75rem;
   }
 
+  /* The status foot is reassurance, not an action: the idle dock stays a
+     single strip until the reader engages (focus or click) or a conversation
+     exists. A collapsed bar keeps it, because that is where "N messages
+     held" and the Open toggle live. */
   .prompt-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem 1rem;
+    max-height: 5rem;
     padding: 0 1.25rem 1rem;
+  }
+
+  .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-foot {
+    max-height: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  /* One short fade each way; reduced motion gets the instant swap. */
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-foot {
+      transition:
+        opacity 160ms var(--ease-out, ease-out),
+        max-height 160ms var(--ease-out, ease-out),
+        padding 160ms var(--ease-out, ease-out),
+        visibility 0s linear 0s;
+    }
+
+    .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-foot {
+      transition:
+        opacity 160ms var(--ease-out, ease-out),
+        max-height 160ms var(--ease-out, ease-out),
+        padding 160ms var(--ease-out, ease-out),
+        visibility 0s linear 160ms;
+    }
   }
 
   .prompt-status {
