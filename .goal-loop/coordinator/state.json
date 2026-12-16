@@ -2080,12 +2080,15 @@
       "paths": "src/shared/layout/PromptBar.astro,tests/prompt-collapse.test.ts,tests/prompt-reveal.test.ts",
       "branch": "wt/prompt-reveal-smooth",
       "worktree": "worktree/wt-prompt-reveal-smooth",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-16T09:46:37Z",
-      "activityAt": "2026-12-16T09:46:37Z",
-      "activity": "claimed prompt-reveal-smooth — ready for work",
+      "activityAt": "2026-12-16T10:01:49Z",
+      "activity": "submitted prompt-reveal-smooth — awaiting merge",
       "session": "ses_d81d984a1ffeS3W6wuaVlEN894",
-      "sessionAt": "2026-12-16T09:46:37Z"
+      "sessionAt": "2026-12-16T09:46:37Z",
+      "submittedAt": "2026-12-16T10:01:49Z",
+      "mergedAt": "2026-12-16T10:01:58Z",
+      "mergedInto": "dev"
     },
     "work-visibility-tag-placement": {
       "agent": "savant",
