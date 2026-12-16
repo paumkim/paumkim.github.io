@@ -2029,6 +2029,21 @@
       "submittedAt": "2026-12-16T08:35:35Z",
       "mergedAt": "2026-12-16T08:35:44Z",
       "mergedInto": "dev"
+    },
+    "skip-link-and-notes-feed": {
+      "agent": "savant",
+      "paths": "src/shared/layout/Base.astro,src/shared/styles/global.css,src/pages/notes/rss.xml.ts,SPEC.md,tests/notes-feed.test.ts,src/features/notes/feed.ts,src/features/notes/index.ts",
+      "branch": "wt/skip-link-and-notes-feed",
+      "worktree": "worktree/wt-skip-link-and-notes-feed",
+      "status": "done",
+      "createdAt": "2026-12-16T09:13:06Z",
+      "activityAt": "2026-12-16T09:17:56Z",
+      "activity": "submitted skip-link-and-notes-feed — awaiting merge",
+      "session": "ses_d82079206ffekmUsYZ4ftP0dSY",
+      "sessionAt": "2026-12-16T09:13:06Z",
+      "submittedAt": "2026-12-16T09:17:56Z",
+      "mergedAt": "2026-12-16T09:18:04Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
