@@ -383,8 +383,16 @@ export function generateKnowledge(input: {
       origin: `project/${project.slug}`,
       // The slug is a name the project is known by (its URL), so it reads
       // like the title: "model-lab" reaches Model Lab, not model choice.
+      // The title as prose too: "goal loop" is how the hyphenated name is
+      // written in a sentence, and it must still reach the project.
       keywords: [
-        ...new Set([lower, project.slug, ...nameWords, ...summaryWords.slice(0, 6)]),
+        ...new Set([
+          lower,
+          lower.replace(/-/g, ' '),
+          project.slug,
+          ...nameWords,
+          ...summaryWords.slice(0, 6),
+        ]),
       ],
       replies: [...new Set(replies)],
     });
