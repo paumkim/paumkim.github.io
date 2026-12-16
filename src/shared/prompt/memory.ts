@@ -16,7 +16,11 @@ const RECALL =
 const REPEAT =
   /\b(?:repeat|say (?:that|it) again|what did you (?:mean|say)|come again|one more time)\b/;
 
-const LINK = /\b(?:link|links|url|href|where (?:is|can i find)|open the)\b/;
+// A page named in a request: "where is the FAQ", "open the about page",
+// "show me your GitHub", "give me the privacy page". The page name is the
+// subject, so the catalog answers it. Only the named forms count: "show me an
+// example" carries no page name and stays a content question.
+const LINK = /\b(?:link|links|url|href|where (?:is|can i find)|open (?:the|your)|(?:show|give) me (?:the|your))\b/;
 
 const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+(?:st|nd|rd|th)?)\b/;
 
