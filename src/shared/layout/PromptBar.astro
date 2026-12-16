@@ -115,7 +115,7 @@ const links = generated.links as PromptLink[];
       class="prompt-input"
       name="prompt"
       rows="1"
-      placeholder="Ask about my work…"
+      placeholder="Ask anything… (try /help)"
       autocomplete="off"
       enterkeyhint="send"
       data-prompt-input></textarea>
@@ -135,7 +135,7 @@ const links = generated.links as PromptLink[];
       <span data-prompt-status>session ready</span>
       <span class="prompt-local">local answers · no API calls</span>
       <span class="prompt-hint" aria-hidden="true">
-        Enter to send · Shift+Enter for a new line
+        Enter to send · / or ⌘K to focus
       </span>
     </p>
     <button
@@ -176,6 +176,13 @@ const links = generated.links as PromptLink[];
   import type { Theme } from '../prompt/theme';
   import type { PlayEffect } from '../prompt/play';
   import { countLabel, stepLine } from '../prompt/trace';
+  import {
+    isFocusShortcut,
+    parseShortcut,
+    shortcutHref,
+    shortcutText,
+    unknownShortcutText,
+  } from '../prompt/shortcuts';
   import { wheelScroll } from '../prompt/starter-row';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
@@ -426,6 +433,20 @@ const links = generated.links as PromptLink[];
       if (entries.length > 0) setCollapsed(true);
     });
 
+    // ⌘K / Ctrl+K or a bare "/" outside a field focuses the Prompt bar.
+    document.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const inField =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        (target instanceof HTMLElement && target.isContentEditable);
+      if (!isFocusShortcut(event, inField || event.isComposing)) return;
+      event.preventDefault();
+      if (collapsed) setCollapsed(false);
+      input.focus();
+    });
+
     toggle?.addEventListener('click', () => setCollapsed(!collapsed));
 
     form.addEventListener('submit', (event) => {
@@ -437,6 +458,77 @@ const links = generated.links as PromptLink[];
       const history = toTurns(entries);
       const turn = nextTurn(entries);
       addEntry({ role: 'prompt', text: prompt, turn });
+
+      // A prompt shortcut acts immediately instead of going to converse().
+      const shortcut = parseShortcut(prompt);
+      if (shortcut) {
+        if (shortcut.name === 'clear') {
+          addEntry({
+            role: 'trace',
+            text: countLabel(1),
+            steps: [`Prompt shortcut: ${prompt}`],
+            turn,
+          });
+          entries = [];
+          saveEntries(entries);
+          transcript.replaceChildren();
+          if (toggle) toggle.hidden = true;
+          form.removeAttribute('data-active');
+          setStatus('cleared the conversation');
+        } else if (shortcut.name === 'copy-email') {
+          addEntry({
+            role: 'trace',
+            text: countLabel(1),
+            steps: [`Prompt shortcut: ${prompt}`],
+            turn,
+          });
+          void (async () => {
+            let copied = false;
+            try {
+              if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+              await navigator.clipboard.writeText(email);
+              copied = true;
+            } catch {
+              copied = false;
+            }
+            addEntry({
+              role: 'reply',
+              text: copied ? `${email} — copied.` : email,
+              turn,
+            });
+            setStatus(copied ? 'copied the email address' : 'clipboard unavailable');
+          })();
+        } else {
+          addEntry({
+            role: 'trace',
+            text: countLabel(1),
+            steps: [`Prompt shortcut: ${prompt}`],
+            turn,
+          });
+          const text =
+            shortcut.name === 'unknown'
+              ? unknownShortcutText(shortcut.raw)
+              : shortcutText(shortcut.name, email);
+          addEntry({ role: 'reply', text, turn });
+          const linkHref =
+            shortcut.name === 'unknown' ? undefined : shortcutHref(shortcut.name);
+          if (linkHref) {
+            keepInputAnchored(() => {
+              transcript.append(renderLink(linkHref, linkHref));
+            });
+          }
+          setStatus(
+            shortcut.name === 'unknown'
+              ? 'unknown shortcut'
+              : `answered by /${shortcut.name}`,
+          );
+        }
+        input.value = '';
+        resize();
+        update();
+        return;
+      }
+
       // The page is fixed at render time; the clock is read now, at submit.
       const root = document.documentElement;
       const theme = (root.dataset.theme === 'dark' ? 'dark' : 'light') as Theme;

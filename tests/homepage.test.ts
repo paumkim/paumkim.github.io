@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // The homepage is one calm page: availability, headline, lead, work,
-// starter offers. Blocks that repeated those messages elsewhere
-// (proof strip, field-note aside, standalone Model Lab section,
-// extra hero links and CTAs) stay removed; their CSS goes with them.
+// the routing demo, starter offers. Blocks that repeated those messages
+// elsewhere (proof strip, field-note aside, standalone Model Lab section,
+// the standalone celebration ribbon) stay removed; their CSS goes with them.
 
 const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
@@ -26,6 +26,17 @@ test('homepage has no repeated or decorative blocks', () => {
   // One email CTA in the hero; the offers end in a sentence, not a button.
   assert.equal(page.match(/Email me/g)?.length, 1);
   assert.match(page, /offers-bridge/);
+});
+
+test('homepage carries the routing demo, the copy-brief action, and offer tags', () => {
+  assert.match(page, /RoutingTrace/);
+  assert.match(page, /routing-trace/);
+  assert.match(page, /Copy Pilot Brief/);
+  assert.match(page, /variant="pill"/);
+  assert.doesNotMatch(page, /<CelebrationRibbon celebrations=\{celebrations\} \/>/);
+  for (const tag of ['EVAL', 'AUDIT', 'PILOT']) {
+    assert.match(page, new RegExp(`offer-tag">${tag}<`));
+  }
 });
 
 test('removed homepage blocks take their CSS with them', () => {
