@@ -1879,6 +1879,21 @@
       "submittedAt": "2026-12-16T06:09:10Z",
       "mergedAt": "2026-12-16T06:09:13Z",
       "mergedInto": "dev"
+    },
+    "cap-prompt-bar-width": {
+      "agent": "muse-ember",
+      "paths": "src/shared/styles/global.css,src/shared/layout/PromptBar.astro,tests/prompt-collapse.test.ts",
+      "branch": "wt/cap-prompt-bar-width",
+      "worktree": "worktree/wt-cap-prompt-bar-width",
+      "status": "done",
+      "createdAt": "2026-12-16T06:14:32Z",
+      "activityAt": "2026-12-16T06:15:51Z",
+      "activity": "submitted cap-prompt-bar-width — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T06:14:32Z",
+      "submittedAt": "2026-12-16T06:15:51Z",
+      "mergedAt": "2026-12-16T06:15:55Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
