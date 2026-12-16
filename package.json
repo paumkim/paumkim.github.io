@@ -24,7 +24,8 @@
     "test": "node --test 'tests/*.test.ts'",
     "postbuild": "node script/check-sitemap.mjs",
     "deploy": "SITE_URL=${SITE_URL:-https://pau-portfolio.paumkim.workers.dev} npm run build && wrangler deploy",
-    "deploy:gateway": "wrangler deploy --config workers/ci-gateway/wrangler.jsonc"
+    "deploy:gateway": "wrangler deploy --config workers/ci-gateway/wrangler.jsonc",
+    "check:spec": "node script/gate/spec-check.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
