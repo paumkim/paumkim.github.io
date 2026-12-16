@@ -458,15 +458,6 @@ p {
   font-size: 0.9375rem;
 }
 
-.principles {
-  margin: 0.25rem 0 0;
-  padding-left: 1.1rem;
-}
-
-.principles li {
-  margin-bottom: 0.35rem;
-}
-
 .offers {
   display: grid;
   gap: 0.75rem;
@@ -515,18 +506,6 @@ p {
   margin: 0.9rem 0 0;
   color: var(--gray);
   font-size: 0.875rem;
-}
-
-.pull-quote {
-  margin: 0.5rem 0 1rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--rule-strong);
-}
-
-.pull-quote p {
-  margin: 0;
-  font-size: 1.125rem;
-  line-height: 1.5;
 }
 
 .back {
@@ -924,9 +903,7 @@ a[target="_blank"]::after {
   .resume h2,
   .resume h3,
   .record-row,
-  .principles li,
-  .offers li,
-  .pull-quote {
+  .offers li {
     break-inside: avoid;
   }
 
