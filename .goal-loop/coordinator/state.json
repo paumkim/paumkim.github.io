@@ -1939,6 +1939,21 @@
       "submittedAt": "2026-12-16T06:45:14Z",
       "mergedAt": "2026-12-16T06:45:17Z",
       "mergedInto": "dev"
+    },
+    "spec-counts-probe": {
+      "agent": "muse-ember",
+      "paths": "script/gate/spec-check.ts,SPEC.md,tests/spec-check.test.ts,package.json",
+      "branch": "wt/spec-counts-probe",
+      "worktree": "worktree/wt-spec-counts-probe",
+      "status": "done",
+      "createdAt": "2026-12-16T06:47:38Z",
+      "activityAt": "2026-12-16T06:48:40Z",
+      "activity": "submitted spec-counts-probe — awaiting merge",
+      "session": "ses_d82be9930ffeRk2UTRYoeHaiKx",
+      "sessionAt": "2026-12-16T06:47:38Z",
+      "submittedAt": "2026-12-16T06:48:40Z",
+      "mergedAt": "2026-12-16T06:48:44Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
