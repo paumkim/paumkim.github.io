@@ -1729,6 +1729,21 @@
       "submittedAt": "2026-12-16T01:51:58Z",
       "mergedAt": "2026-12-16T01:52:01Z",
       "mergedInto": "dev"
+    },
+    "prompt-greetings-and-farewells": {
+      "agent": "build",
+      "paths": "src/shared/prompt/responder.ts,src/shared/prompt/compose.ts,src/shared/prompt/generated-typo-guard.ts,tests/responder.test.ts,tests/prompt-compose.test.ts,SPEC.md",
+      "branch": "wt/prompt-greetings-and-farewells",
+      "worktree": "worktree/wt-prompt-greetings-and-farewells",
+      "status": "done",
+      "createdAt": "2026-12-16T02:12:52Z",
+      "activityAt": "2026-12-16T02:15:36Z",
+      "activity": "submitted prompt-greetings-and-farewells — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T02:12:52Z",
+      "submittedAt": "2026-12-16T02:15:36Z",
+      "mergedAt": "2026-12-16T02:15:43Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
