@@ -625,9 +625,9 @@ const links = generated.links as PromptLink[];
 
   /* The status foot comes and goes by animating a grid row between its
      content height and zero: one property, the exact height, so there is no
-     dead space and no second fade to drift out of sync. visibility rides
-     along: it flips at once on open and only once the row has closed on
-     close, so nothing inside a closed row takes focus. */
+     second fade to drift out of sync. visibility rides along: it flips at
+     once on open and only once the row has closed on close, so nothing
+     inside a closed row takes focus. */
   .prompt-reveal {
     display: grid;
     grid-template-rows: 1fr;
@@ -639,6 +639,16 @@ const links = generated.links as PromptLink[];
   .prompt-reveal-clip {
     min-height: 0;
     overflow: hidden;
+  }
+
+  /* The caption owns a fixed slot in every state. The composer is anchored
+     to the bar's bottom, so a caption that grew or shrank would push the
+     input up and down between idle, active, and collapsed: the row still
+     animates inside the slot, but the slot itself never changes height.
+     One line is all a caption needs; anything longer clips instead of
+     moving the composer. */
+  .prompt-reveal-foot {
+    height: 1.75rem;
   }
 
   /* The foot is a caption for a conversation: it appears once there is one
