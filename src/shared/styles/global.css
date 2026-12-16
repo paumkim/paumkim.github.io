@@ -12,6 +12,9 @@
   --rule-strong: #83837a;
   --selection: #e7e7df;
   --measure: 44rem;
+  /* The prompt bar keeps its own width: the pre-widening reading measure,
+     so it does not stretch with the desktop shell. */
+  --prompt-measure: 44rem;
   --radius-sm: 2px;
   --radius-md: 4px;
   --radius-lg: 6px;
@@ -768,9 +771,10 @@ a[target="_blank"]::after {
 /* Desktop widening: the 44rem base measure is a reading width, comfortable
    on phones and tablets, but it strands a narrow column in the middle of a
    large display. Past desktop breakpoints the shell (header rule, project
-   rows, offers grid, prompt bar — all keyed to --measure) opens up in two
-   steps. The text measures (.lead, .hero-title, .prose, summaries) scale
-   up modestly at the same steps instead of filling the whole shell, so
+   rows, offers grid — all keyed to --measure) opens up in two steps; the
+   prompt bar is excluded and keeps its own --prompt-measure cap. The text
+   measures (.lead, .hero-title, .prose, summaries) scale up modestly at
+   the same steps instead of filling the whole shell, so
    line lengths stay readable and nothing reflows on smaller screens.
    Placed after the base caps above: same specificity, so order decides. */
 @media (min-width: 64rem) {
