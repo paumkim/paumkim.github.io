@@ -2086,6 +2086,21 @@
       "activity": "claimed prompt-reveal-smooth — ready for work",
       "session": "ses_d81d984a1ffeS3W6wuaVlEN894",
       "sessionAt": "2026-12-16T09:46:37Z"
+    },
+    "work-visibility-tag-placement": {
+      "agent": "savant",
+      "paths": "src/features/work/ProjectList.astro,src/pages/work/index.astro,src/shared/styles/global.css,SPEC.md,tests/work-visibility.test.ts",
+      "branch": "wt/work-visibility-tag-placement",
+      "worktree": "worktree/wt-work-visibility-tag-placement",
+      "status": "done",
+      "createdAt": "2026-12-16T09:54:29Z",
+      "activityAt": "2026-12-16T09:56:19Z",
+      "activity": "submitted work-visibility-tag-placement — awaiting merge",
+      "session": "ses_d82079206ffekmUsYZ4ftP0dSY",
+      "sessionAt": "2026-12-16T09:54:29Z",
+      "submittedAt": "2026-12-16T09:56:19Z",
+      "mergedAt": "2026-12-16T09:56:27Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
