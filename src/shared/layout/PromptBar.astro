@@ -134,9 +134,6 @@ const links = generated.links as PromptLink[];
       <span class="prompt-status-dot" aria-hidden="true">●</span>
       <span data-prompt-status>session ready</span>
       <span class="prompt-local">local answers · no API calls</span>
-      <span class="prompt-hint" aria-hidden="true">
-        Enter to send · / or ⌘K to focus
-      </span>
     </p>
     <button
       class="prompt-toggle"
@@ -1022,10 +1019,6 @@ const links = generated.links as PromptLink[];
     white-space: nowrap;
   }
 
-  .prompt-hint {
-    margin-left: auto;
-  }
-
   @media (max-width: 40rem) {
     .prompt-local {
       display: none;
@@ -1050,10 +1043,6 @@ const links = generated.links as PromptLink[];
 
     .prompt-foot {
       padding: 0 1rem 0.85rem;
-    }
-
-    .prompt-hint {
-      display: none;
     }
   }
 
