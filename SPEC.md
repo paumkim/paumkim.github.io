@@ -357,7 +357,13 @@ content is hidden. Adding an event is one JSON entry.
 ## Verification
 Counts (tests, files, pages) are computed at gate time by
 `script/gate/spec-check.ts`; none is stored here, so this section cannot go stale:
-- [x] `npm run check` passes with no errors or warnings.
+- [x] `npm run check` passes with no errors or warnings. It is the merged-tree
+  gate the coordinator runs before landing, so the chain carries every machine
+  gate below in one command: `astro check`, boundaries, `knowledge:check`,
+  typo-guard freshness, `npm test`, `check:spec`, then `npm run build` (whose
+  postbuild is the sitemap guard). The read-only `--check` gates run before the
+  build, so the build's prebuild regenerators cannot mask generated-file drift
+  by rewriting it first. `tests/gate-check.test.ts` pins the chain.
 - [x] `npm run build` succeeds, including `/about/` and `/faq/`.
 - [x] `npm run build` ends in the sitemap guard (`postbuild`, `script/check-sitemap.mjs`):
   `check-sitemap: ok` — pages, sitemap, robots.txt, llms.txt and internal links agree.

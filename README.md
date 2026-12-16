@@ -14,8 +14,11 @@ npm run dev
 
 ```sh
 npm run check
-npm run build
 ```
+
+`check` is the full gate: typecheck, boundaries, generated-file freshness,
+tests, the spec-count probe, and the build (with its sitemap guard) — the
+same chain the coordinator runs on the merged tree before landing.
 
 ## Curate the Zomi dataset
 
