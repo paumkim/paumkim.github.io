@@ -2149,6 +2149,21 @@
       "submittedAt": "2026-12-16T15:10:18Z",
       "mergedAt": "2026-12-16T15:11:11Z",
       "mergedInto": "dev"
+    },
+    "prompt-send-empty-state": {
+      "agent": "build",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-theme.test.ts",
+      "branch": "wt/prompt-send-empty-state",
+      "worktree": "worktree/wt-prompt-send-empty-state",
+      "status": "done",
+      "createdAt": "2026-12-16T15:22:50Z",
+      "activityAt": "2026-12-16T15:27:36Z",
+      "activity": "submitted prompt-send-empty-state — awaiting merge",
+      "session": "ses_d80cf4a2cffedNb61BvI554jB3",
+      "sessionAt": "2026-12-16T15:22:50Z",
+      "submittedAt": "2026-12-16T15:27:36Z",
+      "mergedAt": "2026-12-16T15:27:45Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
