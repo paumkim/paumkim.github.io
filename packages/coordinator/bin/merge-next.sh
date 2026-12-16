@@ -709,6 +709,19 @@ merge_next_docs_fold() {
   fi
 }
 
+# Does the merged tree carry a test suite? The advancement checklist counts tests with
+# its own pattern: source files under test/ or tests/, or *.test.* anywhere. This guard
+# must use the same notion, or a repo whose suite lives in tests/ (not test/) silently
+# loses the checklist. A tracked listing keeps node_modules and build output out of it.
+tree_has_tests() {
+  local root="$1" listing
+  if [ -e "$root/test" ] || [ -L "$root/test" ] || [ -e "$root/tests" ] || [ -L "$root/tests" ]; then
+    return 0
+  fi
+  listing=$(git -C "$root" ls-tree -r --name-only HEAD 2>/dev/null) || return 1
+  printf '%s\n' "$listing" | grep -E '\.test\.(ts|tsx|js|jsx|mjs|cjs)$' >/dev/null
+}
+
 # Merged-tree gate phase of do_merge_next: resolve and run the target repo's check
 # on the merged result (skip-with-notice when a repo declares no check, fail closed
 # when the merged tree lost its check script), then the genuine-advancement
@@ -764,7 +777,7 @@ merge_next_gate() {
   # Genuine-advancement gate: compare dev's pre-merge tip with the merged tree before dev moves.
   # Every item must read yes; a NO leaves dev untouched and names the items to fix.
   local advancement_json advancement_failed advancement_fixes
-  if present_or_unknown "$ADVANCEMENT_BIN" && present_or_unknown "$merge_wt/docs/changelog.html" && present_or_unknown "$merge_wt/test"; then
+  if present_or_unknown "$ADVANCEMENT_BIN" && present_or_unknown "$merge_wt/docs/changelog.html" && tree_has_tests "$merge_wt"; then
     advancement_json=$(bash "$ADVANCEMENT_BIN" "$merge_wt" "$dev_tip" "$scratch" "$slug" "$advancement_green" 2>/dev/null || true)
     if [ -z "$advancement_json" ]; then
       fail "advancement checklist produced no verdict in the merged tree; refusing to land (dev untouched)" \
