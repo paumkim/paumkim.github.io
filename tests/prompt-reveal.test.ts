@@ -38,6 +38,17 @@ test('the reveal is one motion that respects reduced motion', () => {
   assert.doesNotMatch(bar, /visibility 0s linear/);
 });
 
+test('focus is a quiet border, not an animated glow', () => {
+  // The ring overlay and its transition were extra motion on top of the
+  // reveal; focus reads from the border color alone.
+  assert.match(
+    bar,
+    /\.prompt-bar:focus-within \{\s*border-color: var\(--prompt-line-strong\);/,
+  );
+  assert.doesNotMatch(bar, /\.prompt-bar:focus-within \{[^}]*box-shadow/);
+  assert.doesNotMatch(bar, /box-shadow 180ms/);
+});
+
 test('a click on the strip chrome engages the field', () => {
   assert.match(bar, /target\.closest\('button, a, input, textarea'\)/);
   assert.match(bar, /input\.focus\(\)/);
