@@ -419,8 +419,8 @@ p {
   text-decoration: none;
 }
 
-.projects li:hover .project-title,
-.project-title:hover {
+.projects li:hover a.project-title,
+a.project-title:hover {
   text-decoration: underline;
 }
 
@@ -430,6 +430,26 @@ p {
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+/* Work visibility: every entry on /work says whether its details are
+   shareable, so a private project is named without inviting questions. */
+.project-tag {
+  align-self: center;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  color: var(--gray);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.project-tag-private {
+  border-color: var(--rule-strong);
+  color: var(--ink);
 }
 
 .project-summary {
@@ -544,7 +564,7 @@ a[target="_blank"]::after {
   left: 0.5rem;
   z-index: 10;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);

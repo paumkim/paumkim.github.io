@@ -3,9 +3,11 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../shared/layout/Base.astro';
 import ExternalLink from '../../shared/ui/ExternalLink.astro';
 import { href } from '../../shared/url';
+import { publicProjects } from '../../features/work/index';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
+  // Private projects are named on /work only: their body never gets a page.
+  const projects = publicProjects(await getCollection('projects'));
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
