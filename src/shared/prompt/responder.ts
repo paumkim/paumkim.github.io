@@ -159,9 +159,9 @@ export const intents: Intent[] = [
 /** Words too common to decide an intent on their own. */
 const STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'can', 'do', 'does', 'for', 'how', 'i', 'in', 'is',
-  'it', 'me', 'my', 'of', 'on', 'or', 'the', 'to', 'what', 'who', 'with', 'you',
-  'your', 'about', 'tell', 'more', 'please', 'would', 'could', 'should', 'have',
-  'new',
+  'it', 'me', 'my', 'of', 'on', 'or', 'the', 'this', 'to', 'what', 'who', 'with',
+  'you', 'your', 'about', 'tell', 'more', 'please', 'would', 'could', 'should',
+  'have', 'new',
 ]);
 
 function normalize(text: string): string {

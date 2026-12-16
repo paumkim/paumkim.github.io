@@ -108,6 +108,20 @@ test('ignores stop words that appear in many intents', () => {
   assert.match(result.text, /Pau Kim|automation engineer/i);
 });
 
+test('a demonstrative is not a subject word', () => {
+  // "this" points at nothing on its own. It used to prefix-match the
+  // this-site slug, so "is this open source" answered with the project
+  // summary instead of the honest fallback.
+  for (const prompt of ['is this open source', 'what is this', 'is this safe']) {
+    const result = answer(prompt, generated);
+    assert.equal(result.fallback, true, prompt);
+    assert.notEqual(result.match?.id, 'project-this-site', prompt);
+  }
+  // A phrase that names the site still reaches it: "this site" is a whole
+  // keyword, not a loose prefix.
+  assert.equal(answer('this site', generated).match?.id, 'project-this-site');
+});
+
 test('a one-letter typo still finds the intent', () => {
   const result = answer('give me emain');
   assert.equal(result.fallback, false);
