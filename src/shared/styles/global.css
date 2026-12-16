@@ -537,6 +537,29 @@ a[target="_blank"]::after {
   mask: var(--external-mask) center / contain no-repeat;
 }
 
+/* Skip link: the first tab stop on every page, off-screen until focused. */
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* The skip target takes focus for the jump itself; it is not a control. */
+main:focus {
+  outline: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
