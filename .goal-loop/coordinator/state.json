@@ -1622,15 +1622,18 @@
     },
     "zomi-spelling-formatter": {
       "agent": "build",
-      "paths": "script/**,tests/**,docs/adr,README.md,GLOSSARY.md,package.json,.gitignore",
+      "paths": "script/**,tests/**,docs/adr,README.md,GLOSSARY.md,package.json,.gitignore,docs/zomi-spelling-guide.md",
       "branch": "wt/zomi-spelling-formatter",
       "worktree": "worktree/wt-zomi-spelling-formatter",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-16T00:19:28Z",
-      "activityAt": "2026-12-16T00:19:28Z",
-      "activity": "claimed zomi-spelling-formatter — ready for work",
+      "activityAt": "2026-12-16T00:40:39Z",
+      "activity": "submitted zomi-spelling-formatter — awaiting merge",
       "session": "ses_d84047501ffeA8Try66Lc9Covf",
-      "sessionAt": "2026-12-16T00:19:28Z"
+      "sessionAt": "2026-12-16T00:19:28Z",
+      "submittedAt": "2026-12-16T00:40:39Z",
+      "mergedAt": "2026-12-16T00:40:44Z",
+      "mergedInto": "dev"
     },
     "prompt-generic-words": {
       "agent": "subq-savant",
