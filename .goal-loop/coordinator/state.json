@@ -2104,6 +2104,21 @@
       "submittedAt": "2026-12-16T09:56:19Z",
       "mergedAt": "2026-12-16T09:56:27Z",
       "mergedInto": "dev"
+    },
+    "prompt-transcript-copy": {
+      "agent": "subq",
+      "paths": "src/shared/layout/PromptBar.astro,tests/prompt-collapse.test.ts",
+      "branch": "wt/prompt-transcript-copy",
+      "worktree": "worktree/wt-prompt-transcript-copy",
+      "status": "done",
+      "createdAt": "2026-12-16T10:08:26Z",
+      "activityAt": "2026-12-16T10:12:42Z",
+      "activity": "submitted prompt-transcript-copy — awaiting merge",
+      "session": "ses_d81d984a1ffeS3W6wuaVlEN894",
+      "sessionAt": "2026-12-16T10:08:26Z",
+      "submittedAt": "2026-12-16T10:12:42Z",
+      "mergedAt": "2026-12-16T10:12:51Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
