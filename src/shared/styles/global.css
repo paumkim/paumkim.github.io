@@ -765,6 +765,62 @@ a[target="_blank"]::after {
   font-size: 0.875rem;
 }
 
+/* Desktop widening: the 44rem base measure is a reading width, comfortable
+   on phones and tablets, but it strands a narrow column in the middle of a
+   large display. Past desktop breakpoints the shell (header rule, project
+   rows, offers grid, prompt bar — all keyed to --measure) opens up in two
+   steps. The text measures (.lead, .hero-title, .prose, summaries) scale
+   up modestly at the same steps instead of filling the whole shell, so
+   line lengths stay readable and nothing reflows on smaller screens.
+   Placed after the base caps above: same specificity, so order decides. */
+@media (min-width: 64rem) {
+  :root {
+    --measure: 58rem;
+  }
+
+  .lead {
+    max-width: 47rem;
+  }
+
+  .hero-title {
+    max-width: 43rem;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    max-width: 44rem;
+  }
+
+  .project-summary {
+    max-width: 46rem;
+  }
+}
+
+@media (min-width: 100rem) {
+  :root {
+    --measure: 68rem;
+  }
+
+  .lead {
+    max-width: 52rem;
+  }
+
+  .hero-title {
+    max-width: 55rem;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    max-width: 48rem;
+  }
+
+  .project-summary {
+    max-width: 52rem;
+  }
+}
+
 @media (max-width: 40rem) {
   .hero-status {
     font-size: 0.75rem;

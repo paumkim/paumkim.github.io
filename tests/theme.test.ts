@@ -78,3 +78,17 @@ for (const [themeName, theme] of Object.entries(themes)) {
   });
 }
 
+test('desktop viewports widen the shell past the base reading measure', () => {
+  const base = /--measure:\s*([\d.]+)rem;/.exec(block(':root {'))?.[1];
+  assert.ok(base, 'base --measure defined');
+  const steps = [
+    ...css.matchAll(/@media \(min-width: ([\d.]+)rem\) \{\s+:root \{\s+--measure: ([\d.]+)rem;/g),
+  ].map((m) => ({ at: Number(m[1]), measure: Number(m[2]) }));
+  assert.equal(steps.length, 2, 'two desktop widening steps');
+  let previous = Number(base);
+  for (const step of steps) {
+    assert.ok(step.measure > previous, `measure widens at ${step.at}rem`);
+    previous = step.measure;
+  }
+});
+
