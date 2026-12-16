@@ -323,6 +323,21 @@ test('ordinary prose words are not privacy keywords', () => {
   }
 });
 
+test('a URL is not a privacy keyword', () => {
+  // The privacy page links to the hosts' policies and to Google's spam
+  // policies. A URL's own words ("https", "com", "developers") name nothing
+  // on the page: "developers" made "are you a developer" answer with the
+  // search-engines paragraph instead of Pau's work.
+  const knowledge = generateKnowledge(content());
+  const keywords = knowledge.intents
+    .filter((intent) => intent.id.startsWith('privacy-'))
+    .flatMap((intent) => intent.keywords);
+  for (const fragment of ['http', 'https', 'www', 'com', 'developers', 'essentials', 'spam-policies']) {
+    assert.ok(!keywords.includes(fragment), fragment);
+  }
+  assert.doesNotMatch(answer('are you a developer', knowledge).match?.id ?? '', /^privacy/);
+});
+
 test('the privacy intents do not steal prompts other pages own', () => {
   // Words the rest of the site uses stay out of the privacy keywords, so a
   // project question, a link, or a page fact still reaches its own answer.
