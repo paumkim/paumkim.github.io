@@ -158,3 +158,7 @@ Do NOT call it: simulator, widget, playground
 ### A `/...` prompt acting immediately, e.g. /help
 Canonical: Prompt shortcut
 Do NOT call it: Prompt tool, command palette
+
+### A short captured learning, idea, or plan, dated and tagged, kept on the Notes page for later
+Canonical: Note
+Do NOT call it: post, blog entry, memo, snippet, log entry (TIL is one tag, not the concept)

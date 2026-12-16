@@ -448,6 +448,7 @@ export function generateKnowledge(input: {
     { names: ['about page', 'about', 'bio'], label: 'About', url: '/about/' },
     { names: ['faq', 'questions', 'answers'], label: 'FAQ', url: '/faq/' },
     { names: ['work page', 'work', 'projects', 'portfolio'], label: 'Work', url: '/work/' },
+    { names: ['notes page', 'notes', 'learnings', 'ideas'], label: 'Notes', url: '/notes/' },
     { names: ['agents page', 'agents', 'for agents'], label: 'For agents', url: '/agents/' },
     { names: ['privacy page', 'privacy', 'privacy policy', 'policies'], label: 'Privacy & policies', url: '/privacy/' },
   );

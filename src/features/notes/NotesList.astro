@@ -1,0 +1,85 @@
+---
+import type { Note } from './notes';
+import { href } from '../../shared/url';
+
+interface Props {
+  notes: Note[];
+}
+
+const { notes } = Astro.props;
+---
+
+<ul class="notes">
+  {
+    notes.map((note) => (
+      <li>
+        <div class="note-head">
+          <a class="note-title" href={href(`/notes/${note.id}/`)}>
+            {note.data.title}
+          </a>
+          <span class="note-tag">{note.data.tag}</span>
+        </div>
+        {note.data.summary && <p class="note-summary">{note.data.summary}</p>}
+        <time class="note-date" datetime={note.data.date}>
+          {note.data.date}
+        </time>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.6rem;
+  }
+
+  .note-title {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .note-title:hover {
+    text-decoration: underline;
+  }
+
+  .note-tag {
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .note-summary {
+    margin: 0;
+    color: var(--gray);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .note-date {
+    color: var(--gray);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+</style>
