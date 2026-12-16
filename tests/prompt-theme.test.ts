@@ -7,7 +7,10 @@ import { readFileSync } from 'node:fs';
 // (session/chip/button borders) >= 3:1, strong/focus boundaries
 // >= 4.5:1, on every surface the prompt text can sit on.
 
-const css = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+const globalCss = readFileSync(new URL('../src/shared/styles/global.css', import.meta.url), 'utf8');
+const tokenCss = readFileSync(new URL('../design/tokens.css', import.meta.url), 'utf8');
+// Theme values live in the token sheet, which global.css imports.
+const css = `${tokenCss}\n${globalCss}`;
 const bar = readFileSync(
   new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
   'utf8',

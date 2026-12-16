@@ -1,53 +1,6 @@
-/* Theme floors, both modes (see tests/theme.test.ts):
-   ink on paper >= 7:1; gray (muted text) >= 4.5:1 on paper and surfaces;
-   rule-strong (structural borders) >= 3:1 on paper; rule (hairlines)
-   >= 2:1 so section structure survives without shouting. */
-:root {
-  --paper: #fafaf7;
-  --surface: #ffffff;
-  --surface-2: #f1efe9;
-  --ink: #161616;
-  --gray: #555550;
-  --rule: #a09d92;
-  --rule-strong: #83837a;
-  --selection: #e7e7df;
-  --measure: 44rem;
-  /* The prompt bar keeps its own width: the pre-widening reading measure,
-     so it does not stretch with the desktop shell. */
-  --prompt-measure: 44rem;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-pill: 8px;
-  /* Outward arrow for links that leave the site (drawn as a mask so it
-     inherits the link's color in both themes). */
-  --external-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 7.5 7.5 2.5M3.5 2.5h4v4' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  /* Prompt session area: tuned for reading, not decoration.
-     muted >= 4.5:1 on paper/surface/surface-2; line >= 3:1 on paper/surface;
-     line-strong >= 4.5:1 on paper/surface (hover/focus boundaries). */
-  --prompt-surface: #ffffff;
-  --prompt-surface-2: #f1efe9;
-  --prompt-muted: #555550;
-  --prompt-line: #7d7d74;
-  --prompt-line-strong: #555550;
-}
-
-:root[data-theme="dark"] {
-  --paper: #131312;
-  --surface: #1e1d1b;
-  --surface-2: #26231f;
-  --ink: #eceae4;
-  --gray: #a9a59c;
-  --rule: #555149;
-  --rule-strong: #716c64;
-  --selection: #33322d;
-  color-scheme: dark;
-  --prompt-surface: #1e1d1b;
-  --prompt-surface-2: #26231f;
-  --prompt-muted: #a9a59c;
-  --prompt-line: #7a766d;
-  --prompt-line-strong: #969087;
-}
+/* Design tokens live in design/tokens.css, the machine form of DESIGN.md.
+   Imported first so every rule below reads the same semantic roles. */
+@import url("../../../design/tokens.css");
 
 *,
 *::before,
@@ -778,10 +731,6 @@ a[target="_blank"]::after {
    line lengths stay readable and nothing reflows on smaller screens.
    Placed after the base caps above: same specificity, so order decides. */
 @media (min-width: 64rem) {
-  :root {
-    --measure: 58rem;
-  }
-
   .lead {
     max-width: 47rem;
   }
@@ -802,10 +751,6 @@ a[target="_blank"]::after {
 }
 
 @media (min-width: 100rem) {
-  :root {
-    --measure: 68rem;
-  }
-
   .lead {
     max-width: 52rem;
   }
