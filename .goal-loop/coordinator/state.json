@@ -1589,6 +1589,21 @@
       "submittedAt": "2026-12-15T23:55:02Z",
       "mergedAt": "2026-12-15T23:55:08Z",
       "mergedInto": "dev"
+    },
+    "calc-step-roundtrip": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts,SPEC.md",
+      "branch": "wt/calc-step-roundtrip",
+      "worktree": "worktree/wt-calc-step-roundtrip",
+      "status": "done",
+      "createdAt": "2026-12-16T00:02:14Z",
+      "activityAt": "2026-12-16T00:04:45Z",
+      "activity": "submitted calc-step-roundtrip — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T00:02:14Z",
+      "submittedAt": "2026-12-16T00:04:45Z",
+      "mergedAt": "2026-12-16T00:04:49Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
