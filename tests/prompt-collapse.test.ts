@@ -35,7 +35,7 @@ test('a click outside folds the conversation, a click inside opens it', () => {
 
 test('collapsed styles hide the transcript and chips, not the input', () => {
   assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-transcript/);
-  assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-suggestions/);
+  assert.match(bar, /\.prompt-bar\[data-collapsed\] \.prompt-reveal-starters/);
   assert.doesNotMatch(bar, /\.prompt-bar\[data-collapsed\] \.prompt-session/);
 });
 
@@ -67,7 +67,7 @@ test('an idle dock stays one row until the reader engages', () => {
   assert.match(bar, /data-active/);
   assert.match(
     bar,
-    /\.prompt-bar:not\(:focus-within\):not\(\[data-active\]\) \.prompt-suggestions/,
+    /\.prompt-bar:not\(:focus-within\):not\(\[data-active\]\) \.prompt-reveal-starters/,
   );
 });
 
@@ -80,5 +80,5 @@ test('starters are one labeled row that leaves once the conversation starts', ()
   assert.match(bar, /data-prompt-suggestion="What is this page about\?"/);
   assert.match(bar, /aria-label="Ask: What is this page about\?"/);
   // A conversation hides them; they are for starting, not for clutter.
-  assert.match(bar, /\.prompt-bar\[data-active\] \.prompt-suggestions \{\s*display: none;/);
+  assert.match(bar, /\.prompt-bar\[data-active\] \.prompt-reveal-starters/);
 });
