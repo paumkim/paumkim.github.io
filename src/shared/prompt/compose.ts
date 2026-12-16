@@ -82,6 +82,11 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
       'No feelings: I am a small script running in your browser, not a person. What would you like to know about my work?',
   },
   {
+    pattern: /^who (?:made|built|created|wrote) you$/,
+    reply:
+      'Pau Kim made this site and the script in it. I am not a person: just a small program in your browser, answering from what the site says.',
+  },
+  {
     pattern: ASKS_FOR_HELP,
     reply:
       'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. I also know which page you are on, the local time from your device, do arithmetic exactly and show the steps (1+1, 15% of 80, sqrt 16), switch this site between light and dark mode, and play a small joke on the page if you say “tilt” or “barrel roll” (“reset” undoes it). Anything I do not know goes to email.',

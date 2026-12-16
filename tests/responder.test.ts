@@ -187,3 +187,30 @@ test('the work answer keeps "your job" and "your role"', () => {
     assert.equal(answer(prompt).match?.id, 'what', prompt);
   }
 });
+
+test('greets every greeting the reply composition recognizes', () => {
+  // compose.ts already treats these as greetings; the matcher must too, or a
+  // polite opener falls through to the email fallback.
+  for (const prompt of [
+    'good morning',
+    'good afternoon',
+    'good evening',
+    'greetings',
+  ]) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'hello', prompt);
+  }
+});
+
+test('a greeting with a real question keeps the question', () => {
+  assert.equal(answer('good morning, are you open to work?').match?.id, 'hire');
+});
+
+test('answers a farewell instead of reporting an unknown subject', () => {
+  for (const prompt of ['bye', 'goodbye', 'good night', 'see you later', 'take care']) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'goodbye', prompt);
+  }
+});

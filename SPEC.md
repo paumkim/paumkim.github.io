@@ -104,9 +104,10 @@ content is hidden. Adding an event is one JSON entry.
   about Pau, the conversation is replayed turn by turn so it can recall what was asked before,
   repeat the last exchange, resolve "that link" to a real link, and expand a bare follow-up
   onto the previous topic. Each reply is composed to the prompt: a greeting is greeted,
-  a thin keyword match keeps its answer but offers a rephrase, a follow-up names the topic
-  it continues, a fallback names the subject it could not answer and lists the closest real
-  subjects, and questions about the bar itself ("are you a person?") get an honest answer.
+  a farewell is acknowledged, a thin keyword match keeps its answer but offers a rephrase,
+  a follow-up names the topic it continues, a fallback names the subject it could not answer
+  and lists the closest real subjects, and questions about the bar itself ("are you a
+  person?") get an honest answer.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say

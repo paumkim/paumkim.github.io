@@ -192,3 +192,20 @@ test('a fallback offers the topic the prompt came closest to first', () => {
   });
   assert.match(text, /talk about Model Lab, goal-loop, or This site/);
 });
+
+test('a bare greeting outside the intent keywords is still greeted', () => {
+  const result = converse('good morning', [], options);
+  assert.equal(result.fallback, false);
+  assert.doesNotMatch(result.text, /did not match/);
+});
+
+test('a farewell closes the conversation', () => {
+  const result = converse('bye', [], options);
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /Goodbye/);
+});
+
+test('who made you names the site author', () => {
+  assert.match(smallTalk('who made you') ?? '', /Pau Kim/);
+  assert.equal(smallTalk('who made this site'), null);
+});
