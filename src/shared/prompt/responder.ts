@@ -109,9 +109,9 @@ export const intents: Intent[] = [
   {
     id: 'hire',
     keywords: [
-      'hire', 'available', 'open to', 'job', 'client', 'opportunit',
+      'hire', 'available', 'open to', 'open for work', 'job', 'client', 'opportunit',
       'freelance', 'contract', 'build me', 'can you build', 'work with you',
-      'help me',
+      'help me', 'what are you looking for', 'looking for work', 'looking for a role',
     ],
     replies: [
       'Yes. I am early-career and open to a junior automation role, small pilot projects, and authorized early-access model testing. Send me a note with the task and budget and I will reply personally.',
@@ -126,7 +126,7 @@ export const intents: Intent[] = [
   },
   {
     id: 'skills',
-    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know'],
+    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know', 'code', 'coding'],
     replies: [
       'Early-career, with sustained hands-on agent work: supervising and correcting agents through long sessions, breaking loops, building goal-loop and this site in TypeScript and Astro, and testing many models on real tasks by task success, retries, tool use, time, and cost per successful task.',
     ],

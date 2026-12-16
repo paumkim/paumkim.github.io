@@ -37,9 +37,29 @@ test('answers a question about goal-loop', () => {
 });
 
 test('answers a question about availability', () => {
-  const result = answer('Are you open to work?');
-  assert.equal(result.fallback, false);
-  assert.match(result.text, /open to a junior automation role/i);
+  // "open for work" and "what are you looking for" are the reader's own
+  // phrasings of the same question: they must reach the availability answer,
+  // not a keyword coincidence on "work".
+  for (const prompt of [
+    'Are you open to work?',
+    'Are you open for work?',
+    'What are you looking for?',
+    'Looking for work',
+  ]) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'hire', prompt);
+    assert.match(result.text, /open to a junior automation role/i, prompt);
+  }
+});
+
+test('a question about writing code reaches the skills answer', () => {
+  for (const prompt of ['Can you code?', 'Do you code?']) {
+    const result = answer(prompt);
+    assert.equal(result.fallback, false, prompt);
+    assert.equal(result.match?.id, 'skills', prompt);
+    assert.match(result.text, /TypeScript|Astro|agent/i, prompt);
+  }
 });
 
 test('answers a question about contact', () => {

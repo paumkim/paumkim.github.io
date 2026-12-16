@@ -163,6 +163,8 @@ export const generated: GeneratedKnowledge = {
         "based",
         "residence",
         "country",
+        "in the us",
+        "usa",
         "united",
         "states",
         "america"
