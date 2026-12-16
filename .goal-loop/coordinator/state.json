@@ -1834,6 +1834,21 @@
       "submittedAt": "2026-12-16T05:30:49Z",
       "mergedAt": "2026-12-16T05:30:52Z",
       "mergedInto": "dev"
+    },
+    "notes-bookshelf": {
+      "agent": "opencode",
+      "paths": "src/features/notes,src/pages/notes,src/pages/llms.txt.ts,tests/notes.test.ts",
+      "branch": "wt/notes-bookshelf",
+      "worktree": "worktree/wt-notes-bookshelf",
+      "status": "done",
+      "createdAt": "2026-12-16T05:39:59Z",
+      "activityAt": "2026-12-16T05:42:07Z",
+      "activity": "submitted notes-bookshelf — awaiting merge",
+      "session": "ses_d82c07c40ffe0Zmz3200qHJtmf",
+      "sessionAt": "2026-12-16T05:39:59Z",
+      "submittedAt": "2026-12-16T05:42:07Z",
+      "mergedAt": "2026-12-16T05:42:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
