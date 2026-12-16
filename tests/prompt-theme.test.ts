@@ -99,10 +99,11 @@ test('prompt bar uses the prompt theme vars, not the faint generic ones', () => 
   assert.doesNotMatch(style, /\.prompt-send:disabled[^}]*opacity/);
 });
 
-test('prompt bar is a solid opaque dock, with no blur or edge scrim', () => {
+test('prompt bar is solid opaque surfaces, with no blur or edge scrim', () => {
   const style = bar.slice(bar.indexOf('<style>'));
-  // The bar's own rule paints the solid prompt surface, full strength.
-  assert.match(style, /\.prompt-bar \{[^}]*background:\s*var\(--prompt-surface\);/);
+  // The composer and transcript paint the solid prompt surface, full strength.
+  assert.match(style, /\.prompt-session \{[^}]*background:\s*var\(--prompt-surface\);/);
+  assert.match(style, /\.prompt-transcript \{[^}]*background:\s*var\(--prompt-surface\);/);
   // No frost: the backdrop blur smeared the scrolling page and the scrim
   // gradient snapped to the new theme's paper mid-cross-fade, leaving a
   // harsh band over the still-fading page. Both stay out.

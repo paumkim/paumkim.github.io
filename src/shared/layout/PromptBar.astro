@@ -48,71 +48,7 @@ const links = generated.links as PromptLink[];
     aria-live="polite"
     data-prompt-transcript
   ></div>
-  <div class="prompt-reveal prompt-reveal-starters">
-    <div class="prompt-reveal-clip">
-      <div class="prompt-suggestions" data-prompt-suggestions hidden>
-        <p class="prompt-starters-label" id="prompt-starters">Start with</p>
-        <div class="prompt-starters" role="group" aria-labelledby="prompt-starters">
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="What is this page about?"
-            aria-label="Ask: What is this page about?"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">▤</span>
-            This page
-          </button>
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="Are you open to work?"
-            aria-label="Ask: Are you open to work?"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">◎</span>
-            Open to work?
-          </button>
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="How do you choose models?"
-            aria-label="Ask: How do you choose models?"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">⇄</span>
-            Choosing models
-          </button>
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="Give me the goal-loop link"
-            aria-label="Ask: Give me the goal-loop link"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">↗</span>
-            goal-loop link
-          </button>
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="What is 12 * (3 + 4)?"
-            aria-label="Ask: What is 12 * (3 + 4)?"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">＋</span>
-            12×(3+4)
-          </button>
-          <button
-            class="prompt-suggestion"
-            type="button"
-            data-prompt-suggestion="What have I asked you so far?"
-            aria-label="Ask: What have I asked you so far?"
-          >
-            <span class="prompt-suggestion-icon" aria-hidden="true">↺</span>
-            Recapped so far
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
   <div class="prompt-session">
-    <span class="prompt-glyph" aria-hidden="true">❯</span>
     <label class="sr-only" for="prompt-input">Prompt</label>
     <textarea
       id="prompt-input"
@@ -129,8 +65,22 @@ const links = generated.links as PromptLink[];
       formaction={`mailto:${email}?subject=${encodeURIComponent(subject)}`}
       data-prompt-send
     >
-      <span>Send</span>
-      <kbd aria-hidden="true">↵</kbd>
+      <span class="sr-only">Send</span>
+      <svg
+        class="prompt-send-icon"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M8 13V3M3.5 7.5 8 3l4.5 4.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
     </button>
   </div>
   <div class="prompt-reveal prompt-reveal-foot">
@@ -188,7 +138,6 @@ const links = generated.links as PromptLink[];
     shortcutText,
     unknownShortcutText,
   } from '../prompt/shortcuts';
-  import { wheelScroll } from '../prompt/starter-row';
 
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
@@ -260,33 +209,6 @@ const links = generated.links as PromptLink[];
         transcript.scrollTop = transcript.scrollHeight;
       }
     };
-
-    // Suggested prompts only fill the field; sending stays a deliberate act.
-    const suggestions = form.querySelector<HTMLElement>('[data-prompt-suggestions]');
-    if (suggestions) {
-      suggestions.hidden = false;
-      // The row is one line that scrolls sideways: a mouse wheel over it
-      // should move it, not nothing. At either edge the page keeps scrolling.
-      suggestions.addEventListener(
-        'wheel',
-        (event) => {
-          const result = wheelScroll(event, suggestions);
-          if (!result.prevent) return;
-          event.preventDefault();
-          suggestions.scrollLeft = result.left;
-        },
-        { passive: false },
-      );
-      suggestions
-        .querySelectorAll<HTMLButtonElement>('[data-prompt-suggestion]')
-        .forEach((button) => {
-          button.addEventListener('click', () => {
-            input.value = button.getAttribute('data-prompt-suggestion') ?? '';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.focus();
-          });
-        });
-    }
 
     // The transcript grows above the input; scroll the page by the same amount
     // so the prompt stays where the reader left it.
@@ -650,7 +572,9 @@ const links = generated.links as PromptLink[];
 
 <style>
   /* A viewport dock, not a block in the footer: the transcript grows upward
-     over the page instead of pushing what the reader is looking at. */
+     over the page instead of pushing what the reader is looking at. The bar
+     itself is only a container: the transcript and the composer are separate
+     floating surfaces, so nothing feels stacked inside one border. */
   .prompt-bar {
     position: fixed;
     left: 0;
@@ -663,16 +587,9 @@ const links = generated.links as PromptLink[];
       min(100%, var(--prompt-measure)) - 2 * clamp(1.25rem, 4vw, 1.5rem)
     );
     margin: 0 auto;
-    border: 1px solid var(--prompt-line);
-    border-radius: var(--radius-lg);
-    background: var(--prompt-surface);
-    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
-  }
-
-  /* Focus is one quiet border color change: no ring overlay and no glow
-     animation on top of the reveal, which is the bar's only motion. */
-  .prompt-bar:focus-within {
-    border-color: var(--prompt-line-strong);
+    border: 0;
+    background: none;
+    box-shadow: none;
   }
 
   /* Solid and opaque on purpose, with no backdrop blur or edge scrim:
@@ -686,10 +603,14 @@ const links = generated.links as PromptLink[];
     flex-direction: column;
     gap: 1rem;
     max-height: min(24rem, 60vh);
-    margin: 0;
-    padding: 1.25rem 1.25rem 0.5rem;
+    margin: 0 0 0.5rem;
+    padding: 1.25rem 1.25rem 1rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+    border: 1px solid var(--prompt-line);
+    border-radius: var(--radius-xl);
+    background: var(--prompt-surface);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 10%);
   }
 
   .prompt-transcript:empty {
@@ -697,17 +618,16 @@ const links = generated.links as PromptLink[];
   }
 
   /* Click-away folds the transcript; the input and status stay visible so
-     reopening is one click and the draft survives. The starters fold through
-     the reveal below. */
+     reopening is one click and the draft survives. */
   .prompt-bar[data-collapsed] .prompt-transcript {
     display: none;
   }
 
-  /* The parts that come and go (starters, status foot) reveal by animating a
-     grid row between its content height and zero: one property, the exact
-     height, so there is no dead space and no second fade to drift out of
-     sync. visibility rides along: it flips at once on open and only once the
-     row has closed on close, so nothing inside a closed row takes focus. */
+  /* The status foot comes and goes by animating a grid row between its
+     content height and zero: one property, the exact height, so there is no
+     dead space and no second fade to drift out of sync. visibility rides
+     along: it flips at once on open and only once the row has closed on
+     close, so nothing inside a closed row takes focus. */
   .prompt-reveal {
     display: grid;
     grid-template-rows: 1fr;
@@ -721,13 +641,11 @@ const links = generated.links as PromptLink[];
     overflow: hidden;
   }
 
-  /* Idle dock stays a strip: starters wait for engagement and step aside
-     once a conversation exists. The foot waits too, but a collapsed bar
-     keeps it, because "N messages held" and the Open toggle live there. */
-  .prompt-bar:not(:focus-within):not([data-active]) .prompt-reveal-starters,
-  .prompt-bar[data-active] .prompt-reveal-starters,
-  .prompt-bar[data-collapsed] .prompt-reveal-starters,
-  .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-reveal-foot {
+  /* The foot is a caption for a conversation: it appears once there is one
+     (active) or when the bar is collapsed, where "N messages held" and the
+     Open toggle live. Focusing an empty composer adds nothing, so the dock
+     stays one row. */
+  .prompt-bar:not([data-active]):not([data-collapsed]) .prompt-reveal-foot {
     grid-template-rows: 0fr;
     visibility: hidden;
   }
@@ -846,86 +764,28 @@ const links = generated.links as PromptLink[];
     overflow-wrap: anywhere;
   }
 
-  /* Starters: one quiet labeled row, not a wall of chips. They are for
-     starting a conversation, so they leave once one exists. */
-  .prompt-suggestions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0.55rem 1.25rem;
-    border-bottom: 1px solid var(--prompt-line);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .prompt-suggestions::-webkit-scrollbar {
-    display: none;
-  }
-
-  .prompt-suggestions[hidden] {
-    display: none;
-  }
-
-  .prompt-starters-label {
-    flex: none;
-    margin: 0;
-    color: var(--prompt-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .prompt-starters {
-    display: flex;
-    flex: none;
-    gap: 0.35rem;
-  }
-
-  .prompt-suggestion {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.2rem 0.55rem;
-    border: 1px solid transparent;
-    border-radius: var(--radius-pill);
-    background: none;
-    color: var(--prompt-muted);
-    font: inherit;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .prompt-suggestion-icon {
-    font-size: 0.6875rem;
-    opacity: 0.8;
-  }
-
-  .prompt-suggestion:hover {
-    border-color: var(--prompt-line-strong);
-    background: var(--prompt-surface-2);
-    color: var(--ink);
-  }
-
-  .prompt-suggestion:focus-visible {
-    outline: 2px solid var(--prompt-line-strong);
-    outline-offset: 1px;
-  }
-
-  /* Transparent on purpose: the bar's own solid surface shows through,
-     never a second opaque layer behind the input row. */
+  /* The composer is its own slim surface: one row, no glyph, no stacked
+     bands. Focus is one quiet border color change: no ring overlay and no
+     glow animation. */
   .prompt-session {
     display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    padding: 1rem 1.25rem 0.5rem;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border: 1px solid var(--prompt-line);
+    border-radius: var(--radius-xl);
+    background: var(--prompt-surface);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 10%);
     color: var(--ink);
   }
 
-  .prompt-glyph {
+  .prompt-session:focus-within {
+    border-color: var(--prompt-line-strong);
+  }
+
+  /* Only the transcript keeps the glyph now, and the script creates it, so
+     the rule must be global to apply at runtime. */
+  :global(.prompt-glyph) {
     color: var(--prompt-muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-weight: 600;
@@ -937,7 +797,7 @@ const links = generated.links as PromptLink[];
     flex: 1;
     min-height: 1.6em;
     max-height: 10rem;
-    padding: 0;
+    padding: 0.25rem 0;
     border: 0;
     background: none;
     caret-color: var(--ink);
@@ -959,64 +819,69 @@ const links = generated.links as PromptLink[];
     outline: none;
   }
 
+  /* The send action is one circular icon: the arrow carries the meaning, the
+     sr-only label carries it to assistive tech. */
   .prompt-send {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
     flex: none;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--prompt-line);
-    border-radius: var(--radius-md);
-    background: var(--prompt-surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.875rem;
-    line-height: 1.4;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
     cursor: pointer;
   }
 
-  .prompt-send:hover:not(:disabled) {
-    border-color: var(--prompt-line-strong);
-    background: var(--prompt-surface-2);
+  .prompt-send-icon {
+    width: 1rem;
+    height: 1rem;
   }
 
-  /* No opacity fade: muted at full strength still passes 4.5:1 and reads
-     as disabled by color alone is avoided -- the label stays legible. */
+  .prompt-send:hover:not(:disabled) {
+    background: var(--prompt-muted);
+  }
+
+  .prompt-send:focus-visible {
+    outline: 2px solid var(--prompt-line-strong);
+    outline-offset: 2px;
+  }
+
+  /* No opacity fade: muted at full strength still passes 4.5:1 and the icon
+     reads as disabled by its surface alone. */
   .prompt-send:disabled {
-    border-color: var(--prompt-line);
-    background: var(--prompt-surface);
+    background: var(--prompt-surface-2);
     color: var(--prompt-muted);
     cursor: default;
   }
 
-  .prompt-send kbd {
-    color: var(--prompt-muted);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.75rem;
-  }
-
-  /* The status foot is reassurance, not an action: it sits in its own reveal
-     row so the idle dock stays a single strip until the reader engages
-     (focus or click) or a conversation exists. */
+  /* The status foot is reassurance, not an action: a tiny caption under the
+     composer, in its own reveal row so the idle dock stays one strip until
+     the reader engages (focus or click) or a conversation exists. */
   .prompt-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 1rem;
-    padding: 0 1.25rem 1rem;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.45rem 0.25rem 0;
   }
 
   .prompt-status {
     display: flex;
-    flex: 1;
+    flex: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 0.6rem;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
     margin: 0;
     padding: 0;
     color: var(--prompt-muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
     line-height: 1.5;
   }
 
@@ -1031,7 +896,7 @@ const links = generated.links as PromptLink[];
     color: var(--prompt-muted);
     font: inherit;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8125rem;
+    font-size: 0.6875rem;
     line-height: 1.5;
     cursor: pointer;
   }
@@ -1060,15 +925,16 @@ const links = generated.links as PromptLink[];
     line-height: 1;
   }
 
-  /* Says plainly what the bar is: a local script, not a live model. */
+  /* Says plainly what the bar is: a local script, not a live model. It is
+     part of the caption now, separated by a middot instead of a pill. */
   .prompt-local {
-    padding: 0 0.45rem;
-    border: 1px solid var(--prompt-line);
-    border-radius: var(--radius-pill);
     color: var(--prompt-muted);
-    font-size: 0.75rem;
-    line-height: 1.5;
+    font-size: inherit;
     white-space: nowrap;
+  }
+
+  .prompt-local::before {
+    content: '· ';
   }
 
   @media (max-width: 40rem) {
@@ -1082,19 +948,15 @@ const links = generated.links as PromptLink[];
 
     .prompt-transcript {
       max-height: min(20rem, 55vh);
-      padding: 1rem 1rem 0.5rem;
-    }
-
-    .prompt-suggestions {
-      padding: 0.85rem 1rem;
+      padding: 1rem 1rem 0.75rem;
     }
 
     .prompt-session {
-      padding: 0.85rem 1rem 0.4rem;
+      padding: 0.45rem 0.45rem 0.45rem 0.85rem;
     }
 
     .prompt-foot {
-      padding: 0 1rem 0.85rem;
+      padding: 0.4rem 0.25rem 0;
     }
   }
 
