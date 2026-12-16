@@ -156,6 +156,33 @@ test('the income CLI adds, lists, and removes entries', () => {
   assert.deepEqual(saved, []);
 });
 
+test('the income CLI rejects values the record schema would reject', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'income-')), 'record.json');
+  copyFileSync(new URL('../content/record.json', import.meta.url), file);
+  const before = readFileSync(file, 'utf8');
+
+  // content.config.ts caps hoursPerWeek at 168 and requires a 3-letter
+  // currency; the CLI is the write path, so it must refuse these itself
+  // instead of writing an entry the next build cannot load.
+  assert.throws(
+    () =>
+      runIncome(
+        ['add', '--source', 'Acme Corp', '--amount', '10', '--cadence', 'hour', '--hours', '200'],
+        { file },
+      ),
+    /--hours must be at most 168/,
+  );
+  assert.throws(
+    () => runIncome(['add', '--source', 'Acme Corp', '--amount', '10', '--currency', 'US'], { file }),
+    /--currency must be a three-letter code/,
+  );
+  assert.throws(
+    () => runIncome(['add', '--project', '--source', 'Pilot', '--amount', '10', '--currency', 'US1'], { file }),
+    /--currency must be a three-letter code/,
+  );
+  assert.equal(readFileSync(file, 'utf8'), before, 'a rejected add writes nothing');
+});
+
 test('the record is grouped by what the facts are about', () => {
   const component = readFileSync(
     new URL('../src/features/about/AboutRecord.astro', import.meta.url),

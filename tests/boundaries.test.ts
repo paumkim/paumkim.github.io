@@ -117,6 +117,25 @@ test('an import written in a comment is not an edge', () => {
   assert.deepEqual(importSpecifiers(source), ['./real']);
 });
 
+test('a regex literal does not swallow the imports after it', () => {
+  // A quote, backtick, or "//" inside a regex is literal text, not a string,
+  // template, or comment opener. The tree already holds all three shapes
+  // (calc.ts replaces /['']/g, knowledge.ts /[*_`>#]/g and /https?:\/\/\S+/g);
+  // a scan that misreads one loses every import below it — a false green.
+  const source = [
+    "const tick = /'/g;",
+    'const cls = /[`>#]/g;',
+    'const url = /https?:\\/\\//g;',
+    'function f() { return /"/g.test(tick); }',
+    "import { real } from './real';",
+    'const q = (1 + 2) / 3;',
+    'const r = a1 / b2 / c3;',
+    'const s = tick.length / 2;',
+    "import { also } from './also';",
+  ].join('\n');
+  assert.deepEqual(importSpecifiers(source), ['./real', './also']);
+});
+
 test('resolution follows extensions, index files, and the TypeScript .js rewrite', () => {
   const dir = mkdtempSync(join(tmpdir(), 'boundaries-'));
   try {

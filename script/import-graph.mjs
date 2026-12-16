@@ -7,9 +7,11 @@
  * "astro:content") are kept as leaves so a report can name them, but they have
  * no source file and so no layer.
  *
- * Reading is a small scan, not a regex over raw text: comments and string
- * literals are skipped, so an "import" written inside a string or a comment is
- * not an edge, and edges come out in document order. Resolution is Node-style
+ * Reading is a small scan, not a regex over raw text: comments, string
+ * literals, and regex literals are skipped, so an "import" written inside a
+ * string, a comment, or a regex is not an edge — and a quote, backtick, or
+ * "//" inside a regex does not swallow the imports after it. Edges come out
+ * in document order. Resolution is Node-style
  * for relative specifiers: an explicit extension wins, otherwise the usual
  * candidates are tried in order, directory imports fall back to index files,
  * and a ".js" specifier may mean a ".ts" file (TypeScript's rewrite). Nothing
@@ -22,7 +24,8 @@ import { dirname, join, relative, sep } from 'node:path';
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.astro'];
 
 /**
- * Words, strings, and single punctuation characters, with comments dropped.
+ * Words, strings, regex literals, and single punctuation characters, with
+ * comments dropped.
  *
  * Template literals need a stack, not a loop: `${...}` inside a template is
  * code that can itself hold strings, braces, and nested templates, and the
@@ -30,6 +33,26 @@ const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs',
  * 'code' (with its own brace depth) or 'template'; a code frame pushed by an
  * interpolation pops back to its template when its depth returns to zero.
  */
+// Words after which an expression (and so a regex literal) may follow. After
+// any other word, string, or closing bracket a "/" is division instead.
+const REGEX_PREFIX_WORDS = new Set([
+  'return', 'typeof', 'case', 'delete', 'void', 'in', 'of', 'instanceof',
+  'new', 'do', 'else', 'yield', 'await', 'throw',
+]);
+
+function regexAllowedAfter(tokens) {
+  const prev = tokens[tokens.length - 1];
+  if (!prev) return true;
+  if (prev.type === 'string' || prev.type === 'regex') return false;
+  if (prev.type === 'word') return REGEX_PREFIX_WORDS.has(prev.value);
+  if (prev.value === ')' || prev.value === ']' || prev.value === '}') return false;
+  if (/[0-9]/.test(prev.value)) return false;
+  // Postfix ++/--: the two punct tokens are the operator, so "/" divides.
+  const before = tokens[tokens.length - 2];
+  if ((prev.value === '+' || prev.value === '-') && before?.value === prev.value) return false;
+  return true;
+}
+
 function tokenize(source) {
   const tokens = [];
   const stack = [{ mode: 'code', depth: 0 }];
@@ -73,6 +96,35 @@ function tokenize(source) {
       const end = source.indexOf('-->', i + 4);
       i = end === -1 ? source.length : end + 3;
       continue;
+    }
+    if (char === '/' && regexAllowedAfter(tokens)) {
+      // A regex literal: scan to the closing "/" honouring escapes and
+      // character classes, then consume the flags. An unterminated scan
+      // (newline first) falls through and the "/" stays punctuation.
+      let j = i + 1;
+      let inClass = false;
+      let closed = false;
+      while (j < source.length && source[j] !== '\n') {
+        const c = source[j];
+        if (c === '\\') {
+          j += 2;
+          continue;
+        }
+        if (c === '[') inClass = true;
+        else if (c === ']') inClass = false;
+        else if (c === '/' && !inClass) {
+          closed = true;
+          break;
+        }
+        j++;
+      }
+      if (closed) {
+        j++;
+        while (j < source.length && /[A-Za-z]/.test(source[j])) j++;
+        tokens.push({ type: 'regex', value: '' });
+        i = j;
+        continue;
+      }
     }
     if (char === '"' || char === "'") {
       let j = i + 1;

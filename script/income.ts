@@ -112,6 +112,12 @@ export function parseIncomeArgs(argv: string[]): IncomeOptions {
 
 export function buildEntry(options: IncomeOptions): StoredEntry {
   if (!options.source) throw new Error('--source is required');
+  // The content schema (content.config.ts) is what the build enforces: a
+  // three-letter currency and at most 168 hours a week. Reject here, at the
+  // write path, instead of writing an entry the next build cannot load.
+  if (!/^[A-Z]{3}$/.test(options.currency)) {
+    throw new Error('--currency must be a three-letter code like USD');
+  }
   if (
     options.amount === undefined ||
     !Number.isFinite(options.amount) ||
@@ -132,6 +138,9 @@ export function buildEntry(options: IncomeOptions): StoredEntry {
   if (options.cadence === 'hour') {
     if (options.hours === undefined || !Number.isFinite(options.hours) || options.hours <= 0) {
       throw new Error('--hours is required for an hourly salary');
+    }
+    if (options.hours > 168) {
+      throw new Error('--hours must be at most 168 (hours in a week)');
     }
     entry.hoursPerWeek = options.hours;
   }
