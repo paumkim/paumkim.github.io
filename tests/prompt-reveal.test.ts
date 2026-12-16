@@ -37,6 +37,13 @@ test('the reveal is one motion that respects reduced motion', () => {
   assert.doesNotMatch(bar, /visibility 0s linear/);
 });
 
+test('the caption never moves the composer', () => {
+  // The foot is a fixed slot: opening, closing, or wrapping the caption
+  // clips inside it instead of pushing the bottom-anchored composer around.
+  assert.match(bar, /\.prompt-reveal-foot \{\s*height: 1\.75rem;/);
+  assert.match(bar, /\.prompt-reveal-clip \{[^}]*overflow: hidden;/);
+});
+
 test('focus is a quiet border, not an animated glow', () => {
   // The ring overlay and its transition were extra motion on top of the
   // reveal; focus reads from the composer border color alone.
