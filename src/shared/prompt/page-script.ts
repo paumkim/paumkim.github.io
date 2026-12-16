@@ -118,3 +118,21 @@ export function matchScript(prompt: string, script: PageScript): ScriptLine | nu
   }
   return best?.line ?? null;
 }
+
+/**
+ * The fact a prompt asks for by the exact phrase the page authored, or null.
+ *
+ * A page writes its script from questions it already answers ("Who are you,
+ * and what do you do?" on the FAQ). When the reader asks exactly that, the
+ * page's line is the answer even if the prompt would otherwise split into
+ * parts: each part is a thinner keyword match, not the page's own answer.
+ */
+export function exactScriptLine(prompt: string, script: PageScript): ScriptLine | null {
+  const text = normalize(prompt);
+  if (!text) return null;
+  for (const entry of script.lines) {
+    if (entry.keywords.some((keyword) => normalize(keyword) === text)) return entry;
+  }
+  return null;
+}
+

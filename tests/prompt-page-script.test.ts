@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   ageLine,
+  exactScriptLine,
   faqLines,
   matchScript,
   line,
@@ -101,4 +102,28 @@ test('converse recites the page script before generic matching', () => {
   // No script, no recitation: the bar never invents a fact.
   const bare = converse('how old is pau kim', [], { now });
   assert.doesNotMatch(bare.text, /years old/);
+});
+
+test('an authored question is recited whole, even when it splits into parts', () => {
+  const markdown = readFileSync(join(root, 'content/faq.md'), 'utf8');
+  const script: PageScript = { path: '/faq/', lines: faqLines(markdown) };
+  // "Who are you, and what do you do?" has two clauses: the split answers each
+  // from a thinner keyword match, never from the FAQ's own line.
+  const answer = converse('Who are you, and what do you do?', [], { script, now });
+  assert.ok(answer.steps.some((step) => step.title === 'Read the page script'));
+  assert.match(answer.text, /I'm Pau Kim, early-career/);
+
+  // Only the exact authored phrase: a longer prompt still splits into parts.
+  const multi = converse('are you open to work and what is 2+2', [], { script, now });
+  assert.ok(multi.steps.some((step) => step.title === 'Answered each part'));
+});
+
+test('exactScriptLine matches only the whole authored phrase', () => {
+  const script: PageScript = {
+    path: '/faq/',
+    lines: [line('open', 'faq', ['Are you open to work?'], 'Yes.')],
+  };
+  assert.equal(exactScriptLine('are you open to work', script)?.id, 'open');
+  assert.equal(exactScriptLine('are you open to work and travel', script), null);
+  assert.equal(exactScriptLine('open', script), null);
 });

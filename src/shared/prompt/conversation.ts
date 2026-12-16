@@ -35,7 +35,7 @@ import { assembleReply } from './procedural.ts';
 import { contentWords, questionParts } from './shape.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
-import { matchScript, recite, type PageScript } from './page-script.ts';
+import { exactScriptLine, matchScript, recite, type PageScript } from './page-script.ts';
 import {
   resolveTheme,
   themeGuidance,
@@ -261,6 +261,16 @@ function decide(
       };
     }
     if (distinct.length > 1) {
+      // The page authored this exact question ("Who are you, and what do you
+      // do?" on the FAQ): its own line is the answer, not the sum of the
+      // thinner per-part matches the split produced.
+      if (options.script) {
+        const exact = exactScriptLine(text, options.script);
+        if (exact) {
+          record('Read the page script', `${exact.origin} · ${exact.id}`);
+          return { fallback: false, text: compose(recite(exact, now)) };
+        }
+      }
       record(
         'Answered each part',
         `${distinct.length} of ${parts.length}: ${distinct.map((entry) => entry.id).join(', ')}`,
