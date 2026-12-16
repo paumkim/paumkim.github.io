@@ -1759,6 +1759,21 @@
       "submittedAt": "2026-12-16T02:26:42Z",
       "mergedAt": "2026-12-16T02:26:45Z",
       "mergedInto": "dev"
+    },
+    "prompt-model-choice-ownership": {
+      "agent": "subq-savant",
+      "paths": "src/shared/prompt,tests",
+      "branch": "wt/prompt-model-choice-ownership",
+      "worktree": "worktree/wt-prompt-model-choice-ownership",
+      "status": "done",
+      "createdAt": "2026-12-16T02:29:03Z",
+      "activityAt": "2026-12-16T02:39:58Z",
+      "activity": "submitted prompt-model-choice-ownership — awaiting merge",
+      "session": "ses_d872f1fd1ffean2iC2sZHA3v4D",
+      "sessionAt": "2026-12-16T02:29:03Z",
+      "submittedAt": "2026-12-16T02:39:58Z",
+      "mergedAt": "2026-12-16T02:40:02Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
