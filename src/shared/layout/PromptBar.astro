@@ -48,63 +48,67 @@ const links = generated.links as PromptLink[];
     aria-live="polite"
     data-prompt-transcript
   ></div>
-  <div class="prompt-suggestions" data-prompt-suggestions hidden>
-    <p class="prompt-starters-label" id="prompt-starters">Start with</p>
-    <div class="prompt-starters" role="group" aria-labelledby="prompt-starters">
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="What is this page about?"
-        aria-label="Ask: What is this page about?"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">▤</span>
-        This page
-      </button>
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="Are you open to work?"
-        aria-label="Ask: Are you open to work?"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">◎</span>
-        Open to work?
-      </button>
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="How do you choose models?"
-        aria-label="Ask: How do you choose models?"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">⇄</span>
-        Choosing models
-      </button>
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="Give me the goal-loop link"
-        aria-label="Ask: Give me the goal-loop link"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">↗</span>
-        goal-loop link
-      </button>
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="What is 12 * (3 + 4)?"
-        aria-label="Ask: What is 12 * (3 + 4)?"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">＋</span>
-        12×(3+4)
-      </button>
-      <button
-        class="prompt-suggestion"
-        type="button"
-        data-prompt-suggestion="What have I asked you so far?"
-        aria-label="Ask: What have I asked you so far?"
-      >
-        <span class="prompt-suggestion-icon" aria-hidden="true">↺</span>
-        Recapped so far
-      </button>
+  <div class="prompt-reveal prompt-reveal-starters">
+    <div class="prompt-reveal-clip">
+      <div class="prompt-suggestions" data-prompt-suggestions hidden>
+        <p class="prompt-starters-label" id="prompt-starters">Start with</p>
+        <div class="prompt-starters" role="group" aria-labelledby="prompt-starters">
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="What is this page about?"
+            aria-label="Ask: What is this page about?"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">▤</span>
+            This page
+          </button>
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="Are you open to work?"
+            aria-label="Ask: Are you open to work?"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">◎</span>
+            Open to work?
+          </button>
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="How do you choose models?"
+            aria-label="Ask: How do you choose models?"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">⇄</span>
+            Choosing models
+          </button>
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="Give me the goal-loop link"
+            aria-label="Ask: Give me the goal-loop link"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">↗</span>
+            goal-loop link
+          </button>
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="What is 12 * (3 + 4)?"
+            aria-label="Ask: What is 12 * (3 + 4)?"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">＋</span>
+            12×(3+4)
+          </button>
+          <button
+            class="prompt-suggestion"
+            type="button"
+            data-prompt-suggestion="What have I asked you so far?"
+            aria-label="Ask: What have I asked you so far?"
+          >
+            <span class="prompt-suggestion-icon" aria-hidden="true">↺</span>
+            Recapped so far
+          </button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="prompt-session">
@@ -129,38 +133,42 @@ const links = generated.links as PromptLink[];
       <kbd aria-hidden="true">↵</kbd>
     </button>
   </div>
-  <div class="prompt-foot">
-    <p class="prompt-status" role="status">
-      <span class="prompt-status-dot" aria-hidden="true">●</span>
-      <span data-prompt-status>session ready</span>
-      <span class="prompt-local">local answers · no API calls</span>
-    </p>
-    <button
-      class="prompt-toggle"
-      type="button"
-      data-prompt-toggle
-      aria-expanded="true"
-      aria-controls="prompt-transcript"
-      aria-label="Hide conversation"
-      hidden
-    >
-      <span data-prompt-toggle-label>Hide</span>
-      <svg
-        class="prompt-toggle-icon"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M4 9.5 8 5.5l4 4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </button>
+  <div class="prompt-reveal prompt-reveal-foot">
+    <div class="prompt-reveal-clip">
+      <div class="prompt-foot">
+        <p class="prompt-status" role="status">
+          <span class="prompt-status-dot" aria-hidden="true">●</span>
+          <span data-prompt-status>session ready</span>
+          <span class="prompt-local">local answers · no API calls</span>
+        </p>
+        <button
+          class="prompt-toggle"
+          type="button"
+          data-prompt-toggle
+          aria-expanded="true"
+          aria-controls="prompt-transcript"
+          aria-label="Hide conversation"
+          hidden
+        >
+          <span data-prompt-toggle-label>Hide</span>
+          <svg
+            class="prompt-toggle-icon"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M4 9.5 8 5.5l4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
   </div>
 </form>
 
@@ -680,11 +688,56 @@ const links = generated.links as PromptLink[];
     display: none;
   }
 
-  /* Click-away folds the transcript and chips; the input and status stay
-     visible so reopening is one click and the draft survives. */
-  .prompt-bar[data-collapsed] .prompt-transcript,
-  .prompt-bar[data-collapsed] .prompt-suggestions {
+  /* Click-away folds the transcript; the input and status stay visible so
+     reopening is one click and the draft survives. The starters fold through
+     the reveal below. */
+  .prompt-bar[data-collapsed] .prompt-transcript {
     display: none;
+  }
+
+  /* The parts that come and go (starters, status foot) reveal by animating a
+     grid row between its content height and zero: one property, the exact
+     height, so there is no dead space and no second fade to drift out of
+     sync. visibility rides along: it flips at once on open and only once the
+     row has closed on close, so nothing inside a closed row takes focus. */
+  .prompt-reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  /* The row animates the clip, never the padded content: padding and border
+     on a grid item floor its track at their own height, so the padded pieces
+     sit one level down, inside the clip. */
+  .prompt-reveal-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Idle dock stays a strip: starters wait for engagement and step aside
+     once a conversation exists. The foot waits too, but a collapsed bar
+     keeps it, because "N messages held" and the Open toggle live there. */
+  .prompt-bar:not(:focus-within):not([data-active]) .prompt-reveal-starters,
+  .prompt-bar[data-active] .prompt-reveal-starters,
+  .prompt-bar[data-collapsed] .prompt-reveal-starters,
+  .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-reveal-foot {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+  }
+
+  /* One motion each way for every reveal, the focus ring included, so the
+     ring does not pop while the bar grows. Reduced motion gets the swap. */
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-bar {
+      transition:
+        border-color 180ms var(--ease-out, ease-out),
+        box-shadow 180ms var(--ease-out, ease-out);
+    }
+
+    .prompt-reveal {
+      transition:
+        grid-template-rows 180ms var(--ease-out, ease-out),
+        visibility 180ms;
+    }
   }
 
   /* Transcript entries and the mail link are created by the script below,
@@ -810,14 +863,6 @@ const links = generated.links as PromptLink[];
   }
 
   .prompt-suggestions[hidden] {
-    display: none;
-  }
-
-  /* Idle dock stays a single row; starters appear when the reader engages
-     and step aside once a conversation exists, so the transcript is what
-     stays in view. */
-  .prompt-bar:not(:focus-within):not([data-active]) .prompt-suggestions,
-  .prompt-bar[data-active] .prompt-suggestions {
     display: none;
   }
 
@@ -949,45 +994,15 @@ const links = generated.links as PromptLink[];
     font-size: 0.75rem;
   }
 
-  /* The status foot is reassurance, not an action: the idle dock stays a
-     single strip until the reader engages (focus or click) or a conversation
-     exists. A collapsed bar keeps it, because that is where "N messages
-     held" and the Open toggle live. */
+  /* The status foot is reassurance, not an action: it sits in its own reveal
+     row so the idle dock stays a single strip until the reader engages
+     (focus or click) or a conversation exists. */
   .prompt-foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.35rem 1rem;
-    max-height: 5rem;
     padding: 0 1.25rem 1rem;
-  }
-
-  .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-foot {
-    max-height: 0;
-    padding-bottom: 0;
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
-    visibility: hidden;
-  }
-
-  /* One short fade each way; reduced motion gets the instant swap. */
-  @media (prefers-reduced-motion: no-preference) {
-    .prompt-foot {
-      transition:
-        opacity 160ms var(--ease-out, ease-out),
-        max-height 160ms var(--ease-out, ease-out),
-        padding 160ms var(--ease-out, ease-out),
-        visibility 0s linear 0s;
-    }
-
-    .prompt-bar:not(:focus-within):not([data-active]):not([data-collapsed]) .prompt-foot {
-      transition:
-        opacity 160ms var(--ease-out, ease-out),
-        max-height 160ms var(--ease-out, ease-out),
-        padding 160ms var(--ease-out, ease-out),
-        visibility 0s linear 160ms;
-    }
   }
 
   .prompt-status {
