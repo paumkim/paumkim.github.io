@@ -114,6 +114,17 @@ test('prompt bar is solid opaque surfaces, with no blur or edge scrim', () => {
   assert.doesNotMatch(style, /\.prompt-bar \{[^}]*overflow:\s*hidden/);
 });
 
+test('an empty field paints the quiet send before the script runs', () => {
+  const style = bar.slice(bar.indexOf('<style>'));
+  // The markup has no :disabled attribute (the mail fallback must stay
+  // clickable without JS), so the empty look comes from :placeholder-shown:
+  // no black flash between first paint and hydration.
+  assert.match(
+    style,
+    /\.prompt-session:has\(\.prompt-input:placeholder-shown\) \.prompt-send \{[^}]*background:\s*var\(--prompt-surface-2\);/,
+  );
+});
+
 test('runtime transcript entries are styled globally so they actually apply', () => {
   // Entries/mail are created by script and lack Astro's scope attribute;
   // a plain scoped selector would never match them.

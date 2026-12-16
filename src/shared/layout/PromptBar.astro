@@ -858,6 +858,16 @@ const links = generated.links as PromptLink[];
     cursor: default;
   }
 
+  /* Before the script runs (and without it) the field is empty but the
+     button has no :disabled attribute: the mail fallback must stay
+     clickable without JS. :placeholder-shown is the one CSS signal for an
+     empty field, so the first paint already reads as the quiet empty state
+     instead of flashing an active black button. */
+  .prompt-session:has(.prompt-input:placeholder-shown) .prompt-send {
+    background: var(--prompt-surface-2);
+    color: var(--prompt-muted);
+  }
+
   /* The status foot is reassurance, not an action: a tiny caption under the
      composer, in its own reveal row so the idle dock stays one strip until
      the reader engages (focus or click) or a conversation exists. */
