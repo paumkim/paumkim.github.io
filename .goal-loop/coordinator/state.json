@@ -2422,6 +2422,21 @@
       "submittedAt": "2026-12-17T14:06:49Z",
       "mergedAt": "2026-12-17T14:06:57Z",
       "mergedInto": "dev"
+    },
+    "prompt-reply-retry": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-reply-retry",
+      "worktree": "worktree/wt-prompt-reply-retry",
+      "status": "done",
+      "createdAt": "2026-12-17T14:19:07Z",
+      "activityAt": "2026-12-17T14:23:15Z",
+      "activity": "submitted prompt-reply-retry — awaiting merge",
+      "session": "ses_d7bc523e4ffeRgc7jbUgk1eBs3",
+      "sessionAt": "2026-12-17T14:19:07Z",
+      "submittedAt": "2026-12-17T14:23:15Z",
+      "mergedAt": "2026-12-17T14:23:24Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
