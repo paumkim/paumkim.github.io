@@ -2378,17 +2378,20 @@
       "paths": "src/shared/prompt/session.ts,src/shared/prompt/shortcuts.ts,src/shared/layout/PromptBar.astro,tests/prompt-session.test.ts,tests/prompt-shortcuts.test.ts,SPEC.md,GLOSSARY.md",
       "branch": "wt/prompt-transcript-export",
       "worktree": "worktree/wt-prompt-transcript-export",
-      "status": "claimed",
+      "status": "done",
       "createdAt": "2026-12-17T12:59:21Z",
-      "activityAt": "2026-12-17T12:59:21Z",
-      "activity": "claimed prompt-transcript-export — ready for work",
+      "activityAt": "2026-12-17T13:02:20Z",
+      "activity": "submitted prompt-transcript-export — awaiting merge",
       "forcedOverlap": true,
       "forcedOverlapAt": "2026-12-17T12:59:21Z",
       "forcedOverlapWith": [
         "prompt-conversation-repair"
       ],
       "session": "ses_d7bebe94fffeWGbFC2wJfWa1zP",
-      "sessionAt": "2026-12-17T12:59:21Z"
+      "sessionAt": "2026-12-17T12:59:21Z",
+      "submittedAt": "2026-12-17T13:02:20Z",
+      "mergedAt": "2026-12-17T13:02:30Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
