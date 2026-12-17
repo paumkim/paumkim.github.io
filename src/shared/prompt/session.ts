@@ -45,6 +45,19 @@ export const SESSION_KEY = 'pau-prompt-session';
  * keeps the policy's experience from freezing after the first screenful.
  */
 export const MAX_ENTRIES = 240;
+/**
+ * The longest text one entry keeps. A pasted document is not an answer the
+ * bar can use, and replaying it on every prompt (normalize, topic, intent
+ * match) is what makes a long conversation slow. Clipping at the boundary
+ * bounds the work per turn and keeps the stored session under the
+ * sessionStorage quota.
+ */
+export const MAX_ENTRY_TEXT = 4000;
+/** Clip one entry's text to the replayable window, ending on a word. */
+export function clipText(text: string, limit: number = MAX_ENTRY_TEXT): string {
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit).replace(/\s+\S*$/, '')}…`;
+}
 
 const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail', 'trace']);
 
@@ -77,8 +90,13 @@ export function trimEntries(
   entries: PromptEntry[],
   limit: number = MAX_ENTRIES,
 ): PromptEntry[] {
-  if (entries.length <= limit) return entries;
-  const cut = entries.slice(-Math.max(1, limit));
+  // Clip first, so a single huge paste is bounded even before the window
+  // fills; then keep the newest window, whole turns only.
+  const clipped = entries.map((entry) =>
+    entry.text.length > MAX_ENTRY_TEXT ? { ...entry, text: clipText(entry.text) } : entry,
+  );
+  if (clipped.length <= limit) return clipped;
+  const cut = clipped.slice(-Math.max(1, limit));
   // Never start mid-turn: a reply without its prompt would replay as a turn
   // the reader never asked. Drop leading side notes until a prompt begins the
   // kept window.
@@ -147,7 +165,7 @@ export function toTurns(entries: PromptEntry[]): Turn[] {
     if (entry.role === 'prompt') {
       pending = {
         index: entry.turn ?? (turns.size > 0 ? Math.max(...turns.keys()) + 1 : 0),
-        prompt: entry.text,
+        prompt: clipText(entry.text),
         reply: '',
         fallback: false,
       };
@@ -156,7 +174,7 @@ export function toTurns(entries: PromptEntry[]): Turn[] {
     }
     // The trace and the mail link are side notes, not the reply.
     if (!pending || entry.role === 'mail' || entry.role === 'trace') continue;
-    pending.reply = entry.text;
+    pending.reply = clipText(entry.text);
     pending.fallback = entry.role === 'fallback';
     if (entry.action) pending.action = entry.action;
     pending = null;

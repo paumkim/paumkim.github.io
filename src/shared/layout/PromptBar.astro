@@ -143,6 +143,7 @@ const links = generated.links as PromptLink[];
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
     MAX_ENTRIES,
+    clipText,
     formatTranscriptExport,
     loadEntries,
     nextTurn,
@@ -409,7 +410,9 @@ const links = generated.links as PromptLink[];
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const prompt = input.value.trim();
+      // A pasted document is not an answer the bar can use: clip it once, so
+      // the stored transcript, the replay, and the DOM stay bounded.
+      const prompt = clipText(input.value.trim());
       if (!prompt) return;
 
       setCollapsed(false);

@@ -192,3 +192,6 @@ Do NOT call it: label, tag, metadata
 ### A second grounded attempt at a reply the direct attempt scored below the confidence floor
 Canonical: Reply retry
 Do NOT call it: regeneration, hallucination check, model retry, loop
+### The replayable prefix of one transcript entry (4,000 characters, cut at a word)
+Canonical: Entry clip
+Do NOT call it: truncation, summary, pruning

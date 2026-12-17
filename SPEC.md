@@ -161,7 +161,10 @@ content is hidden. Adding an event is one JSON entry.
   match is retried with a different grounded approach (the page index, then
   the runner-up intent), at most one retry per approach, and the better
   attempt wins. A sure reply is not retried, and a retry never invents a new
-  source. Enter
+  source. A prompt is clipped to 4,000 characters when it is submitted and
+  when a stored transcript is replayed, so a pasted document cannot make the
+  bar slow, fill sessionStorage, or dominate the replay; the policy replay is
+  one pass over the turns, not a re-walk per turn. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. The bar is
   two floating layers, not one stacked box: the transcript is its own rounded
   card above a one-row composer, and the status caption sits under the
