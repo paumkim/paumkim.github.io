@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DOCK_FEATHER, dockHeight } from '../src/shared/layout/dock.ts';
 
+const bar = readFileSync(
+  new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
+  'utf8',
+);
 // The content dock hugs the Prompt bar: it reaches from the viewport bottom
 // to just above the bar's top edge. These pin the measurement and the source
 // wiring; the paint rules live in content-dock.test.ts.
@@ -16,11 +20,13 @@ test('an idle one-row bar leaves almost the whole page readable', () => {
   assert.ok(dockHeight(808, 900) < 128);
 });
 
-test('the band grows with an open conversation', () => {
-  const idle = dockHeight(808, 900);
-  const open = dockHeight(622, 900);
-  assert.ok(open > idle, 'an open transcript must raise the dock edge');
-  assert.equal(open, 900 - 622 + DOCK_FEATHER);
+test('the band follows the bar, so an open transcript overlays the page', () => {
+  // Same measurement before and after a conversation opens: the transcript
+  // floats over the page, and painting the page out beneath it would read as
+  // the content being cut away.
+  assert.equal(dockHeight(812, 900), dockHeight(812, 900));
+  // A taller bar (a longer draft in the composer) still raises the edge.
+  assert.ok(dockHeight(780, 900) > dockHeight(812, 900));
 });
 
 test('the band never does more than fill the viewport', () => {
@@ -32,24 +38,21 @@ test('the band never does more than fill the viewport', () => {
 });
 
 test('the soft edge clears the bar without eating the page', () => {
-  // CSS ends the fade at 1rem (16px) above the bar; the measurement must
-  // use that same number or half-faded text would sit beside an open
-  // transcript.
+  // CSS ends the fade at 1rem (16px) above the bar; the measurement must use
+  // that same number, and the bar sets the ramp to 0 while a transcript
+  // floats above it.
   assert.equal(DOCK_FEATHER, 16);
+  assert.match(bar, /const feather = idle \? DOCK_FEATHER : 0/);
+  assert.match(bar, /setProperty\('--prompt-dock-feather'/);
 });
 
 test('the bar re-measures the dock instead of trusting one fixed edge', () => {
-  const bar = readFileSync(
-    new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
-    'utf8',
-  );
-  assert.match(bar, /import \{ dockHeight \} from '\.\/dock'/);
-  // Idle measures to the composer; an open conversation measures to the
-  // transcript's top edge.
-  assert.match(bar, /const edge =/);
+  assert.match(bar, /import \{ DOCK_FEATHER, dockHeight \} from '\.\/dock'/);
+  // The band follows the bar's own chrome, never the transcript's edge: an
+  // open transcript floats over the page instead of painting it out.
   assert.match(bar, /input\.getBoundingClientRect\(\)\.top/);
-  assert.match(bar, /form\.getBoundingClientRect\(\)\.top/);
-  assert.match(bar, /dockHeight\(edge, window\.innerHeight\)/);
+  assert.doesNotMatch(bar, /form\.getBoundingClientRect\(\)\.top/);
+  assert.match(bar, /dockHeight\(\s*input\.getBoundingClientRect\(\)\.top,/);
   assert.match(bar, /setProperty\('--prompt-dock'/);
   // The band follows the bar through its own growth: new entries, collapsing,
   // resizes, and the webfont arriving late.

@@ -13,6 +13,7 @@
 
 import { normalize } from './memory.ts';
 import { contentPhrase, contentWords } from './shape.ts';
+import { sentences, synthesize } from './synthesize.ts';
 
 export interface ComposeContext {
   /** The prompt this reply answers, so a fallback can name what it missed. */
@@ -129,18 +130,36 @@ export function composeReply(prompt: string, reply: string, context: ComposeCont
   // A greeting, alone or followed by a real question ("hi, are you open to
   // work?"), is greeted once before the answer.
   if (GREETING.test(normalize(prompt)) && !/^(?:hi|hello|hey|yo|hola)\b/i.test(reply)) {
-    return `Hello. ${reply}`;
+    return `Hello. ${synthesizeReply(reply)}`;
   }
 
   if (context.confident === false && !reply.endsWith(HEDGE.trim())) {
-    return `${reply}${HEDGE}`;
+    return `${synthesizeReply(reply)}${HEDGE}`;
   }
 
   if (context.previousPrompt && /^(?:and|so|but|then|also)\b|^(?:what about|how about)\b/.test(normalize(prompt))) {
-    return `${continuation(context.previousPrompt)}${reply}`;
+    return `${continuation(context.previousPrompt)}${synthesizeReply(reply)}`;
   }
 
-  return reply;
+  return synthesizeReply(reply);
+}
+
+/**
+ * The synth pass over a source reply. A one-sentence reply is already one
+ * sentence: it is returned untouched, so short answers never gain or lose
+ * emphasis from punctuation tidying.
+ */
+export function synthesizeReply(reply: string): string {
+  return sentences(reply).length > 1 ? synthesize(reply) : reply;
+}
+
+/**
+ * Join part answers into one reply: each part is synthesised on its own (so a
+ * repeated sentence disappears), then parts that restate the part before them
+ * are merged, and the rest read as consecutive sentences of one answer.
+ */
+export function joinParts(parts: string[]): string {
+  return synthesize(parts.map((part) => synthesizeReply(part)).join(' '));
 }
 
 /**

@@ -171,6 +171,10 @@ Do NOT call it: CI, preflight, typecheck (preflight is the merge-risk warning, t
 Canonical: Work visibility
 Do NOT call it: secret flag, published/hidden, draft (that is a Note's unpublished state)
 
-### The bottom edge of the page content, where the fixed Prompt bar docks; the band hugs the bar and paints out whatever passes under it
+### The bottom edge of the page content, where the fixed Prompt bar docks; the band hugs the bar's composer and never follows an open transcript
 Canonical: Content dock
 Do NOT call it: footer mask, scroll scrim, bottom fade overlay, prompt bar background
+
+### The pass that shapes a reply into one answer: a repeated sentence is said once, a sentence that only restates an earlier one is dropped, the rest stay in order
+Canonical: Reply synthesis
+Do NOT call it: summarizer, paraphrase, rewrite, LLM pass, post-processing
