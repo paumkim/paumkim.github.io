@@ -2209,6 +2209,21 @@
       "submittedAt": "2026-12-17T00:47:02Z",
       "mergedAt": "2026-12-17T00:50:02Z",
       "mergedInto": "dev"
+    },
+    "footer-qr-align": {
+      "agent": "opencode",
+      "paths": "src/shared/styles/global.css",
+      "branch": "wt/footer-qr-align",
+      "worktree": "worktree/wt-footer-qr-align",
+      "status": "done",
+      "createdAt": "2026-12-17T01:02:35Z",
+      "activityAt": "2026-12-17T01:03:20Z",
+      "activity": "submitted footer-qr-align — awaiting merge",
+      "session": "ses_d7eb98960ffeEWkS7HU0x0vx2H",
+      "sessionAt": "2026-12-17T01:02:35Z",
+      "submittedAt": "2026-12-17T01:03:20Z",
+      "mergedAt": "2026-12-17T01:03:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
