@@ -171,6 +171,6 @@ Do NOT call it: CI, preflight, typecheck (preflight is the merge-risk warning, t
 Canonical: Work visibility
 Do NOT call it: secret flag, published/hidden, draft (that is a Note's unpublished state)
 
-### The bottom edge of the page content, where the fixed Prompt bar docks; content passes under it and is painted out
+### The bottom edge of the page content, where the fixed Prompt bar docks; the band hugs the bar and paints out whatever passes under it
 Canonical: Content dock
 Do NOT call it: footer mask, scroll scrim, bottom fade overlay, prompt bar background

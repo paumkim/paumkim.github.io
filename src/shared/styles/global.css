@@ -35,8 +35,14 @@ html {
   scroll-padding-bottom: 8rem;
   /* One named edge for the content dock: the page content ends here, and
      the Prompt bar and footer sit below it. Both the clearance and the
-     content fade read this value, so they cannot drift apart. */
+     content fade read this value, so they cannot drift apart. The Prompt
+     bar re-measures the band as --prompt-dock so an idle bar leaves more of
+     the page readable; the token below is the no-JS fallback. */
   --content-dock: 8rem;
+  /* How much of the band's top edge is a fade instead of solid paper: the
+     band is fully opaque by the time it reaches the Prompt bar, so no
+     half-faded text ever sits beside an open transcript. */
+  --content-dock-feather: 1rem;
 }
 
 body {
@@ -83,9 +89,10 @@ a:hover {
   padding-bottom: 8rem;
 }
 
-/* Nothing should read "through" the dock. Below the content dock the page
-   has already ended: the footer is a signature, the Prompt bar is the only
-   thing there that expects to be read. */
+/* Nothing should read "through" the dock. Above the dock the page is live;
+   below it the page has ended: the Prompt bar is the only thing there that
+   expects to be read. The band hugs the bar (--prompt-dock, measured by the
+   bar's script) and falls back to one fixed edge without JavaScript. */
 body::after {
   content: "";
   position: fixed;
@@ -93,15 +100,19 @@ body::after {
   bottom: 0;
   left: 0;
   z-index: 15;
-  height: var(--content-dock);
+  height: var(--prompt-dock, var(--content-dock));
   /* Older engines lack color-mix and drop the gradient: a solid paper band
      is the honest fallback, the same hard cut the dock means. */
   background: var(--paper);
+  /* The ramp is measured in pixels, not percentages: the band's height
+     changes with the conversation, and a percentage stop would put the
+     opaque edge far below the bar and let text show through the middle. */
   background: linear-gradient(
     to bottom,
     transparent 0,
-    color-mix(in srgb, var(--paper) 60%, transparent) 20%,
-    var(--paper) 42%
+    color-mix(in srgb, var(--paper) 55%, transparent)
+      calc(var(--content-dock-feather) / 2),
+    var(--paper) var(--content-dock-feather)
   );
   pointer-events: none;
 }
