@@ -498,12 +498,16 @@ export function generateKnowledge(input: {
   links.push(
     { names: ['github', 'code', 'repositories', 'repos', 'profile'], label: 'GitHub', url: GITHUB },
     { names: ['email', 'mail', 'contact', 'reach you'], label: 'Email', url: `mailto:${EMAIL}`, note: EMAIL },
+    { names: ['x', 'twitter', 'x profile'], label: 'X', url: 'https://x.com/kim_pau86116' },
+    { names: ['youtube', 'youtube channel', 'video', 'videos'], label: 'YouTube', url: 'https://www.youtube.com/@paukim_ssh' },
     { names: ['home page', 'home', 'homepage', 'front page'], label: 'Home', url: '/' },
     { names: ['about page', 'about', 'bio'], label: 'About', url: '/about/' },
     { names: ['faq', 'questions', 'answers'], label: 'FAQ', url: '/faq/' },
     { names: ['work page', 'work', 'projects', 'portfolio'], label: 'Work', url: '/work/' },
     { names: ['notes page', 'notes', 'learnings', 'ideas'], label: 'Notes', url: '/notes/' },
-    { names: ['agents page', 'agents', 'for agents'], label: 'For agents', url: '/agents/' },
+    // "agent link" and "agent view link" are how the page is named in the
+    // layout's page index, so both phrasings must reach it.
+    { names: ['agents page', 'agents', 'agent', 'agent view', 'agent view link', 'for agents'], label: 'For agents', url: '/agents/' },
     { names: ['privacy page', 'privacy', 'privacy policy', 'policies'], label: 'Privacy & policies', url: '/privacy/' },
   );
 

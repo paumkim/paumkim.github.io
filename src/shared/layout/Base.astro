@@ -42,7 +42,9 @@ const pageItems = [
   { label: 'Email', text: 'paukim.portfolio@gmail.com', href: 'mailto:paukim.portfolio@gmail.com', keywords: ['email', 'contact', 'mail'] },
   { label: 'Privacy & policies', text: 'Privacy and policies', href: href('/privacy/'), keywords: ['privacy', 'policy', 'cookies'] },
   ...(script?.lines ?? []).map((line) => ({
-    label: line.keywords[0] ?? line.id,
+    // FAQ lines are named by the question they answer; record facts read as
+    // their field name ("lives in", "born in"), not as a keyword pile.
+    label: line.origin === 'faq' ? (line.keywords[0] ?? line.id) : line.id.replace(/-/g, ' '),
     text: line.age ? `Born ${line.text} (age shown on page)` : line.text,
     keywords: line.keywords,
   })),

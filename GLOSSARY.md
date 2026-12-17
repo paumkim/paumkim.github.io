@@ -183,6 +183,9 @@ Do NOT call it: summarizer, paraphrase, rewrite, LLM pass, post-processing
 Canonical: Reply voice
 Do NOT call it: persona, tone of voice, prompt engineering, copy deck
 
-### The state-action-reward-next_state cycle that chooses a reply by policy from conversation experience
+### The state-action-reward-next_state cycle that ranks the grounded answers a prompt admits, by policy from conversation experience
 Canonical: Agent loop
 Do NOT call it: MDP code, RL engine, chat bot loop
+### The loop action recorded with a stored reply ("script", "here", "link", "answer")
+Canonical: Turn action
+Do NOT call it: label, tag, metadata

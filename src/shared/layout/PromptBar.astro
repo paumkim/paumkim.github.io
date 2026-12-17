@@ -536,7 +536,7 @@ const links = generated.links as PromptLink[];
         turn,
       });
       if (result.fallback) {
-        addEntry({ role: 'fallback', text: result.text, turn });
+        addEntry({ role: 'fallback', text: result.text, turn, action: result.action });
         const mail =
           `mailto:${email}` +
           `?subject=${encodeURIComponent(`Prompt: ${prompt.split('\n')[0].slice(0, 60)}`)}` +
@@ -555,7 +555,7 @@ const links = generated.links as PromptLink[];
         form.removeAttribute('data-active');
         setStatus('cleared the conversation');
       } else {
-        addEntry({ role: 'reply', text: result.text, turn });
+        addEntry({ role: 'reply', text: result.text, turn, action: result.action });
         // A tool request is applied through the header toggle, which already
         // owns the fade, the storage, and the aria state: one code path,
         // so a prompt switch and a click switch cannot drift apart.

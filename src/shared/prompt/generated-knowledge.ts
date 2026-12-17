@@ -438,6 +438,25 @@ export const generated: GeneratedKnowledge = {
     },
     {
       "names": [
+        "x",
+        "twitter",
+        "x profile"
+      ],
+      "label": "X",
+      "url": "https://x.com/kim_pau86116"
+    },
+    {
+      "names": [
+        "youtube",
+        "youtube channel",
+        "video",
+        "videos"
+      ],
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@paukim_ssh"
+    },
+    {
+      "names": [
         "home page",
         "home",
         "homepage",
@@ -488,6 +507,9 @@ export const generated: GeneratedKnowledge = {
       "names": [
         "agents page",
         "agents",
+        "agent",
+        "agent view",
+        "agent view link",
         "for agents"
       ],
       "label": "For agents",

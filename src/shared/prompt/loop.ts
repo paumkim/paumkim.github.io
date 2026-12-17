@@ -150,6 +150,10 @@ function sharesTopic(a: string, b: string): boolean {
 export function inferAction(turn: Turn, index: number, turns: Turn[]): ActionKind {
   const prompt = turn.prompt;
   const reply = turn.reply;
+  // A turn that recorded the action it took is the best evidence there is;
+  // shape guessing is only for transcripts written before actions were
+  // stored (and for imported ones).
+  if (turn.action && turn.action in PRIOR) return turn.action as ActionKind;
   if (isRecall(prompt) && /\b(asked|things|first thing)\b/i.test(reply)) return 'recall';
   if (isRepeat(prompt) && /^You asked:/i.test(reply)) return 'repeat';
   if (/^Here it is:/i.test(reply) || /^I do not have a link/i.test(reply)) return 'link';
@@ -198,7 +202,10 @@ export function inferReward(previous: Turn, currentPrompt: string): RewardSignal
     if (previous.fallback) {
       return { value: -1, reason: 'user rephrased after a fallback (answer missed)' };
     }
-    return { value: 1, reason: 'user stayed on topic (answer was relevant)' };
+    // A different question that reuses a word is a new ask, not a verdict on
+    // the last answer. Only an explicit follow-up ("tell me more") or
+    // satisfaction ("thanks") proves the answer landed.
+    return { value: 0, reason: 'user stayed on topic but asked something new' };
   }
 
   // New topic after a good answer is neutral-positive: the answer was enough.
