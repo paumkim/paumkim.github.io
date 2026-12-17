@@ -2252,6 +2252,21 @@
       "submittedAt": "2026-12-17T04:58:27Z",
       "mergedAt": "2026-12-17T04:58:36Z",
       "mergedInto": "dev"
+    },
+    "prompt-dock-hug-src-shared-layout-dock-ts-src-shared-styles-global-css-tests-glossary-md": {
+      "agent": "build-primary",
+      "paths": "src/shared/layout/PromptBar.astro,GLOSSARY.md,src/shared/layout/dock.ts,src/shared/styles/global.css,tests/content-dock.test.ts,tests/prompt-dock.test.ts",
+      "branch": "wt/prompt-dock-hug-src-shared-layout-dock-ts-src-shared-styles-global-css-tests-glossary-md",
+      "worktree": "worktree/wt-prompt-dock-hug-src-shared-layout-dock-ts-src-shared-styles-global-css-tests-glossary-md",
+      "status": "done",
+      "createdAt": "2026-12-17T05:05:06Z",
+      "activityAt": "2026-12-17T05:16:36Z",
+      "activity": "submitted prompt-dock-hug-src-shared-layout-dock-ts-src-shared-styles-global-css-tests-glossary-md — awaiting merge",
+      "session": "ses_d7db1bd93ffeePCdvl0jLKxBeF",
+      "sessionAt": "2026-12-17T05:05:07Z",
+      "submittedAt": "2026-12-17T05:16:36Z",
+      "mergedAt": "2026-12-17T05:18:37Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
