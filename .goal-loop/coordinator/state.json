@@ -2452,6 +2452,21 @@
       "submittedAt": "2026-12-17T14:41:11Z",
       "mergedAt": "2026-12-17T14:41:21Z",
       "mergedInto": "dev"
+    },
+    "prompt-loop-audit": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md,GLOSSARY.md,src/shared/layout/PromptBar.astro",
+      "branch": "wt/prompt-loop-audit",
+      "worktree": "worktree/wt-prompt-loop-audit",
+      "status": "done",
+      "createdAt": "2026-12-17T18:37:02Z",
+      "activityAt": "2026-12-17T18:42:12Z",
+      "activity": "submitted prompt-loop-audit — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-17T18:37:02Z",
+      "submittedAt": "2026-12-17T18:42:12Z",
+      "mergedAt": "2026-12-17T18:42:40Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
