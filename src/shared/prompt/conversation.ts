@@ -33,7 +33,7 @@ import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, joinParts, smallTalk } from './compose.ts';
 import { assembleReply } from './procedural.ts';
 import { contentWords, questionParts } from './shape.ts';
-import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
+import { findOnPage, hereAnswer, isHereQuestion, isTimeQuestion, mentionsPage, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
 import { exactScriptLine, matchScript, recite, type PageScript } from './page-script.ts';
 import {
@@ -270,6 +270,7 @@ function decide(
             turns,
             options.links ?? [],
             options.topics ?? [],
+            options.page,
           );
           if (link) {
             const first = !href;
@@ -532,6 +533,7 @@ function decide(
       turns,
       options.links ?? [],
       options.topics ?? [],
+      options.page,
     );
     if (link) {
       record('Found a link', `${link.label} · ${link.url}`);
@@ -552,11 +554,40 @@ function decide(
       !named.fallback &&
       ((named.match?.phrase ?? false) || (named.match?.score ?? 0) >= confidenceBar);
     if (!answered) {
-      return {
-        fallback: true,
-        action: 'fallback',
-        text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
-      };
+      if (!(options.page && mentionsPage(text))) {
+        return {
+          fallback: true,
+          action: 'fallback',
+          text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
+        };
+      }
+      record('Looked for a link', 'none matched; trying page search');
+    }
+  }
+
+  // A page-scoped question ("is there a YouTube link on this page?"): search
+  // the page index so the assistant knows what is on the current page.
+  if (options.page && mentionsPage(text) && !isHereQuestion(text)) {
+    const found = findOnPage(text, options.page);
+    if (found.length > 0) {
+      const best = found[0];
+      const detail = best.text && best.text !== best.label ? ` — ${best.text}` : '';
+      record('Searched this page', `${found.length} match(es): ${found.map((item) => item.label).join(', ')}`);
+      if (best.href) {
+        return {
+          fallback: false,
+          action: 'link',
+          href: best.href,
+          text: `On this page: ${best.label}${detail}.`,
+        };
+      }
+      return { fallback: false, action: 'here', text: `On this page: ${best.label}${detail}.` };
+    }
+    const links = (options.page.items ?? []).filter((item) => item.href);
+    if (links.length > 0) {
+      record('Listed this page', `${links.length} links`);
+      const list = links.slice(0, 8).map((item) => item.label).join(', ');
+      return { fallback: false, action: 'here', text: `On this page (${options.page.title}): ${list}.` };
     }
   }
 
@@ -579,6 +610,19 @@ function decide(
     // A part already answered something the whole prompt could not: keep it
     // rather than falling through to the generic fallback.
     if (single) return answerSingle(single);
+    // Page index keyword shortcut: find a named thing on the current page.
+    if (options.page) {
+      const found = findOnPage(text, options.page);
+      if (found.length > 0) {
+        const best = found[0];
+        const detail = best.text && best.text !== best.label ? ` — ${best.text}` : '';
+        record('Found on this page', best.label);
+        if (best.href) {
+          return { fallback: false, action: 'link', href: best.href, text: `On this page: ${best.label}${detail}.` };
+        }
+        return { fallback: false, action: 'here', text: `On this page: ${best.label}${detail}.` };
+      }
+    }
     const last = lastTurn(turns);
     const repeated = Boolean(
       last && last.fallback && normalize(last.prompt) === normalize(text),
@@ -684,20 +728,34 @@ function decide(
  * a named request that finds no link may still be a question the site
  * content answers, while a bare one keeps the honest missing-link reply.
  */
+function pageLinks(page?: PageContext): PromptLink[] {
+  return (page?.items ?? [])
+    .filter((item) => item.href)
+    .map((item) => ({
+      names: [item.label.toLowerCase(), ...(item.keywords ?? []).map((k) => k.toLowerCase())],
+      label: item.label,
+      url: item.href as string,
+      note: item.text || undefined,
+    }));
+}
+
 function resolveLink(
   text: string,
   turns: Turn[],
   links: PromptLink[],
   topics: { words: string[] }[],
+  page?: PageContext,
 ): { link: PromptLink | null; bare: boolean } {
+  const pageExtra = pageLinks(page);
+  const all = pageExtra.length > 0 ? [...links, ...pageExtra] : links;
   const lastPrompt = lastTurn(turns)?.prompt ?? '';
   const bare = contentWords(text).every((word) =>
     ['link', 'links', 'url', 'href'].includes(word),
   );
-  let link = bare ? findLink(text, links, lastPrompt) : findLink(text, links);
+  let link = bare ? findLink(text, all, lastPrompt) : findLink(text, all);
   if (!link && bare && turns.length > 1) {
     const earlier = recentTopicPrompt(turns.slice(0, -1), topics);
-    if (earlier) link = findLink(text, links, earlier);
+    if (earlier) link = findLink(text, all, earlier);
   }
   return { link, bare };
 }

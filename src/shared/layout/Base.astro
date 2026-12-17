@@ -30,6 +30,24 @@ const isFaq = path.includes('/faq');
 const isAgents = path.includes('/agents');
 const isNotes = path.includes('/notes');
 
+const pageItems = [
+  { label: 'Work', text: 'Projects and case studies', href: href('/work/'), keywords: ['projects', 'work', 'portfolio'] },
+  { label: 'Notes', text: 'Short practical notes and learnings', href: href('/notes/'), keywords: ['notes', 'blog', 'learnings'] },
+  { label: 'About', text: 'About Pau Kim and personal record', href: href('/about/'), keywords: ['about', 'bio', 'record'] },
+  { label: 'FAQ', text: 'Common questions and answers', href: href('/faq/'), keywords: ['faq', 'questions', 'answers'] },
+  { label: 'Agent view', text: 'Structured profile for agents', href: href('/agents/'), keywords: ['agent', 'agents', 'agent view', 'for agents'] },
+  { label: 'GitHub', text: 'GitHub profile (paumkim)', href: 'https://github.com/paumkim', keywords: ['github', 'code', 'repos', 'profile'] },
+  { label: 'X', text: 'X profile', href: 'https://x.com/kim_pau86116', keywords: ['x', 'twitter'] },
+  { label: 'YouTube', text: 'YouTube channel (@paukim_ssh)', href: 'https://www.youtube.com/@paukim_ssh', keywords: ['youtube', 'video', 'channel'] },
+  { label: 'Email', text: 'paukim.portfolio@gmail.com', href: 'mailto:paukim.portfolio@gmail.com', keywords: ['email', 'contact', 'mail'] },
+  { label: 'Privacy & policies', text: 'Privacy and policies', href: href('/privacy/'), keywords: ['privacy', 'policy', 'cookies'] },
+  ...(script?.lines ?? []).map((line) => ({
+    label: line.keywords[0] ?? line.id,
+    text: line.age ? `Born ${line.text} (age shown on page)` : line.text,
+    keywords: line.keywords,
+  })),
+];
+
 // One graph per page: who this is, what the site is, and what can be done
 // here, so agentic search tools extract the profile without guessing.
 const structuredData = {
@@ -186,7 +204,7 @@ const structuredData = {
       </main>
 
       <footer>
-        <PromptBar page={{ path, title, description }} script={script} />
+        <PromptBar page={{ path, title, description, items: pageItems }} script={script} />
         <div class="footer-meta">
           <div class="footer-meta-text">
             <p class="footer-links">
