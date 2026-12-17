@@ -178,3 +178,7 @@ Do NOT call it: footer mask, scroll scrim, bottom fade overlay, prompt bar backg
 ### The pass that shapes a reply into one answer: a repeated sentence is said once, a sentence that only restates an earlier one is dropped, the rest stay in order
 Canonical: Reply synthesis
 Do NOT call it: summarizer, paraphrase, rewrite, LLM pass, post-processing
+
+### The wording around a fact: the opener that continues the conversation, the lead-in for a supporting sentence, and the line that admits a thin match
+Canonical: Reply voice
+Do NOT call it: persona, tone of voice, prompt engineering, copy deck

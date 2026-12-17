@@ -585,6 +585,11 @@ function decide(
   if (assembled && assembled.moves.length > 1) {
     record('Assembled the reply', assembled.moves.join(' → '));
   }
+  // A picked decoration the palette refused is a decision too: the reply went
+  // out as the plain fact, and the Trace says so instead of implying a frame.
+  if (assembled?.rejected) {
+    record('Kept the plain fact', 'the picked wording left the palette');
+  }
   const body = assembled?.text ?? result.text;
 
   const topic = projectMatch(text, options.topics ?? []);
