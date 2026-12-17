@@ -183,7 +183,7 @@ export const generated: GeneratedKnowledge = {
         "policies"
       ],
       "replies": [
-        "This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. My inbox, for replies."
+        "This site is a few static pages, served from Cloudflare Workers with GitHub Pages as the fallback. It does not try to collect you."
       ]
     },
     {
@@ -235,7 +235,7 @@ export const generated: GeneratedKnowledge = {
         "stored"
       ],
       "replies": [
-        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: The site is hosted on Cloudflare Workers, with GitHub Pages as the fallback. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage."
+        "Nothing by me: no cookies, no analytics, no ads, no trackers, no fingerprinting, and no third-party scripts or fonts. Hosting: The site is hosted on Cloudflare Workers, with GitHub Pages as the fallback. Theme choice: The light/dark toggle stores one value, light or dark, in your browser's local storage. It stays on your device, is never sent anywhere, and clearing site data removes it."
       ]
     },
     {
@@ -260,7 +260,7 @@ export const generated: GeneratedKnowledge = {
         "omission"
       ],
       "replies": [
-        "My inbox, for replies. Nothing else. The theme value lives only in the reader's browser."
+        "My inbox, for replies. I answer personally. Nothing else. There is no visitor database on my side to export, sell, or lose. The theme value lives only in the reader's browser."
       ]
     },
     {
@@ -339,7 +339,7 @@ export const generated: GeneratedKnowledge = {
         "changed"
       ],
       "replies": [
-        "Every claim about work has evidence behind it: a repository, a page on this site, or a test. Numbers, such as hosting limits, are checked against the source and linked where they are quoted. Project summaries come from the same content as the project pages, so the row and the page cannot drift apart silently."
+        "Every claim about work has evidence behind it: a repository, a page on this site, or a test. No invented metrics, clients, or benchmarks. Numbers, such as hosting limits, are checked against the source and linked where they are quoted. Project summaries come from the same content as the project pages, so the row and the page cannot drift apart silently."
       ]
     },
     {

@@ -108,6 +108,54 @@ export function firstSentence(text: string, limit = 260): string {
   return `${sentence.slice(0, limit).replace(/\s+\S*$/, '')}…`;
 }
 
+/**
+ * Split prose into sentences. A period inside a token (an email, a URL, a file
+ * name) belongs to the word, not the sentence, so those tokens are masked
+ * before the split and put back after it.
+ */
+function splitSentences(text: string): string[] {
+  const masked: string[] = [];
+  const guard = text.replace(
+    /\S+@\S+|https?:\/\/\S+|\b[\w-]+(?:\.[\w-]+)+\b/gu,
+    (token) => `\u0001${masked.push(token) - 1}\u0001`,
+  );
+  return guard
+    .split(/(?<=[.!?])\s+/)
+    .map((part) =>
+      part
+        .replace(/\u0001(\d+)\u0001/g, (_, index: string) => masked[Number(index)] ?? '')
+        .trim(),
+    )
+    .filter(Boolean);
+}
+
+/**
+ * The first one or two sentences of a paragraph, cleaned of markdown. A
+ * source's first sentence can be a bare subject ("This site is a few static
+ * pages") whose point is the sentence after it ("It does not try to collect
+ * you"), so a fact carries its follower instead of ending on a half thought.
+ */
+export function firstSentences(text: string, limit = 400, count = 2): string {
+  const flat = text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`>#]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!flat) return '';
+  // Whole sentences only: a fact cut mid-sentence reads as a fragment. When
+  // not even the first one fits, it is clipped and marked.
+  const found = splitSentences(flat);
+  const chosen: string[] = [];
+  for (const sentence of found.slice(0, count)) {
+    const next = [...chosen, sentence].join(' ');
+    if (next.length > limit && chosen.length > 0) break;
+    chosen.push(sentence);
+  }
+  const joined = chosen.join(' ');
+  if (joined.length <= limit) return joined;
+  return `${joined.slice(0, limit).replace(/\s+\S*$/, '')}…`;
+}
+
 /** The first paragraph under a heading, as one sentence. */
 export function sectionSummary(source: string, heading: string, limit = 260): string {
   const text = sections(source).get(heading.toLowerCase());
@@ -220,8 +268,8 @@ export function privacyIntents(
       .filter(Boolean)
       .map((line) => {
         const bold = line.match(/^-\s+\*\*([^*]+)\*\*\s*(.*)$/);
-        if (bold) return `${bold[1].replace(/[.:]+$/, '')}: ${firstSentence(bold[2], 220)}`;
-        return firstSentence(line.replace(/^-\s+/, ''), 220);
+        if (bold) return `${bold[1].replace(/[.:]+$/, '')}: ${firstSentences(bold[2], 260)}`;
+        return firstSentences(line.replace(/^-\s+/, ''), 260);
       })
       .filter(Boolean);
     const reply = sentences.slice(0, 3).join(' ');
@@ -281,7 +329,9 @@ export function privacyIntents(
     // The page's name and the reader's words for it; the page's own prose
     // supplies the rest of the keywords.
     keywords: ['privacy', 'privacy policy', 'policies'],
-    replies: [[firstSentence(body(source), 400), ...facts.slice(0, 2)].join(' ')],
+    // The page's own opening is the summary; it already says what the first
+    // sections say, so a reply built from both would repeat itself.
+    replies: [firstSentences(body(source), 400)],
   });
 
   return intents;

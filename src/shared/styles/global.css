@@ -106,13 +106,15 @@ body::after {
   background: var(--paper);
   /* The ramp is measured in pixels, not percentages: the band's height
      changes with the conversation, and a percentage stop would put the
-     opaque edge far below the bar and let text show through the middle. */
+     opaque edge far below the bar and let text show through the middle. The
+     bar sets the ramp to 0 while a transcript floats above it, so the soft
+     edge never lands on the transcript's own border. */
   background: linear-gradient(
     to bottom,
     transparent 0,
     color-mix(in srgb, var(--paper) 55%, transparent)
-      calc(var(--content-dock-feather) / 2),
-    var(--paper) var(--content-dock-feather)
+      calc(var(--prompt-dock-feather, var(--content-dock-feather)) / 2),
+    var(--paper) var(--prompt-dock-feather, var(--content-dock-feather))
   );
   pointer-events: none;
 }

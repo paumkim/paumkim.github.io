@@ -30,7 +30,7 @@ import {
   repeatAnswer,
 } from './memory.ts';
 import { findLink, type PromptLink } from './links.ts';
-import { composeReply, fallbackReply, smallTalk } from './compose.ts';
+import { composeReply, fallbackReply, joinParts, smallTalk } from './compose.ts';
 import { assembleReply } from './procedural.ts';
 import { contentWords, questionParts } from './shape.ts';
 import { hereAnswer, isHereQuestion, isTimeQuestion, timeAnswer, type PageContext } from './here.ts';
@@ -276,13 +276,16 @@ function decide(
         `${distinct.length} of ${parts.length}: ${distinct.map((entry) => entry.id).join(', ')}`,
       );
       // Each part is a complete answer; a calculator line has no closing
-      // period, so finish every part before joining them into one reply.
+      // period, so finish every part before joining them into one reply. Two
+      // parts can land on the same page and say the same thing, so the join
+      // is a synthesis: a repeated sentence is said once, and what is left
+      // reads as one answer instead of a list of fragments.
       const finished = distinct.map((entry) =>
         /[.?!]$/.test(entry.text.trim()) ? entry.text.trim() : `${entry.text.trim()}.`,
       );
       return {
         fallback: false,
-        text: compose(finished.join(' ')),
+        text: compose(joinParts(finished)),
         ...(tool ? { tool } : {}),
         ...(href ? { href } : {}),
       };
