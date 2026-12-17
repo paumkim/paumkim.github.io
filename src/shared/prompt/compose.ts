@@ -14,6 +14,7 @@
 import { normalize } from './memory.ts';
 import { contentPhrase, contentWords } from './shape.ts';
 import { sentences, synthesize } from './synthesize.ts';
+import { HEDGE } from './voice.ts';
 
 export interface ComposeContext {
   /** The prompt this reply answers, so a fallback can name what it missed. */
@@ -28,9 +29,6 @@ export interface ComposeContext {
   topics?: string[];
   email?: string;
 }
-
-/** Appended to a thin match: the answer stands, but the door stays open. */
-const HEDGE = ' If that missed, name a project or ask what I have built.';
 
 const GREETING = /^(?:hi|hello|hey|yo|hola|good (?:morning|afternoon|evening))\b/;
 

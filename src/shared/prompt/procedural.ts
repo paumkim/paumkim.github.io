@@ -16,6 +16,7 @@
  */
 
 import { lastTurn, normalize } from './memory.ts';
+import { CONNECTIVES, FRAMES, VOICE_TEMPLATES } from './voice.ts';
 import type { Turn } from './session.ts';
 
 export interface AssembleInput {
@@ -39,16 +40,12 @@ export interface Assembled {
   moves: string[];
   /** Words the assembled text used that the palette did not have. */
   gaps: string[];
+  /**
+   * True when the palette check dropped a decoration the seed had picked.
+   * False, not "did not happen", when the conversation gave no reason for one.
+   */
+  rejected: boolean;
 }
-
-/** Openers that continue the conversation instead of starting over. */
-const FRAMES = {
-  afterFallback: ['That one I can answer: ', 'This one I can: '],
-  sameSubject: ['More on that: ', 'On the same subject: '],
-};
-
-/** Lead-ins for a supporting sentence; the fact itself is kept verbatim. */
-const CONNECTIVES = ['Also: ', 'Beyond that: '];
 
 /** A supporting sentence must add at least this many words of its own. */
 const MIN_FRESH_WORDS = 3;
@@ -101,7 +98,7 @@ export function assembleReply(input: AssembleInput): Assembled {
   const seed = seedOf(input);
   const frame = frameFor(input, seed);
   const support = supportFor(input, seed);
-  const templates = [...FRAMES.afterFallback, ...FRAMES.sameSubject, ...CONNECTIVES];
+  const templates = VOICE_TEMPLATES;
   const text = `${frame ?? ''}${input.reply}${support ? ` ${support}` : ''}`;
 
   const palette = [
@@ -115,14 +112,14 @@ export function assembleReply(input: AssembleInput): Assembled {
   const gaps = groundingGaps(text, palette);
   if (gaps.length > 0) {
     // The placement check failed: keep the fact, drop the decoration.
-    return { text: input.reply, moves: ['fact'], gaps };
+    return { text: input.reply, moves: ['fact'], gaps, rejected: true };
   }
 
   const moves: string[] = [];
   if (frame) moves.push('frame');
   moves.push('fact');
   if (support) moves.push('support');
-  return { text, moves, gaps };
+  return { text, moves, gaps, rejected: false };
 }
 
 /** The seed: this prompt, this fact, and the prompts that came before. */
