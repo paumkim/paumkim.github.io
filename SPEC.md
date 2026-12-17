@@ -155,7 +155,13 @@ content is hidden. Adding an event is one JSON entry.
   mean reward, so a longer transcript can move the pick to another answer
   the same prompt admits, and the reply always comes from the pick the Trace
   names. A stored turn keeps the action it took, so a recited fact is learned
-  as a `script` instead of guessed as an `answer`, and the transcript keeps
+  as a `script` instead of guessed as an `answer`; a turn's topic is the
+  matched intent id rather than a raw prompt fragment, so rephrasing one
+  subject does not count as a new topic. The Trace records retrieval before it
+  scores the reply, the policy choice before it attaches a project page, and a
+  project page is stored as its own link entry, so it survives a reload with
+  the reply it belongs to. A transition's reward stays pending until the next
+  prompt scores it. The transcript keeps
   whole turns in a 240-entry window instead of freezing after ten. A reply the
   loop is not sure about is scored before it goes out: a fallback or a thin
   match is retried with a different grounded approach (the page index, then

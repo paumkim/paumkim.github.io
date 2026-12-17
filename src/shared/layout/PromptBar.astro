@@ -183,7 +183,9 @@ const links = generated.links as PromptLink[];
     let lastStatus = status.textContent?.trim() || 'session ready';
 
     const messageCount = () =>
-      entries.filter((entry) => entry.role !== 'mail' && entry.role !== 'trace').length;
+      entries.filter(
+        (entry) => entry.role !== 'mail' && entry.role !== 'trace' && entry.role !== 'link',
+      ).length;
 
     const setStatus = (text: string) => {
       lastStatus = text;
@@ -231,6 +233,12 @@ const links = generated.links as PromptLink[];
         mail.href = entry.href ?? `mailto:${email}`;
         mail.textContent = entry.text;
         return mail;
+      }
+
+      // An attached page link is stored as its own entry, so it survives a
+      // reload with the reply it belongs to.
+      if (entry.role === 'link') {
+        return renderLink(entry.href ?? entry.text, entry.text);
       }
 
       // The Trace block: a collapsed <details>, so the decisions are one
@@ -597,8 +605,11 @@ const links = generated.links as PromptLink[];
           }
         }
         if (result.href) {
-          keepInputAnchored(() => {
-            transcript.append(renderLink(result.href as string, result.href as string));
+          addEntry({
+            role: 'link',
+            text: result.href,
+            href: result.href,
+            turn,
           });
         }
         setStatus(

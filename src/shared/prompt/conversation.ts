@@ -33,6 +33,7 @@ import { findLink, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, joinParts, smallTalk } from './compose.ts';
 import { assembleReply } from './procedural.ts';
 import { contentWords, questionParts } from './shape.ts';
+import { topicResolver } from './topic.ts';
 import { findOnPage, hereAnswer, isHereQuestion, isTimeQuestion, mentionsPage, timeAnswer, type PageContext } from './here.ts';
 import { calcAnswer, explainText, isStepsRequest, stripStepsRequest } from './calc.ts';
 import { exactScriptLine, matchScript, recite, type PageScript } from './page-script.ts';
@@ -97,6 +98,12 @@ type Decision = Answer & {
    */
   alternatives?: Decision[];
   /**
+   * The project page this reply attaches, when it names a project. Recorded
+   * only after the policy has picked the action, so the Trace never claims an
+   * attachment the reply did not carry.
+   */
+  attach?: string;
+  /**
    * How sure the attempt is: 1 for a grounded fact, the page, a link, a tool;
    * the intent's own score for a content answer; 0 for a fallback. A reply
    * under the floor is retried with another grounded approach before it is
@@ -133,18 +140,24 @@ export function converse(
   record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
 
   // --- MDP agent-environment loop ---
-  // State s_t: observe the situation now.
-  const policy = evaluatePolicy(turns);
-  const state = observe(text, turns, policy);
+  // State s_t: observe the situation now. The topic is the canonical intent
+  // the site matched, not a raw prompt fragment, so rephrasing one subject
+  // does not count as a new topic on every ask.
+  const resolveTopic = topicResolver(options);
+  const policy = evaluatePolicy(turns, resolveTopic);
+  const state = observe(text, turns, policy, resolveTopic);
   record('Observed state s_t', stateLine(state));
 
   // Reward r_t: feedback from the environment (the user's latest turn)
   // for the action taken on the previous turn.
   const reward = rewardForLastTurn(turns, text);
   if (reward) {
-    record('Observed reward r_t', `${reward.value > 0 ? '+' : ''}${reward.value} (${reward.reason})`);
-    // Fold the latest reward into the policy so this decision learns from it now.
     const lastAction = state.lastAction ?? 'answer';
+    record(
+      'Observed reward r_t',
+      `${reward.value > 0 ? '+' : ''}${reward.value} (${reward.reason}) — for the previous action ${lastAction}`,
+    );
+    // Fold the latest reward into the policy so this decision learns from it now.
     const prev = policy.values[lastAction];
     const n = policy.counts[lastAction] ?? 0;
     policy.values[lastAction] = prev === undefined ? reward.value : (prev * n + reward.value) / (n + 1);
@@ -174,6 +187,9 @@ export function converse(
   // attempt wins. A sure reply skips the retry entirely.
   let result = direct;
   const directConfidence = confidenceOf(direct);
+  // The decision steps (what was checked and what matched) happen before the
+  // reply is scored: retrieval cannot be evaluated before it runs.
+  steps.push(...directSteps);
   if (directConfidence < CONFIDENCE_FLOOR) {
     const retry = retryDecision(text, turns, options, confidenceBar);
     if (retry && retry.confidence > directConfidence) {
@@ -183,10 +199,7 @@ export function converse(
       result = retry.decision;
     } else {
       record('Scored the reply', `${directConfidence.toFixed(2)} (below the floor; no better grounded approach)`);
-      steps.push(...directSteps);
     }
-  } else {
-    steps.push(...directSteps);
   }
   // The decision script says what *can* answer this prompt, and in which
   // order it would answer by default. The policy then ranks that grounded
@@ -211,14 +224,22 @@ export function converse(
     record('Ranked the grounded options', viable.join(' → '));
   }
 
-  // Next state s_{t+1}: the situation after the action.
+  // The attachment is part of acting on the chosen reply, so it is recorded
+  // after the policy picked the action and only when the picked reply has it.
+  if (picked.attach && picked.href === picked.attach) {
+    record('Attached the project page', picked.attach);
+  }
+
+  // Next state s_{t+1}: the situation after the action. The reward for this
+  // transition is not known yet: the next prompt scores it (r_{t+1}), so the
+  // trace never logs the previous turn's reward as this action's return.
   const nextTopics = state.topicsSeen.length;
   record(
     'Transition s_t, a_t -> s_{t+1}',
-    `t=${state.t} action=${action} reward=${reward ? reward.value : 'n/a'} topics=${nextTopics} experience=${policy.experience}`,
+    `t=${state.t} action=${action} reward=pending topics=${nextTopics} experience=${policy.experience}`,
   );
 
-  const { alternatives: _ranked, ...chosen } = picked;
+  const { alternatives: _ranked, attach: _attached, ...chosen } = picked;
   return { ...chosen, steps, text: picked.text, action };
 }
 
@@ -894,8 +915,7 @@ function decide(
   if (topic) {
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
-      record('Attached the project page', page.url);
-      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident), href: page.url };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident), href: page.url, attach: page.url };
     }
   }
   return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident) };

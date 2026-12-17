@@ -13,8 +13,9 @@
  * module owns state, reward, policy, and the choice among actions.
  */
 
-import { contentPhrase, contentWords } from './shape.ts';
+import { contentWords } from './shape.ts';
 import { isFollowUp, isRecall, isRepeat, isLinkRequest, normalize } from './memory.ts';
+import { fallbackTopic, type TopicResolver } from './topic.ts';
 import type { Turn } from './session.ts';
 
 /** The actions the assistant can take. One is chosen per prompt. */
@@ -117,16 +118,6 @@ const POSITIVE =
 const NEGATIVE =
   /\b(?:no|nope|wrong|not that|not what i|didn t|dont|do not|never ?mind|stop|useless|bad)\b/;
 
-function topicOf(text: string): string {
-  const phrase = contentPhrase(text);
-  if (phrase) return phrase;
-  const words = contentWords(text);
-  if (words.length > 0) return words.slice(0, 4).join(' ');
-  // Fall back to raw normalized words so short prompts still name a topic.
-  const raw = normalize(text).split(' ').filter((word) => word.length > 1);
-  return raw.slice(0, 4).join(' ');
-}
-
 function wordsOf(text: string): string[] {
   return normalize(text).split(' ').filter(Boolean);
 }
@@ -222,6 +213,7 @@ export function observe(
   prompt: string,
   turns: Turn[],
   policy: Policy,
+  resolveTopic: TopicResolver = fallbackTopic,
 ): State {
   const last = turns[turns.length - 1];
   // One normalization per distinct prompt: a transcript that repeats a
@@ -230,7 +222,7 @@ export function observe(
   const topicCached = (text: string): string => {
     const hit = topics.get(text);
     if (hit !== undefined) return hit;
-    const topic = topicOf(text);
+    const topic = resolveTopic(text);
     topics.set(text, topic);
     return topic;
   };
@@ -270,14 +262,17 @@ export function observe(
  * accumulate value estimates. The longer the transcript, the richer the
  * policy.
  */
-export function evaluatePolicy(turns: Turn[]): Policy {
+export function evaluatePolicy(
+  turns: Turn[],
+  resolveTopic: TopicResolver = fallbackTopic,
+): Policy {
   const transitions: Transition[] = [];
   const totals: Partial<Record<ActionKind, { sum: number; count: number }>> = {};
 
   // Each turn is analyzed once: its topic and action do not depend on the
   // prefix. Replaying the prefix per turn (and re-normalizing every prompt in
   // it) made a long transcript quadratic; this is one pass.
-  const topics = turns.map((turn) => topicOf(turn.prompt));
+  const topics = turns.map((turn) => resolveTopic(turn.prompt));
   const actions = turns.map((turn, index) => inferAction(turn, index, turns));
   const topicsSeen: string[] = [];
   const seen = new Set<string>();
@@ -344,14 +339,28 @@ function policyFromTotals(
  * experience. When there is no experience, the prior decides. As experience
  * grows, the learned value carries more weight.
  */
-export function scoreAction(action: ActionKind, state: State, policy: Policy): number {
+export function scoreAction(action: ActionKind, _state: State, policy: Policy): number {
+  return blendedValue(action, policy).score;
+}
+
+/** The prior, learned value, evidence, and blended policy value for one action. */
+function blendedValue(
+  action: ActionKind,
+  policy: Policy,
+): { prior: number; learned: number; count: number; weight: number; score: number } {
   const prior = PRIOR[action] ?? 0;
-  const learned = policy.values[action];
+  const learned = policy.values[action] ?? 0;
   const count = policy.counts[action] ?? 0;
-  if (learned === undefined || count === 0) return prior;
+  if (count === 0) return { prior, learned, count, weight: 0, score: prior };
   // Confidence in the learned value grows with evidence, capped.
   const weight = Math.min(0.8, count / (count + 2));
-  return prior * (1 - weight) + learned * weight;
+  return {
+    prior,
+    learned,
+    count,
+    weight,
+    score: prior * (1 - weight) + learned * weight,
+  };
 }
 
 /**
@@ -371,17 +380,16 @@ export function chooseAction(
   let best = viable[0];
   let bestScore = -Infinity;
   for (const action of viable) {
-    const score = scoreAction(action, state, policy);
+    const score = blendedValue(action, policy).score;
     if (score > bestScore) {
       bestScore = score;
       best = action;
     }
   }
-  const value = policy.values[best];
-  const count = policy.counts[best] ?? 0;
+  const detail = blendedValue(best, policy);
   const reason =
-    count > 0
-      ? `policy value ${bestScore.toFixed(2)} (${count} observed, learned ${value?.toFixed(2)})`
+    detail.count > 0
+      ? `policy value ${bestScore.toFixed(2)} (${detail.count} observed, learned ${detail.learned.toFixed(2)}, prior ${detail.prior.toFixed(2)}, weight ${detail.weight.toFixed(2)})`
       : `prior ${bestScore.toFixed(2)} (no experience for ${best} yet)`;
   return { action: best, reason, value: bestScore };
 }
@@ -402,7 +410,10 @@ export function policyLine(policy: Policy): string {
   const entries = (Object.entries(policy.values) as [ActionKind, number][])
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([action, value]) => `${action}:${value.toFixed(2)}`);
+    .map(([action]) => {
+      const detail = blendedValue(action, policy);
+      return `${action}:${detail.score.toFixed(2)} (prior ${detail.prior.toFixed(2)}, learned ${detail.learned.toFixed(2)}, weight ${detail.weight.toFixed(2)})`;
+    });
   return `${policy.experience} transitions, values {${entries.join(', ')}}`;
 }
 
