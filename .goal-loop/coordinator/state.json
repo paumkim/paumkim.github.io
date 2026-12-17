@@ -2282,6 +2282,21 @@
       "submittedAt": "2026-12-17T05:41:38Z",
       "mergedAt": "2026-12-17T05:42:13Z",
       "mergedInto": "dev"
+    },
+    "prompt-voice-layer": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/voice.ts,src/shared/prompt/procedural.ts,src/shared/prompt/compose.ts,src/shared/prompt/conversation.ts,tests/prompt-voice.test.ts,GLOSSARY.md",
+      "branch": "wt/prompt-voice-layer",
+      "worktree": "worktree/wt-prompt-voice-layer",
+      "status": "done",
+      "createdAt": "2026-12-17T05:43:10Z",
+      "activityAt": "2026-12-17T05:44:41Z",
+      "activity": "submitted prompt-voice-layer — awaiting merge",
+      "session": "ses_d7d7ef6e7ffegmCuE42CAWVgND",
+      "sessionAt": "2026-12-17T05:43:10Z",
+      "submittedAt": "2026-12-17T05:44:41Z",
+      "mergedAt": "2026-12-17T05:45:09Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
