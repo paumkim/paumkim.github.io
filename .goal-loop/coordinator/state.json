@@ -2437,6 +2437,21 @@
       "submittedAt": "2026-12-17T14:23:15Z",
       "mergedAt": "2026-12-17T14:23:24Z",
       "mergedInto": "dev"
+    },
+    "prompt-transcript-speed": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-transcript-speed",
+      "worktree": "worktree/wt-prompt-transcript-speed",
+      "status": "done",
+      "createdAt": "2026-12-17T14:36:36Z",
+      "activityAt": "2026-12-17T14:41:11Z",
+      "activity": "submitted prompt-transcript-speed — awaiting merge",
+      "session": "ses_d7bc523e4ffeRgc7jbUgk1eBs3",
+      "sessionAt": "2026-12-17T14:36:36Z",
+      "submittedAt": "2026-12-17T14:41:11Z",
+      "mergedAt": "2026-12-17T14:41:21Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
