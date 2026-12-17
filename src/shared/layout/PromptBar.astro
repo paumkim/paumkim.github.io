@@ -130,6 +130,7 @@ const links = generated.links as PromptLink[];
   import type { PageScript } from '../prompt/page-script';
   import type { Theme } from '../prompt/theme';
   import type { PlayEffect } from '../prompt/play';
+  import { dockHeight } from './dock';
   import { countLabel, stepLine } from '../prompt/trace';
   import {
     isFocusShortcut,
@@ -201,6 +202,7 @@ const links = generated.links as PromptLink[];
       );
       input.placeholder = next ? 'Continue the conversation…' : placeholder;
       resize();
+      syncDock();
       if (next) {
         const count = messageCount();
         status.textContent = `${count} ${count === 1 ? 'message' : 'messages'} held`;
@@ -295,6 +297,7 @@ const links = generated.links as PromptLink[];
       };
       if (scroll) keepInputAnchored(mutate);
       else mutate();
+      syncDock();
 
       if (persist) {
         entries = trimEntries([...entries, entry]);
@@ -307,6 +310,21 @@ const links = generated.links as PromptLink[];
     const resize = () => {
       input.style.height = 'auto';
       input.style.height = `${input.scrollHeight}px`;
+    };
+
+    // The dock band hugs the bar: while the bar is idle it reaches from the
+    // viewport bottom to just above the composer, so the page keeps almost
+    // all of its readable area. Once a conversation is open the band grows to
+    // the transcript's top edge, so text never shows through beside it. The
+    // bar owns the measurement, the CSS owns the paint: one custom property,
+    // read by body::after.
+    const syncDock = () => {
+      const edge =
+        collapsed || entries.length === 0
+          ? input.getBoundingClientRect().top
+          : form.getBoundingClientRect().top;
+      const height = dockHeight(edge, window.innerHeight);
+      document.documentElement.style.setProperty('--prompt-dock', `${height}px`);
     };
 
     const update = () => {
@@ -567,6 +585,15 @@ const links = generated.links as PromptLink[];
 
     resize();
     update();
+    syncDock();
+
+    // A resize or a font swap changes the bar's height; the band follows.
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncDock).observe(form);
+    } else {
+      window.addEventListener('resize', syncDock);
+    }
+    void document.fonts?.ready.then(syncDock);
   })();
 </script>
 
@@ -579,7 +606,7 @@ const links = generated.links as PromptLink[];
     position: fixed;
     left: 0;
     right: 0;
-    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
     z-index: 20;
     /* Own fixed measure, not the shell's: stays 44rem even when the
        desktop shell widens past it. */

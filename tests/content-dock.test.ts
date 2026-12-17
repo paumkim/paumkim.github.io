@@ -21,7 +21,9 @@ const dockBlock = css.match(/([^}\n]*\n)?[^{}]*body::after\s*\{[^}]*\}/)?.[0] ??
 
 test('the dock edge is one token, used by the sweep', () => {
   assert.match(css, /--content-dock:\s*[\d.]+rem/);
-  assert.match(dockBlock, /height:\s*var\(--content-dock\)/);
+  // The band reads the bar's measured edge and falls back to the standing
+  // token (no JavaScript), never to a hardcoded length.
+  assert.match(dockBlock, /height:\s*var\(--prompt-dock,\s*var\(--content-dock\)\)/);
 });
 
 test('the dock paints the page color, not a themed surface', () => {
