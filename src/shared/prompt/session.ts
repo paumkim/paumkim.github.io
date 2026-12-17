@@ -148,3 +148,30 @@ export function nextTurn(entries: PromptEntry[]): number {
   }
   return last + 1;
 }
+
+export interface TranscriptExportMeta {
+  exportedAt: string;
+  /** The page URL the transcript was exported from. */
+  url?: string;
+}
+
+export interface TranscriptExport {
+  exportedAt: string;
+  url?: string;
+  entryCount: number;
+  entries: PromptEntry[];
+}
+
+/** Format the full session transcript as JSON for download/review. */
+export function formatTranscriptExport(
+  entries: PromptEntry[],
+  meta: TranscriptExportMeta,
+): string {
+  const payload: TranscriptExport = {
+    exportedAt: meta.exportedAt,
+    ...(meta.url ? { url: meta.url } : {}),
+    entryCount: entries.length,
+    entries,
+  };
+  return JSON.stringify(payload, null, 2);
+}

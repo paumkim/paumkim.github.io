@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   MAX_ENTRIES,
   SESSION_KEY,
+  formatTranscriptExport,
   loadEntries,
   parseEntries,
   saveEntries,
@@ -105,4 +106,28 @@ test('a browser storage access that throws is no storage', () => {
   } finally {
     Reflect.deleteProperty(globalThis, 'sessionStorage');
   }
+});
+
+test('formats the full transcript as JSON for export', () => {
+  const entries = [
+    { role: 'prompt' as const, text: 'Who are you?', turn: 0 },
+    { role: 'trace' as const, text: 'Trace · 2 steps', steps: ['Read the prompt: 12 characters, 0 earlier turns', 'Matched the site content: intent "who"'], turn: 0 },
+    { role: 'reply' as const, text: 'I am Pau.', turn: 0 },
+  ];
+  const json = formatTranscriptExport(entries, {
+    exportedAt: '2026-12-17T00:00:00.000Z',
+    url: 'https://pau.foo/about',
+  });
+  const parsed = JSON.parse(json);
+  assert.equal(parsed.exportedAt, '2026-12-17T00:00:00.000Z');
+  assert.equal(parsed.url, 'https://pau.foo/about');
+  assert.equal(parsed.entryCount, 3);
+  assert.deepEqual(parsed.entries, entries);
+});
+
+test('export keeps an empty transcript honest', () => {
+  const parsed = JSON.parse(formatTranscriptExport([], { exportedAt: '2026-12-17T00:00:00.000Z' }));
+  assert.equal(parsed.entryCount, 0);
+  assert.deepEqual(parsed.entries, []);
+  assert.equal('url' in parsed, false);
 });

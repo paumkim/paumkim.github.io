@@ -143,6 +143,7 @@ const links = generated.links as PromptLink[];
   type GeneratedTopic = GeneratedKnowledge['topics'][number];
   import {
     MAX_ENTRIES,
+    formatTranscriptExport,
     loadEntries,
     nextTurn,
     saveEntries,
@@ -455,6 +456,34 @@ const links = generated.links as PromptLink[];
             });
             setStatus(copied ? 'copied the email address' : 'clipboard unavailable');
           })();
+        } else if (shortcut.name === 'export') {
+          const snapshot = [...entries];
+          addEntry({
+            role: 'trace',
+            text: countLabel(1),
+            steps: [`Prompt shortcut: ${prompt}`],
+            turn,
+          });
+          const json = formatTranscriptExport(snapshot, {
+            exportedAt: new Date().toISOString(),
+            url: window.location.href,
+          });
+          const stamp = new Date().toISOString().slice(0, 10);
+          const blob = new Blob([json], { type: 'application/json' });
+          const href = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = href;
+          link.download = `prompt-transcript-${stamp}.json`;
+          link.click();
+          URL.revokeObjectURL(href);
+          addEntry({
+            role: 'reply',
+            text: snapshot.length > 0
+              ? `Exported ${snapshot.length} transcript ${snapshot.length === 1 ? 'entry' : 'entries'} as JSON.`
+              : 'Exported an empty transcript as JSON.',
+            turn,
+          });
+          setStatus('exported the transcript');
         } else {
           addEntry({
             role: 'trace',
