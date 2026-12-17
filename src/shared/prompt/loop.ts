@@ -224,13 +224,28 @@ export function observe(
   policy: Policy,
 ): State {
   const last = turns[turns.length - 1];
+  // One normalization per distinct prompt: a transcript that repeats a
+  // question must not pay for it again, and a long paste is analyzed once.
+  const topics = new Map<string, string>();
+  const topicCached = (text: string): string => {
+    const hit = topics.get(text);
+    if (hit !== undefined) return hit;
+    const topic = topicOf(text);
+    topics.set(text, topic);
+    return topic;
+  };
   const topicsSeen: string[] = [];
-  for (const turn of turns) {
-    const topic = topicOf(turn.prompt);
-    if (topic && !topicsSeen.includes(topic)) topicsSeen.push(topic);
-  }
-  const currentTopic = topicOf(prompt);
-  if (currentTopic && !topicsSeen.includes(currentTopic)) topicsSeen.push(currentTopic);
+  const seen = new Set<string>();
+  const addTopic = (text: string): void => {
+    const topic = topicCached(text);
+    if (topic && !seen.has(topic)) {
+      seen.add(topic);
+      topicsSeen.push(topic);
+    }
+  };
+  for (const turn of turns) addTopic(turn.prompt);
+  const currentTopic = topicCached(prompt);
+  if (currentTopic && !seen.has(currentTopic)) topicsSeen.push(currentTopic);
 
   const totalReward = policy.transitions.reduce((sum, t) => sum + t.reward.value, 0);
   const rewardCount = policy.transitions.length;
@@ -242,7 +257,7 @@ export function observe(
     turnCount: turns.length,
     topicsSeen,
     lastAction: last ? inferAction(last, turns.length - 1, turns) : undefined,
-    lastTopic: last ? topicOf(last.prompt) : undefined,
+    lastTopic: last ? topicCached(last.prompt) : undefined,
     lastFallback: last?.fallback ?? false,
     averageReward: rewardCount > 0 ? totalReward / rewardCount : 0,
     rewardCount,
@@ -259,26 +274,52 @@ export function evaluatePolicy(turns: Turn[]): Policy {
   const transitions: Transition[] = [];
   const totals: Partial<Record<ActionKind, { sum: number; count: number }>> = {};
 
+  // Each turn is analyzed once: its topic and action do not depend on the
+  // prefix. Replaying the prefix per turn (and re-normalizing every prompt in
+  // it) made a long transcript quadratic; this is one pass.
+  const topics = turns.map((turn) => topicOf(turn.prompt));
+  const actions = turns.map((turn, index) => inferAction(turn, index, turns));
+  const topicsSeen: string[] = [];
+  const seen = new Set<string>();
+  let rewardSum = 0;
+
   for (let i = 0; i < turns.length; i += 1) {
     const turn = turns[i];
     const next = turns[i + 1];
-    const action = inferAction(turn, i, turns);
+    const topic = topics[i];
     // Reward is observed from the next prompt (the environment's response).
     // For the last turn there is no next prompt yet; it will be scored when
     // the next prompt arrives (see observe + current reward below).
     if (!next) continue;
 
     const reward = inferReward(turn, next.prompt);
-    // State at time i: replay up to i.
-    const priorPolicy = policyFromTotals(totals, transitions);
-    const state = observe(turn.prompt, turns.slice(0, i), priorPolicy);
-    const transition: Transition = { state, action, reward };
-    transitions.push(transition);
+    // State at time i: the transcript up to i, which is exactly the turns
+    // walked so far plus this turn's topic.
+    const stateTopics =
+      topic && !seen.has(topic) ? [...topicsSeen, topic] : topicsSeen.slice();
+    const state: State = {
+      t: i,
+      prompt: turn.prompt,
+      topic,
+      turnCount: i,
+      topicsSeen: stateTopics,
+      lastAction: i > 0 ? actions[i - 1] : undefined,
+      lastTopic: i > 0 ? topics[i - 1] : undefined,
+      lastFallback: i > 0 ? turns[i - 1].fallback : false,
+      averageReward: i > 0 ? rewardSum / i : 0,
+      rewardCount: i,
+    };
+    transitions.push({ state, action: actions[i], reward });
 
-    const entry = totals[action] ?? { sum: 0, count: 0 };
+    if (topic && !seen.has(topic)) {
+      seen.add(topic);
+      topicsSeen.push(topic);
+    }
+    const entry = totals[actions[i]] ?? { sum: 0, count: 0 };
     entry.sum += reward.value;
     entry.count += 1;
-    totals[action] = entry;
+    totals[actions[i]] = entry;
+    rewardSum += reward.value;
   }
 
   return policyFromTotals(totals, transitions);

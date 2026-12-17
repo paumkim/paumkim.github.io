@@ -11,7 +11,7 @@
 import type { Turn } from './session.ts';
 
 const RECALL =
-  /\b(?:asked?|asking)\b.*\b(?:before|earlier|previously|so far|already)\b|\b(?:recall|remember|recap|history|previous questions?|earlier questions?|conversation so far)\b|\bwhat (?:have|did) (?:i|you) (?:ask|asked|say|said)\b/;
+  /\b(?:asked?|asking)\b.*\b(?:before|earlier|previously|so far|already)\b|\b(?:recall|remember|recap|history|previous questions?|earlier questions?|conversation so far)\b|\bwhat (?:have|did) (?:i|you|we) (?:ask|asked|say|said|learn|learned|talk|talked|discuss|discussed|cover|covered|go over|gone over)\b/;
 
 const REPEAT =
   /\b(?:repeat|say (?:that|it) again|what did you (?:mean|say)|come again|one more time)\b/;
