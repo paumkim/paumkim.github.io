@@ -2239,6 +2239,19 @@
       "submittedAt": "2026-12-17T01:38:23Z",
       "mergedAt": "2026-12-17T01:38:31Z",
       "mergedInto": "dev"
+    },
+    "content-dock-cutoff-src-shared-layout-promptbar-astro-tests": {
+      "agent": "build-primary",
+      "paths": "src/shared/styles/global.css,GLOSSARY.md,tests/content-dock.test.ts",
+      "branch": "wt/content-dock-cutoff-src-shared-layout-promptbar-astro-tests",
+      "worktree": "worktree/wt-content-dock-cutoff-src-shared-layout-promptbar-astro-tests",
+      "status": "done",
+      "createdAt": "2026-12-17T04:48:21Z",
+      "activityAt": "2026-12-17T04:58:27Z",
+      "activity": "submitted content-dock-cutoff-src-shared-layout-promptbar-astro-tests — awaiting merge",
+      "submittedAt": "2026-12-17T04:58:27Z",
+      "mergedAt": "2026-12-17T04:58:36Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
