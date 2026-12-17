@@ -96,10 +96,23 @@ type Decision = Answer & {
    * cascade's default when there is no experience to prefer another.
    */
   alternatives?: Decision[];
+  /**
+   * How sure the attempt is: 1 for a grounded fact, the page, a link, a tool;
+   * the intent's own score for a content answer; 0 for a fallback. A reply
+   * under the floor is retried with another grounded approach before it is
+   * shown (see retryDecision).
+   */
+  confidence?: number;
 };
+/** Below this, the reply is retried with a different grounded approach. */
+export const CONFIDENCE_FLOOR = 0.7;
 /** The MDP action a decision stands for. */
 function decisionAction(decision: Decision): ActionKind {
   return decision.action ?? (decision.fallback ? 'fallback' : 'answer');
+}
+/** The confidence a decision carries: a fallback is zero, a grounded action is sure. */
+function confidenceOf(decision: Decision): number {
+  return decision.fallback ? 0 : decision.confidence ?? 1;
 }
 
 const EMAIL = 'paukim.portfolio@gmail.com';
@@ -151,7 +164,30 @@ export function converse(
       ? CONFIDENT_SCORE + 1
       : CONFIDENT_SCORE;
 
-  const result = decide(text, turns, options, record, confidenceBar);
+  // Direct attempt: the decision script records what it checked into its own
+  // step list, so a retry can keep only the attempt that won.
+  const directSteps: TraceStep[] = [];
+  const direct = decide(text, turns, options, (title, detail) =>
+    directSteps.push(detail ? { title, detail } : { title }), confidenceBar);
+  // Double-check before the reply goes out: a fallback or a thin match is
+  // retried with another grounded approach, once per approach, and the better
+  // attempt wins. A sure reply skips the retry entirely.
+  let result = direct;
+  const directConfidence = confidenceOf(direct);
+  if (directConfidence < CONFIDENCE_FLOOR) {
+    const retry = retryDecision(text, turns, options, confidenceBar);
+    if (retry && retry.confidence > directConfidence) {
+      record('Scored the reply', `${directConfidence.toFixed(2)} (below the ${CONFIDENCE_FLOOR} floor) → retry`);
+      record('Tried another approach', `${retry.strategy} — scored ${retry.confidence.toFixed(2)}`);
+      steps.push(...retry.steps);
+      result = retry.decision;
+    } else {
+      record('Scored the reply', `${directConfidence.toFixed(2)} (below the floor; no better grounded approach)`);
+      steps.push(...directSteps);
+    }
+  } else {
+    steps.push(...directSteps);
+  }
   // The decision script says what *can* answer this prompt, and in which
   // order it would answer by default. The policy then ranks that grounded
   // set: a longer transcript means more transitions, which means a learned
@@ -186,6 +222,73 @@ export function converse(
   return { ...chosen, steps, text: picked.text, action };
 }
 
+/** One retry: a different grounded approach, its reply, and how sure it is. */
+interface RetryResult {
+  decision: Decision;
+  steps: TraceStep[];
+  confidence: number;
+  strategy: string;
+}
+/**
+ * A second look at a reply the direct attempt was not sure about. Two
+ * approaches the cascade only reaches late (or not at all) are tried, each
+ * grounded in what the site actually has: what is on the current page, and the
+ * runner-up intent. The caller keeps the attempt only when it scores higher,
+ * so the retry can only replace a weak reply with a better-grounded one, never
+ * gamble. Bounded: at most one retry per approach, and only when the direct
+ * attempt fell below the floor.
+ */
+function retryDecision(
+  text: string,
+  turns: Turn[],
+  options: ConverseOptions,
+  confidenceBar: number,
+): RetryResult | null {
+  // 1. What is on this page: the page index, keyword for keyword.
+  if (options.page) {
+    const found = findOnPage(text, options.page);
+    if (found.length > 0) {
+      const best = found[0];
+      const detail = best.text && best.text !== best.label ? ` — ${best.text}` : '';
+      const steps: TraceStep[] = [
+        {
+          title: 'Searched this page',
+          detail: `${found.length} match(es): ${found.map((item) => item.label).join(', ')}`,
+        },
+      ];
+      const decision: Decision = best.href
+        ? { fallback: false, action: 'link', href: best.href, confidence: 0.9, text: `On this page: ${best.label}${detail}.` }
+        : { fallback: false, action: 'here', confidence: 0.9, text: `On this page: ${best.label}${detail}.` };
+      return { decision, steps, confidence: 0.9, strategy: 'searched this page' };
+    }
+  }
+  // 2. The runner-up intent: the second-best content answer, when it is a real
+  // match itself rather than another keyword coincidence.
+  const runnerUp = rankIntents(text, options)[1];
+  if (runnerUp && runnerUp.score >= 2 && (runnerUp.phrase || runnerUp.score >= confidenceBar)) {
+    const reply = runnerUp.intent.replies[0];
+    if (reply) {
+      const composed = composeReply(text, reply, {
+        previousPrompt: lastTurn(turns)?.prompt,
+        confident: true,
+        topics: (options.topics ?? []).map((topic) => topic.title),
+        email: options.email,
+      });
+      return {
+        decision: { fallback: false, action: 'answer', confidence: 0.8, text: composed },
+        steps: [
+          {
+            title: 'Matched the runner-up',
+            detail: `intent “${runnerUp.intent.id}”, score ${runnerUp.score}`,
+          },
+        ],
+        confidence: 0.8,
+        strategy: `runner-up intent “${runnerUp.intent.id}”`,
+      };
+    }
+  }
+  return null;
+}
 /** The decision script itself: checks in a fixed order, first decisive one wins. */
 function decide(
   text: string,
@@ -203,6 +306,14 @@ function decide(
   const previousPrompt = lastTurn(turns)?.prompt;
   const compose = (reply: string, confident = true) =>
     composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
+  // How much to trust a content answer: a phrase hit or a score at the bar is
+  // sure, a thin match is not, and a hedged one is lower still.
+  const answerConfidence = (match: Answer['match'], confident: boolean): number => {
+    if (!confident) return 0.5;
+    if (!match) return 0.7;
+    if (match.phrase) return 1;
+    return match.score >= confidenceBar ? 1 : 0.6;
+  };
 
   // A prompt that asks more than one thing ("who are you and how do I reach
   // you") is answered part by part when the parts say different things:
@@ -705,6 +816,7 @@ function decide(
     return {
       fallback: true,
       action: 'fallback',
+      confidence: 0,
       text: fallbackReply({ prompt: text, topics: orderedTopics, email: options.email, repeated }),
     };
   }
@@ -736,7 +848,7 @@ function decide(
     );
     if (alternate) {
       record('Repeated the same prompt', 'answered a different way');
-      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: `More on that: ${alternate}` };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: 1, text: `More on that: ${alternate}` };
     }
   }
 
@@ -783,10 +895,10 @@ function decide(
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
       record('Attached the project page', page.url);
-      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: compose(body, confident), href: page.url };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident), href: page.url };
     }
   }
-  return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: compose(body, confident) };
+  return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident) };
 }
 
 /**

@@ -156,7 +156,12 @@ content is hidden. Adding an event is one JSON entry.
   the same prompt admits, and the reply always comes from the pick the Trace
   names. A stored turn keeps the action it took, so a recited fact is learned
   as a `script` instead of guessed as an `answer`, and the transcript keeps
-  whole turns in a 240-entry window instead of freezing after ten. Enter
+  whole turns in a 240-entry window instead of freezing after ten. A reply the
+  loop is not sure about is scored before it goes out: a fallback or a thin
+  match is retried with a different grounded approach (the page index, then
+  the runner-up intent), at most one retry per approach, and the better
+  attempt wins. A sure reply is not retried, and a retry never invents a new
+  source. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. The bar is
   two floating layers, not one stacked box: the transcript is its own rounded
   card above a one-row composer, and the status caption sits under the
