@@ -172,11 +172,14 @@ test('converse answers arithmetic with a real Trace step', () => {
   const result = converse('what is one plus one?', []);
   assert.equal(result.fallback, false);
   assert.equal(result.text, '1 + 1 = 2');
-  assert.deepEqual(result.steps.map((step) => step.title), [
-    'Read the prompt',
-    'Calculated the arithmetic',
-  ]);
-  assert.equal(result.steps[1].detail, '1 + 1');
+  const titles = result.steps.map((step) => step.title);
+  assert.equal(titles[0], 'Read the prompt');
+  assert.ok(titles.includes('Observed state s_t'));
+  assert.ok(titles.includes('Chose action a_t (policy)'));
+  assert.ok(titles.includes('Calculated the arithmetic'));
+  assert.ok(titles.includes('Transition s_t, a_t -> s_{t+1}'));
+  const calcStep = result.steps.find((step) => step.title === 'Calculated the arithmetic');
+  assert.equal(calcStep?.detail, '1 + 1');
 });
 
 test('the steps are the real reductions, in operation order', () => {

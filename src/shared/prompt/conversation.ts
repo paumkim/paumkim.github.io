@@ -48,6 +48,15 @@ import { CLEAR_REPLY, clearRequest, type ClearTool } from './clear.ts';
 import { acknowledgement, acknowledgementReply } from './acknowledge.ts';
 import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
+import {
+  chooseAction,
+  evaluatePolicy,
+  observe,
+  policyLine,
+  rewardForLastTurn,
+  stateLine,
+  type ActionKind,
+} from './loop.ts';
 
 export interface ConversationAnswer extends Answer {
   /** A link the reply points at, when the reader asked for one. */
@@ -56,6 +65,8 @@ export interface ConversationAnswer extends Answer {
   tool?: PromptTool | PlayTool | ClearTool;
   /** The decisions taken, in order, for the Trace block. */
   steps: TraceStep[];
+  /** The MDP action chosen for this turn. */
+  action?: ActionKind;
 }
 
 export interface ConverseOptions extends Knowledge {
@@ -75,7 +86,7 @@ export interface ConverseOptions extends Knowledge {
 }
 
 /** What the decision script returns before the trace is attached. */
-type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool | ClearTool };
+type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool | ClearTool; action?: ActionKind };
 
 const EMAIL = 'paukim.portfolio@gmail.com';
 
@@ -91,8 +102,54 @@ export function converse(
   const steps: TraceStep[] = [];
   const record: TraceRecorder = (title, detail) =>
     steps.push(detail ? { title, detail } : { title });
-  const result = decide(prompt.trim(), turns, options, record);
-  return { ...result, steps, text: result.text };
+  const text = prompt.trim();
+  record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
+
+  // --- MDP agent-environment loop ---
+  // State s_t: observe the situation now.
+  const policy = evaluatePolicy(turns);
+  const state = observe(text, turns, policy);
+  record('Observed state s_t', stateLine(state));
+
+  // Reward r_t: feedback from the environment (the user's latest turn)
+  // for the action taken on the previous turn.
+  const reward = rewardForLastTurn(turns, text);
+  if (reward) {
+    record('Observed reward r_t', `${reward.value > 0 ? '+' : ''}${reward.value} (${reward.reason})`);
+    // Fold the latest reward into the policy so this decision learns from it now.
+    const lastAction = state.lastAction ?? 'answer';
+    const prev = policy.values[lastAction];
+    const n = policy.counts[lastAction] ?? 0;
+    policy.values[lastAction] = prev === undefined ? reward.value : (prev * n + reward.value) / (n + 1);
+    policy.counts[lastAction] = n + 1;
+    policy.experience += 1;
+  }
+  // Policy π(a|s): learned from transcript experience, grows with turns.
+  record('Policy π(a|s)', policyLine(policy));
+
+  // Pick the action by policy over the viable grounded actions.
+  // The viable set is resolved by the decision script (grounded resolvers).
+  // Adapt confidence bar from experience: negative reward history => be more cautious.
+  const answerValue = policy.values['answer'];
+  const answerCount = policy.counts['answer'] ?? 0;
+  const confidenceBar =
+    answerCount >= 2 && answerValue !== undefined && answerValue < -0.25
+      ? CONFIDENT_SCORE + 1
+      : CONFIDENT_SCORE;
+
+  const result = decide(text, turns, options, record, confidenceBar);
+  const action = result.action ?? (result.fallback ? 'fallback' : 'answer');
+  const choice = chooseAction([action], state, policy);
+  record('Chose action a_t (policy)', `${action} — ${choice.reason}`);
+
+  // Next state s_{t+1}: the situation after the action.
+  const nextTopics = state.topicsSeen.length;
+  record(
+    'Transition s_t, a_t -> s_{t+1}',
+    `t=${state.t} action=${action} reward=${reward ? reward.value : 'n/a'} topics=${nextTopics} experience=${policy.experience}`,
+  );
+
+  return { ...result, steps, text: result.text, action };
 }
 
 /** The decision script itself: checks in a fixed order, first decisive one wins. */
@@ -101,12 +158,12 @@ function decide(
   turns: Turn[],
   options: ConverseOptions,
   record: TraceRecorder,
+  confidenceBar: number = CONFIDENT_SCORE,
 ): Decision {
   if (!text) {
     record('Read the prompt', 'it was empty');
-    return { fallback: false, text: 'Ask me anything about my work.' };
+    return { fallback: false, text: 'Ask me anything about my work.', action: 'greet' };
   }
-  record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
 
   const topics = (options.topics ?? []).map((topic) => topic.title);
   const previousPrompt = lastTurn(turns)?.prompt;
@@ -136,6 +193,7 @@ function decide(
     record('Answered the one part that matched', part.id);
     return {
       fallback: false,
+      action: part.tool ? 'tool' : part.href ? 'link' : 'answer',
       text: compose(part.text),
       ...(part.tool ? { tool: part.tool } : {}),
       ...(part.href ? { href: part.href } : {}),
@@ -268,7 +326,7 @@ function decide(
         const exact = exactScriptLine(text, options.script);
         if (exact) {
           record('Read the page script', `${exact.origin} · ${exact.id}`);
-          return { fallback: false, text: compose(recite(exact, now)) };
+          return { fallback: false, action: 'script', text: compose(recite(exact, now)) };
         }
       }
       record(
@@ -285,6 +343,7 @@ function decide(
       );
       return {
         fallback: false,
+        action: tool ? 'tool' : href ? 'link' : 'answer',
         text: compose(joinParts(finished)),
         ...(tool ? { tool } : {}),
         ...(href ? { href } : {}),
@@ -302,6 +361,7 @@ function decide(
     record('Recognized a theme request', `${options.theme ?? 'unknown'} → ${next}`);
     return {
       fallback: false,
+      action: 'tool',
       text:
         options.theme === next
           ? `It is already ${next} mode.`
@@ -315,7 +375,7 @@ function decide(
     // "dark mode and clear" switches, it does not explain the toggle.
     if (single) return answerSingle(single);
     record('The theme was mentioned, not requested', 'answered with guidance');
-    return { fallback: false, text: guidance };
+    return { fallback: false, action: 'answer', text: guidance };
   }
 
   // Page play: the small nostalgic pranks ("tilt", "barrel roll") change the
@@ -326,6 +386,7 @@ function decide(
     record('Recognized a page play', play);
     return {
       fallback: false,
+      action: 'tool',
       text: playReply(play, options.reducedMotion),
       tool: { name: 'play', effect: play },
     };
@@ -334,14 +395,14 @@ function decide(
   if (playHint) {
     if (single) return answerSingle(single);
     record('The page play was mentioned, not requested', 'answered with guidance');
-    return { fallback: false, text: playHint };
+    return { fallback: false, action: 'answer', text: playHint };
   }
 
   // Clearing the transcript is a real tool request: it empties the
   // conversation instead of answering about a word in it.
   if (clearRequest(text)) {
     record('Recognized a clear request', 'the transcript will be emptied');
-    return { fallback: false, text: CLEAR_REPLY, tool: { name: 'clear' } };
+    return { fallback: false, action: 'tool', text: CLEAR_REPLY, tool: { name: 'clear' } };
   }
 
   // A bare yes/no reply has no subject of its own: it is not a keyword ("no"
@@ -350,7 +411,7 @@ function decide(
   const ack = acknowledgement(text);
   if (ack) {
     record('Read a yes/no reply', ack);
-    return { fallback: false, text: acknowledgementReply(ack) };
+    return { fallback: false, action: 'smalltalk', text: acknowledgementReply(ack) };
   }
 
   // Questions about the bar itself ("are you a person?") get an honest
@@ -358,7 +419,7 @@ function decide(
   const talk = smallTalk(text);
   if (talk) {
     record('Answered about the bar itself');
-    return { fallback: false, text: talk };
+    return { fallback: false, action: 'smalltalk', text: talk };
   }
 
   // "What is this page about?" and "what time is it?" are about where the
@@ -366,12 +427,12 @@ function decide(
   // was rendered on and from the device clock.
   if (isHereQuestion(text) && options.page) {
     record('Read the current page', `${options.page.path} · ${options.page.title}`);
-    return { fallback: false, text: hereAnswer(options.page) };
+    return { fallback: false, action: 'here', text: hereAnswer(options.page) };
   }
   if (isTimeQuestion(text)) {
     const now = options.now ?? new Date();
     record('Read the device clock', now.toISOString());
-    return { fallback: false, text: timeAnswer(now, { prompt: text }) };
+    return { fallback: false, action: 'time', text: timeAnswer(now, { prompt: text }) };
   }
 
   // The page's own script: facts stated on the page ("how old is Pau Kim"
@@ -382,7 +443,7 @@ function decide(
     if (entry) {
       record('Read the page script', `${entry.origin} · ${entry.id}`);
       const now = options.now ?? new Date();
-      return { fallback: false, text: recite(entry, now) };
+      return { fallback: false, action: 'script', text: recite(entry, now) };
     }
   }
 
@@ -395,9 +456,9 @@ function decide(
   const calc = calcAnswer(wantsSteps ? stripStepsRequest(text) : text);
   if (calc) {
     record('Calculated the arithmetic', calc.expression);
-    if (!wantsSteps) return { fallback: false, text: calc.text };
+    if (!wantsSteps) return { fallback: false, action: 'calc', text: calc.text };
     record('Explained the steps', `${calc.steps.length + 1} lines`);
-    return { fallback: false, text: explainText(calc) };
+    return { fallback: false, action: 'calc', text: explainText(calc) };
   }
 
   // "why?" or "show the steps" right after a calculation asks about that
@@ -409,7 +470,7 @@ function decide(
     const again = calcAnswer(previous);
     if (again) {
       record('Explained the steps', `of “${previous.slice(0, 48)}”`);
-      return { fallback: false, text: explainText(again) };
+      return { fallback: false, action: 'calc', text: explainText(again) };
     }
   }
 
@@ -418,7 +479,7 @@ function decide(
     const repeated = repeatAnswer(turns);
     if (repeated) {
       record('Repeated the last exchange');
-      return { fallback: false, text: repeated };
+      return { fallback: false, action: 'repeat', text: repeated };
     }
     // Nothing to repeat yet: do not answer a word in the request as content.
     // A recall phrasing ("what did you say") still gets the recall answer.
@@ -426,6 +487,7 @@ function decide(
       record('Looked for the last exchange', 'there is nothing to repeat yet');
       return {
         fallback: false,
+        action: 'repeat',
         text: 'There is nothing to repeat yet: ask me something first.',
       };
     }
@@ -439,6 +501,7 @@ function decide(
       record('Recalled a turn', `“${picked.prompt.slice(0, 48)}”`);
       return {
         fallback: false,
+        action: 'recall',
         text: `You asked: “${picked.prompt}”\n\nI answered: ${picked.reply || '(no answer yet)'}`,
       };
     }
@@ -446,6 +509,7 @@ function decide(
       record('Recalled a turn', 'no earlier question matched');
       return {
         fallback: false,
+        action: 'recall',
         text:
           turns.length === 0
             ? 'You have not asked me anything yet, so there is no earlier question to pick.'
@@ -454,7 +518,7 @@ function decide(
     }
     if (isRecall(text)) {
       record('Recalled the conversation', `${turns.length} turns`);
-      return { fallback: false, text: recallAnswer(turns) };
+      return { fallback: false, action: 'recall', text: recallAnswer(turns) };
     }
   }
 
@@ -473,6 +537,7 @@ function decide(
       record('Found a link', `${link.label} · ${link.url}`);
       return {
         fallback: false,
+        action: 'link',
         href: link.url,
         text: `Here it is: ${link.label}${link.note ? ` (${link.note})` : ''}.`,
       };
@@ -485,10 +550,11 @@ function decide(
     const answered =
       named !== null &&
       !named.fallback &&
-      ((named.match?.phrase ?? false) || (named.match?.score ?? 0) >= CONFIDENT_SCORE);
+      ((named.match?.phrase ?? false) || (named.match?.score ?? 0) >= confidenceBar);
     if (!answered) {
       return {
         fallback: true,
+        action: 'fallback',
         text: `I do not have a link for that. Email me at ${options.email ?? EMAIL} and I will send it.`,
       };
     }
@@ -501,7 +567,7 @@ function decide(
     const contextual = answer(expanded, options);
     if (!contextual.fallback) {
       record('Expanded the follow-up', `onto “${expanded.slice(0, 48)}”`);
-      return { ...contextual, text: compose(contextual.text) };
+      return { ...contextual, action: 'follow-up', text: compose(contextual.text) };
     }
   }
 
@@ -517,9 +583,14 @@ function decide(
     const repeated = Boolean(
       last && last.fallback && normalize(last.prompt) === normalize(text),
     );
+    // As the transcript grows, steer the fallback toward topics not yet covered.
+    const seenWords = new Set(turns.flatMap((turn) => contentWords(turn.prompt)));
+    const fresh = topics.filter((topic) => !contentWords(topic).some((word) => seenWords.has(word)));
+    const orderedTopics = fresh.length > 0 ? [...fresh, ...topics.filter((topic) => !fresh.includes(topic))] : topics;
     return {
       fallback: true,
-      text: fallbackReply({ prompt: text, topics, email: options.email, repeated }),
+      action: 'fallback',
+      text: fallbackReply({ prompt: text, topics: orderedTopics, email: options.email, repeated }),
     };
   }
   record(
@@ -531,7 +602,7 @@ function decide(
   // already answered something concrete, its answer (and its tool) stands.
   // "2+2 and clear" keeps the math instead of turning into a privacy answer
   // on the word "clear".
-  if (single && !result.match?.phrase && (result.match?.score ?? 0) < CONFIDENT_SCORE) {
+  if (single && !result.match?.phrase && (result.match?.score ?? 0) < confidenceBar) {
     return answerSingle(single);
   }
 
@@ -550,7 +621,7 @@ function decide(
     );
     if (alternate) {
       record('Repeated the same prompt', 'answered a different way');
-      return { ...result, text: `More on that: ${alternate}` };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: `More on that: ${alternate}` };
     }
   }
 
@@ -563,8 +634,8 @@ function decide(
   const confident =
     conversational ||
     (result.match?.phrase ?? false) ||
-    score >= CONFIDENT_SCORE ||
-    (score >= 2 && (runnerUp?.score ?? 0) < score);
+    score >= confidenceBar ||
+    (score >= 2 && (runnerUp?.score ?? 0) < score && confidenceBar <= CONFIDENT_SCORE);
   if (!confident) record('Hedged the reply', 'the match was thin');
 
   // A confident answer is assembled in layers (a frame from the transcript,
@@ -597,10 +668,10 @@ function decide(
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
       record('Attached the project page', page.url);
-      return { ...result, text: compose(body, confident), href: page.url };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: compose(body, confident), href: page.url };
     }
   }
-  return { ...result, text: compose(body, confident) };
+  return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', text: compose(body, confident) };
 }
 
 /**

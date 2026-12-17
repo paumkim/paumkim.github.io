@@ -148,7 +148,10 @@ content is hidden. Adding an event is one JSON entry.
   reply's decisions are recorded as real Trace steps (which checks ran, in
   order, and what they found) and shown in a collapsed "Trace · N steps"
   block above the reply: expandable, counted, kept out of the transcript text,
-  and dropped from stored-turn replay like the mail link. Enter
+  and dropped from stored-turn replay like the mail link. Each reply runs
+  through an Agent loop (state, action, reward, next state, policy) replayed
+  from the transcript, so the policy develops as the conversation grows and
+  the loop is visible in the Trace. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. The bar is
   two floating layers, not one stacked box: the transcript is its own rounded
   card above a one-row composer, and the status caption sits under the
