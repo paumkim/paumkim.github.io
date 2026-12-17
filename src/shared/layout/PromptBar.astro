@@ -318,21 +318,15 @@ const links = generated.links as PromptLink[];
     // card that overlays the page, and painting out the page beneath it would
     // read as the content being cut away. The bar owns the measurement, the
     // CSS owns the paint: one custom property, read by body::after.
-    // The soft edge above the composer is only safe while nothing floats
-    // there. The moment the transcript opens it sits directly above the bar,
-    // so the band ends with a hard edge under it rather than half-fading the
-    // transcript's own border.
     const syncDock = () => {
-      const idle = collapsed || entries.length === 0;
-      const feather = idle ? DOCK_FEATHER : 0;
       const height = dockHeight(
         input.getBoundingClientRect().top,
         window.innerHeight,
-        feather,
+        DOCK_FEATHER,
       );
       const root = document.documentElement.style;
       root.setProperty('--prompt-dock', `${height}px`);
-      root.setProperty('--prompt-dock-feather', `${feather}px`);
+      root.setProperty('--prompt-dock-feather', `${DOCK_FEATHER}px`);
     };
 
     const update = () => {
