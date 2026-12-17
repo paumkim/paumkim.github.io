@@ -2267,6 +2267,21 @@
       "submittedAt": "2026-12-17T05:16:36Z",
       "mergedAt": "2026-12-17T05:18:37Z",
       "mergedInto": "dev"
+    },
+    "prompt-reply-synthesis": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt,tests,GLOSSARY.md,content/privacy.md,src/shared/layout/dock.ts,src/shared/layout/PromptBar.astro,src/shared/styles/global.css,tests/prompt-dock.test.ts,tests/content-dock.test.ts",
+      "branch": "wt/prompt-reply-synthesis",
+      "worktree": "worktree/wt-prompt-reply-synthesis",
+      "status": "done",
+      "createdAt": "2026-12-17T05:26:51Z",
+      "activityAt": "2026-12-17T05:41:38Z",
+      "activity": "submitted prompt-reply-synthesis — awaiting merge",
+      "session": "ses_d7db1bd93ffeePCdvl0jLKxBeF",
+      "sessionAt": "2026-12-17T05:26:51Z",
+      "submittedAt": "2026-12-17T05:41:38Z",
+      "mergedAt": "2026-12-17T05:42:13Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
