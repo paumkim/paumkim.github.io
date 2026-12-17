@@ -189,6 +189,9 @@ Do NOT call it: MDP code, RL engine, chat bot loop
 ### The loop action recorded with a stored reply ("script", "here", "link", "answer")
 Canonical: Turn action
 Do NOT call it: label, tag, metadata
+### The canonical subject of a turn in the agent loop: the matched intent id, or the prompt's subject phrase when nothing matches
+Canonical: Loop topic
+Do NOT call it: topic fragment, state key, raw subject
 ### A second grounded attempt at a reply the direct attempt scored below the confidence floor
 Canonical: Reply retry
 Do NOT call it: regeneration, hallucination check, model retry, loop

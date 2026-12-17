@@ -11,12 +11,12 @@
  * can throw on access.
  */
 
-export type PromptRole = 'prompt' | 'reply' | 'fallback' | 'mail' | 'trace';
+export type PromptRole = 'prompt' | 'reply' | 'fallback' | 'link' | 'mail' | 'trace';
 
 export interface PromptEntry {
   role: PromptRole;
   text: string;
-  /** Only for mail entries: the prefilled mailto URL. */
+  /** For mail and link entries: the URL the entry points at. */
   href?: string;
   /** Only for trace entries: the decision steps, one line each. */
   steps?: string[];
@@ -59,7 +59,7 @@ export function clipText(text: string, limit: number = MAX_ENTRY_TEXT): string {
   return `${text.slice(0, limit).replace(/\s+\S*$/, '')}…`;
 }
 
-const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail', 'trace']);
+const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'link', 'mail', 'trace']);
 
 function isEntry(value: unknown): value is PromptEntry {
   if (!value || typeof value !== 'object') return false;
@@ -75,6 +75,9 @@ function isEntry(value: unknown): value is PromptEntry {
   }
   if (entry.role === 'mail') {
     return typeof entry.href === 'string' && entry.href.startsWith('mailto:');
+  }
+  if (entry.role === 'link') {
+    return typeof entry.href === 'string' && entry.href.length > 0;
   }
   if (entry.role === 'trace') {
     return (
@@ -172,8 +175,16 @@ export function toTurns(entries: PromptEntry[]): Turn[] {
       turns.set(pending.index, pending);
       continue;
     }
-    // The trace and the mail link are side notes, not the reply.
-    if (!pending || entry.role === 'mail' || entry.role === 'trace') continue;
+    // The trace, the mail link, and an attached page link are side notes, not
+    // the reply.
+    if (
+      !pending ||
+      entry.role === 'mail' ||
+      entry.role === 'trace' ||
+      entry.role === 'link'
+    ) {
+      continue;
+    }
     pending.reply = clipText(entry.text);
     pending.fallback = entry.role === 'fallback';
     if (entry.action) pending.action = entry.action;
