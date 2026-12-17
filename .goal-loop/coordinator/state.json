@@ -2357,6 +2357,38 @@
       "submittedAt": "2026-12-17T12:35:32Z",
       "mergedAt": "2026-12-17T12:35:41Z",
       "mergedInto": "dev"
+    },
+    "prompt-conversation-repair": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt,tests/prompt-*.test.ts,tests/responder.test.ts,GLOSSARY.md,SPEC.md",
+      "branch": "wt/prompt-conversation-repair",
+      "worktree": "worktree/wt-prompt-conversation-repair",
+      "status": "done",
+      "createdAt": "2026-12-17T12:52:02Z",
+      "activityAt": "2026-12-17T13:01:36Z",
+      "activity": "submitted prompt-conversation-repair — awaiting merge",
+      "session": "ses_d7c0be0c2ffeu0DMkFPDibsOF6",
+      "sessionAt": "2026-12-17T12:52:02Z",
+      "submittedAt": "2026-12-17T13:01:36Z",
+      "mergedAt": "2026-12-17T13:01:46Z",
+      "mergedInto": "dev"
+    },
+    "prompt-transcript-export": {
+      "agent": "iceman",
+      "paths": "src/shared/prompt/session.ts,src/shared/prompt/shortcuts.ts,src/shared/layout/PromptBar.astro,tests/prompt-session.test.ts,tests/prompt-shortcuts.test.ts,SPEC.md,GLOSSARY.md",
+      "branch": "wt/prompt-transcript-export",
+      "worktree": "worktree/wt-prompt-transcript-export",
+      "status": "claimed",
+      "createdAt": "2026-12-17T12:59:21Z",
+      "activityAt": "2026-12-17T12:59:21Z",
+      "activity": "claimed prompt-transcript-export — ready for work",
+      "forcedOverlap": true,
+      "forcedOverlapAt": "2026-12-17T12:59:21Z",
+      "forcedOverlapWith": [
+        "prompt-conversation-repair"
+      ],
+      "session": "ses_d7bebe94fffeWGbFC2wJfWa1zP",
+      "sessionAt": "2026-12-17T12:59:21Z"
     }
   },
   "mergeLock": null
