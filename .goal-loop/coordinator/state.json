@@ -2342,6 +2342,21 @@
       "submittedAt": "2026-12-17T07:37:41Z",
       "mergedAt": "2026-12-17T07:37:50Z",
       "mergedInto": "dev"
+    },
+    "prompt-agent-loop": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests/prompt-*.test.ts,tests/responder.test.ts,GLOSSARY.md,SPEC.md,docs/adr",
+      "branch": "wt/prompt-agent-loop",
+      "worktree": "worktree/wt-prompt-agent-loop",
+      "status": "done",
+      "createdAt": "2026-12-17T12:24:58Z",
+      "activityAt": "2026-12-17T12:35:32Z",
+      "activity": "submitted prompt-agent-loop — awaiting merge",
+      "session": "ses_d7c0be0c2ffeu0DMkFPDibsOF6",
+      "sessionAt": "2026-12-17T12:24:58Z",
+      "submittedAt": "2026-12-17T12:35:32Z",
+      "mergedAt": "2026-12-17T12:35:41Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
