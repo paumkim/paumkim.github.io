@@ -178,8 +178,8 @@ main {
 }
 
 footer {
-  margin-top: 3rem;
-  padding-top: 2rem;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
   color: var(--gray);
   font-size: 0.9375rem;
@@ -191,7 +191,7 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem 1.5rem;
+  gap: 0.75rem 1.5rem;
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
@@ -200,11 +200,62 @@ footer {
 .footer-meta-text {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+}
+
+.footer-social,
+.footer-utility {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.footer-divider {
+  color: var(--rule);
+  margin-inline: 0.1rem;
 }
 
 footer p {
   margin: 0;
+}
+
+.about-elsewhere {
+  margin: 1.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.75rem;
+  color: var(--gray);
+  font-size: 0.9375rem;
+}
+
+.about-elsewhere-label {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.about-elsewhere-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.about-elsewhere a {
+  color: var(--gray);
+}
+
+.about-elsewhere a:hover {
+  color: var(--ink);
 }
 
 .portfolio-qr {

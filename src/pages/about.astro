@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../shared/layout/Base.astro';
+import ExternalLink from '../shared/ui/ExternalLink.astro';
 import { AboutRecord, recordLines } from '../features/about';
 
 const entry = await getEntry('about', 'about');
@@ -21,6 +22,16 @@ const script = { path: Astro.url.pathname, lines: recordLines(record.data) };
 >
   <h1>About</h1>
   <AboutRecord {...record.data} />
+  <p class="about-elsewhere">
+    <span class="about-elsewhere-label">Elsewhere</span>
+    <span class="about-elsewhere-links">
+      <ExternalLink href="https://github.com/paumkim" rel="me">GitHub</ExternalLink>
+      <span aria-hidden="true"> · </span>
+      <ExternalLink href="https://x.com/kim_pau86116" rel="me">X</ExternalLink>
+      <span aria-hidden="true"> · </span>
+      <ExternalLink href="https://www.youtube.com/@paukim_ssh" rel="me">YouTube</ExternalLink>
+    </span>
+  </p>
   <article class="prose resume">
     <Content />
   </article>

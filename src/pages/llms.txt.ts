@@ -51,6 +51,8 @@ early-access model testing.
 ## Contact
 - Email (preferred): paukim.portfolio@gmail.com
 - GitHub: https://github.com/paumkim
+- X: https://x.com/kim_pau86116
+- YouTube: https://www.youtube.com/@paukim_ssh
 
 ## Projects
 ${projects

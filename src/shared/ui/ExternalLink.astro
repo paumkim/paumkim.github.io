@@ -3,17 +3,21 @@ import { isExternalLink } from '../links';
 
 interface Props {
   href: string;
+  rel?: string;
   [attribute: string]: unknown;
 }
 
-const { href, ...attributes } = Astro.props;
+const { href, rel, ...attributes } = Astro.props;
 const external = isExternalLink(href);
+const relValue = external
+  ? [rel, 'noopener', 'noreferrer'].filter(Boolean).join(' ')
+  : rel;
 ---
 
 <a
   href={href}
   target={external ? '_blank' : undefined}
-  rel={external ? 'noopener noreferrer' : undefined}
+  rel={relValue}
   {...attributes}
 >
   <slot />
