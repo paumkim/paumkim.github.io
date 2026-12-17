@@ -170,3 +170,7 @@ Do NOT call it: CI, preflight, typecheck (preflight is the merge-risk warning, t
 ### Whether a project's details are shareable: `public` gets a page and links, `private` is named on /work only
 Canonical: Work visibility
 Do NOT call it: secret flag, published/hidden, draft (that is a Note's unpublished state)
+
+### The bottom edge of the page content, where the fixed Prompt bar docks; content passes under it and is painted out
+Canonical: Content dock
+Do NOT call it: footer mask, scroll scrim, bottom fade overlay, prompt bar background

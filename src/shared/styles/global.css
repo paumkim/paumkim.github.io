@@ -33,9 +33,14 @@ html {
   color-scheme: light;
   /* Keep focused or anchored content clear of the fixed Prompt bar. */
   scroll-padding-bottom: 8rem;
+  /* One named edge for the content dock: the page content ends here, and
+     the Prompt bar and footer sit below it. Both the clearance and the
+     content fade read this value, so they cannot drift apart. */
+  --content-dock: 8rem;
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -76,6 +81,29 @@ a:hover {
   padding: clamp(1.25rem, 4vw, 4rem) clamp(1.25rem, 4vw, 1.5rem) 1rem;
   /* Clearance for the fixed Prompt bar at the end of the page. */
   padding-bottom: 8rem;
+}
+
+/* Nothing should read "through" the dock. Below the content dock the page
+   has already ended: the footer is a signature, the Prompt bar is the only
+   thing there that expects to be read. */
+body::after {
+  content: "";
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 15;
+  height: var(--content-dock);
+  /* Older engines lack color-mix and drop the gradient: a solid paper band
+     is the honest fallback, the same hard cut the dock means. */
+  background: var(--paper);
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    color-mix(in srgb, var(--paper) 60%, transparent) 20%,
+    var(--paper) 42%
+  );
+  pointer-events: none;
 }
 
 .site-header {
@@ -924,6 +952,11 @@ main:focus {
 }
 
 @media print {
+  /* The dock is a screen edge; paper has no fixed footer to cut off. */
+  body::after {
+    display: none;
+  }
+
   :root,
   :root[data-theme="dark"] {
     --paper: #fff;
