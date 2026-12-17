@@ -2224,6 +2224,21 @@
       "submittedAt": "2026-12-17T01:03:20Z",
       "mergedAt": "2026-12-17T01:03:29Z",
       "mergedInto": "dev"
+    },
+    "footer-social-links": {
+      "agent": "opencode",
+      "paths": "src/shared/layout/Base.astro,src/shared/styles/global.css,src/pages/about.astro,src/pages/llms.txt.ts,src/pages/agents.astro,src/shared/ui/ExternalLink.astro",
+      "branch": "wt/footer-social-links",
+      "worktree": "worktree/wt-footer-social-links",
+      "status": "done",
+      "createdAt": "2026-12-17T01:34:58Z",
+      "activityAt": "2026-12-17T01:38:23Z",
+      "activity": "submitted footer-social-links — awaiting merge",
+      "session": "ses_d7eb98960ffeEWkS7HU0x0vx2H",
+      "sessionAt": "2026-12-17T01:34:58Z",
+      "submittedAt": "2026-12-17T01:38:23Z",
+      "mergedAt": "2026-12-17T01:38:31Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
