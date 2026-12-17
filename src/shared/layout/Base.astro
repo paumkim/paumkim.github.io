@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { href } from '../url';
 import ExternalLink from '../ui/ExternalLink.astro';
+import PortfolioQr from '../ui/PortfolioQr.astro';
 import PromptBar from './PromptBar.astro';
 import type { PageScript } from '../prompt/page-script';
 interface Props {
@@ -183,16 +184,19 @@ const structuredData = {
       <footer>
         <PromptBar page={{ path, title, description }} script={script} />
         <div class="footer-meta">
-          <p>
-            <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
-            <span aria-hidden="true"> · </span>
-            <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
-            <span aria-hidden="true"> · </span>
-            <a href={href('/agents/')}>For agents</a>
-            <span aria-hidden="true"> · </span>
-            <a href={href('/privacy/')}>Privacy &amp; policies</a>
-          </p>
-          <p>No cookies, no analytics, no ads · Built with Astro</p>
+          <div class="footer-meta-text">
+            <p>
+              <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
+              <span aria-hidden="true"> · </span>
+              <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
+              <span aria-hidden="true"> · </span>
+              <a href={href('/agents/')}>For agents</a>
+              <span aria-hidden="true"> · </span>
+              <a href={href('/privacy/')}>Privacy &amp; policies</a>
+            </p>
+            <p>No cookies, no analytics, no ads · Built with Astro</p>
+          </div>
+          <PortfolioQr />
         </div>
       </footer>
     </div>

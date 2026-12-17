@@ -1,0 +1,26 @@
+---
+import { renderSVG } from 'uqr';
+
+interface Props {
+  url?: string;
+  label?: string;
+}
+
+const { url = 'https://paumkim.github.io/', label = 'paumkim.github.io' } =
+  Astro.props;
+
+// Generated at build time from the canonical URL — no third-party service,
+// no runtime JS. White quiet zone + dark modules keeps it scannable in both
+// light and dark themes.
+const svg = renderSVG(url, {
+  border: 2,
+  pixelSize: 1,
+  whiteColor: '#ffffff',
+  blackColor: '#111111',
+}).replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
+---
+
+<figure class="portfolio-qr">
+  <div class="portfolio-qr-code" role="img" aria-label={`QR code linking to ${url}`} set:html={svg} />
+  {label && <figcaption class="portfolio-qr-label">{label}</figcaption>}
+</figure>
