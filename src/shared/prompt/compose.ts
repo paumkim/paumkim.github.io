@@ -89,6 +89,11 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
       'No feelings: I am a small script running in your browser, not a person. What would you like to know about my work?',
   },
   {
+    pattern: /^who (?:made|built|created|wrote|post|posts|posted|publish|published|owns?|runs?|maintains?) (?:this |the )?(?:site|website|page|portfolio)\??$/,
+    reply:
+      'Pau Kim made this site. This page is part of the same static portfolio.',
+  },
+  {
     pattern: /^who (?:made|built|created|wrote) you$/,
     reply:
       'Pau Kim made this site and the script in it. I am not a person: just a small program in your browser, answering from what the site says.',

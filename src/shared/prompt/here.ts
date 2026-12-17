@@ -11,6 +11,17 @@
 
 import { normalize } from './memory.ts';
 
+export interface PageItem {
+  /** Short name shown to the reader (heading, link label, fact name). */
+  label: string;
+  /** Searchable text for this item. */
+  text: string;
+  /** A link, when this item points somewhere. */
+  href?: string;
+  /** Extra names/keywords that should find this item. */
+  keywords?: string[];
+}
+
 export interface PageContext {
   /** Site path, like "/about/". */
   path: string;
@@ -18,6 +29,8 @@ export interface PageContext {
   title: string;
   /** The page's own description. */
   description: string;
+  /** What is on this page: headings, links, facts, sections. */
+  items?: PageItem[];
 }
 
 export interface TimeContext {
@@ -28,7 +41,7 @@ export interface TimeContext {
 }
 
 const HERE =
-  /\bthis page\b|\bthe current page\b|\b(?:what|which) page (?:am i|is this|are we) on\b|\b(?:what|which) page is (?:this|it)\b|\bwhere am i\b|\bwhat can i (?:find|do|read) here\b|\bdescribe (?:this|the) page\b|^what(?: s| is) (?:on )?(?:this|here)$/;
+  /\b(?:what|which) page (?:am i|is this|are we) on\b|\b(?:what|which) page is (?:this|it)\b|\bwhere am i\b|\bwhat can i (?:find|do|read) here\b|\b(?:describe|summarize|summary of) (?:this|the|current) page\b|^what(?: s| is) (?:on )?(?:this|here)$|\b(?:what is|what s|what does|what s on|what is on|tell me about|about) (?:this|the|current) page\b|\b(?:this|the|current) page (?:is )?(?:about|for)\b|\bwhat(?: s| is) (?:this|the|current) page (?:about|for)?\b/;
 
 const TIME =
   /\b(?:what time is it|what(?: s| is)? (?:the )?(?:local )?time(?! complexity)|current time|time now|what(?: s| is)? (?:today s?|the) date|what date is it|what day is (?:it|today)|today s date)\b/;
@@ -46,14 +59,63 @@ export function isTimeQuestion(prompt: string): boolean {
   return TIME.test(normalize(prompt));
 }
 
+/** True when the prompt refers to the current page/site (a page-scoped question). */
+export function mentionsPage(prompt: string): boolean {
+  return /\b(?:this|the|current) page\b|\b(?:on|in) this (?:page|site|website)\b|\b(?:on|in) the (?:page|site|website)\b/.test(
+    normalize(prompt),
+  );
+}
+
+const PAGE_STOP = new Set([
+  'a','an','the','is','are','was','were','do','does','did','in','on','of','to','for','and','or',
+  'this','that','it','its','me','my','you','your','i','we','us','can','could','would','should',
+  'have','has','had','be','been','what','which','who','where','when','how','why','there','any',
+  'some','about','page','here','find','show','tell','give','link','url','go','take','see','open',
+  'get','want','need','look','looking','search','please',
+]);
+
+/** Find page items that match words in the prompt (deterministic keyword search). */
+export function findOnPage(prompt: string, page: PageContext, limit = 3): PageItem[] {
+  const items = page.items ?? [];
+  if (items.length === 0) return [];
+  const needles = normalize(prompt)
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !PAGE_STOP.has(w));
+  if (needles.length === 0) return [];
+  const scored = items.map((item) => {
+    const hay = normalize(`${item.label} ${item.text} ${(item.keywords ?? []).join(' ')} ${item.href ?? ''}`);
+    let score = 0;
+    for (const needle of needles) {
+      if (hay.includes(needle)) score += needle.length >= 4 ? 2 : 1;
+    }
+    const label = normalize(item.label);
+    if (label && needles.some((n) => label === n || label.includes(n) || n.includes(label))) score += 2;
+    return { item, score };
+  });
+  return scored
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
 function pageLabel(page: PageContext): string {
   return page.path === '/' || page.path === '' ? 'the home page' : `the “${page.title}” page`;
+}
+
+function pageSummary(page: PageContext): string {
+  const items = (page.items ?? []).filter((item) => !item.href);
+  const labels = [...new Set(items.map((item) => item.label).filter((label) => label && label !== page.title))].slice(0, 6);
+  if (labels.length === 0) return '';
+  const list = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(', ')}, and ${labels.at(-1)}`;
+  return ` On this page: ${list}.`;
 }
 
 /** What the reader is looking at, from the page the bar was rendered on. */
 export function hereAnswer(page: PageContext): string {
   const path = page.path === '' ? '/' : page.path;
-  return `You are on ${pageLabel(page)} (${path}). ${page.description} Ask me about anything on it, or name a project for its link.`;
+  return `You are on ${pageLabel(page)} (${path}). ${page.description}${pageSummary(page)} Ask me about anything on it.`;
 }
 
 /**

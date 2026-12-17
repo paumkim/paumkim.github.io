@@ -207,5 +207,5 @@ test('a farewell closes the conversation', () => {
 
 test('who made you names the site author', () => {
   assert.match(smallTalk('who made you') ?? '', /Pau Kim/);
-  assert.equal(smallTalk('who made this site'), null);
+  assert.match(smallTalk('who made this site') ?? '', /Pau Kim/);
 });
