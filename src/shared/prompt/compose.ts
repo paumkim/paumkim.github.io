@@ -39,7 +39,8 @@ const GREETING = /^(?:hi|hello|hey|yo|hola|good (?:morning|afternoon|evening))\b
  * question about someone else ("is pau a person", "who is a person i can
  * contact") is not answered as a self report.
  */
-const SELF = '(?:real person|human|a person|an? (?:language )?(?:ai|bot|robot|model|llm))';
+const SELF =
+  '(?:real person|human|a person|an? (?:language )?(?:ai|bot|robot|model|llm|chatbot)|chatgpt|chat gpt|gpt|gemini|claude|copilot)';
 
 const ASKS_ABOUT_ITSELF = new RegExp(
   [

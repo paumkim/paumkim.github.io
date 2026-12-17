@@ -304,6 +304,17 @@ content is hidden. Adding an event is one JSON entry.
 - [x] A named link request that finds no link is still a question: when the site
   content answers it confidently, that answer is given; otherwise the honest
   missing-link reply stands.
+- [x] A complete question made only of question filler ("what do you do?",
+  "who are you?") is answered directly instead of expanded as a bare follow-up,
+  and it is not credited as engagement with the previous answer. "Show the
+  steps" after a calculation explains that calculation.
+- [x] A follow-up that asks for more ("tell me more") advances to another fact
+  from the same intent; when no new fact is left, it says so instead of
+  repeating the last answer verbatim.
+- [x] A bare link request ("give me that link", "where can I read more?")
+  resolves from the latest project topic even when the prompt named the project
+  only by topic words, and a direct project question answers with the project
+  summary.
 - [x] Typo repair (`src/shared/prompt/typo.ts`) corrects only an unknown lowercase token
   of four letters or more that is exactly one edit (a missing, extra, wrong, or swapped
   letter) from exactly one word the matcher already knows, and only when the first
