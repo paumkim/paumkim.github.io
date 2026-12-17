@@ -2407,6 +2407,21 @@
       "submittedAt": "2026-12-17T13:35:06Z",
       "mergedAt": "2026-12-17T13:35:16Z",
       "mergedInto": "dev"
+    },
+    "prompt-assistant-grounding": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,src/shared/layout/PromptBar.astro,tests,SPEC.md,GLOSSARY.md,src/shared/layout/Base.astro",
+      "branch": "wt/prompt-assistant-grounding",
+      "worktree": "worktree/wt-prompt-assistant-grounding",
+      "status": "done",
+      "createdAt": "2026-12-17T13:50:23Z",
+      "activityAt": "2026-12-17T14:06:49Z",
+      "activity": "submitted prompt-assistant-grounding — awaiting merge",
+      "session": "ses_d7bc523e4ffeRgc7jbUgk1eBs3",
+      "sessionAt": "2026-12-17T13:50:23Z",
+      "submittedAt": "2026-12-17T14:06:49Z",
+      "mergedAt": "2026-12-17T14:06:57Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
