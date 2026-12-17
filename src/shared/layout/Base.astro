@@ -42,7 +42,11 @@ const structuredData = {
       url: new URL(href('/'), origin).href,
       jobTitle: 'Early-career Automation Engineer',
       knowsAbout: ['Agent reproducibility and automation', 'Model evaluation', 'Model routing'],
-      sameAs: ['https://github.com/paumkim'],
+      sameAs: [
+        'https://github.com/paumkim',
+        'https://x.com/kim_pau86116',
+        'https://www.youtube.com/@paukim_ssh',
+      ],
       email: 'mailto:paukim.portfolio@gmail.com',
       seeks: {
         '@type': 'Demand',
@@ -185,16 +189,24 @@ const structuredData = {
         <PromptBar page={{ path, title, description }} script={script} />
         <div class="footer-meta">
           <div class="footer-meta-text">
-            <p>
-              <ExternalLink href="https://github.com/paumkim">GitHub</ExternalLink>
-              <span aria-hidden="true"> · </span>
-              <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
-              <span aria-hidden="true"> · </span>
-              <a href={href('/agents/')}>For agents</a>
-              <span aria-hidden="true"> · </span>
-              <a href={href('/privacy/')}>Privacy &amp; policies</a>
+            <p class="footer-links">
+              <span class="footer-social">
+                <ExternalLink href="https://github.com/paumkim" rel="me">GitHub</ExternalLink>
+                <span aria-hidden="true"> · </span>
+                <ExternalLink href="https://x.com/kim_pau86116" rel="me">X</ExternalLink>
+                <span aria-hidden="true"> · </span>
+                <ExternalLink href="https://www.youtube.com/@paukim_ssh" rel="me">YouTube</ExternalLink>
+              </span>
+              <span class="footer-divider" aria-hidden="true">|</span>
+              <span class="footer-utility">
+                <a href="mailto:paukim.portfolio@gmail.com">paukim.portfolio@gmail.com</a>
+                <span aria-hidden="true"> · </span>
+                <a href={href('/agents/')}>For agents</a>
+                <span aria-hidden="true"> · </span>
+                <a href={href('/privacy/')}>Privacy &amp; policies</a>
+              </span>
             </p>
-            <p>No cookies, no analytics, no ads · Built with Astro</p>
+            <p class="footer-note">No cookies, no analytics, no ads · Built with Astro</p>
           </div>
           <PortfolioQr />
         </div>
