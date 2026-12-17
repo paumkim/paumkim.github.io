@@ -2392,6 +2392,21 @@
       "submittedAt": "2026-12-17T13:02:20Z",
       "mergedAt": "2026-12-17T13:02:30Z",
       "mergedInto": "dev"
+    },
+    "prompt-page-keyword-search": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt,src/shared/layout,src/pages,tests/prompt-*.test.ts,tests/responder.test.ts",
+      "branch": "wt/prompt-page-keyword-search",
+      "worktree": "worktree/wt-prompt-page-keyword-search",
+      "status": "done",
+      "createdAt": "2026-12-17T13:27:40Z",
+      "activityAt": "2026-12-17T13:35:06Z",
+      "activity": "submitted prompt-page-keyword-search — awaiting merge",
+      "session": "ses_d7c0be0c2ffeu0DMkFPDibsOF6",
+      "sessionAt": "2026-12-17T13:27:40Z",
+      "submittedAt": "2026-12-17T13:35:06Z",
+      "mergedAt": "2026-12-17T13:35:16Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
