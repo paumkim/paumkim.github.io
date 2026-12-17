@@ -189,3 +189,6 @@ Do NOT call it: MDP code, RL engine, chat bot loop
 ### The loop action recorded with a stored reply ("script", "here", "link", "answer")
 Canonical: Turn action
 Do NOT call it: label, tag, metadata
+### A second grounded attempt at a reply the direct attempt scored below the confidence floor
+Canonical: Reply retry
+Do NOT call it: regeneration, hallucination check, model retry, loop
