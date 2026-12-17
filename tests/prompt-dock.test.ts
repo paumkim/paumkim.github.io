@@ -39,11 +39,10 @@ test('the band never does more than fill the viewport', () => {
 
 test('the soft edge clears the bar without eating the page', () => {
   // CSS ends the fade at 1rem (16px) above the bar; the measurement must use
-  // that same number, and the bar sets the ramp to 0 while a transcript
-  // floats above it.
+  // that same number so the band stays soft while a transcript floats above it.
   assert.equal(DOCK_FEATHER, 16);
-  assert.match(bar, /const feather = idle \? DOCK_FEATHER : 0/);
-  assert.match(bar, /setProperty\('--prompt-dock-feather'/);
+  assert.match(bar, /dockHeight\(\s*input\.getBoundingClientRect\(\)\.top,\s*window\.innerHeight,\s*DOCK_FEATHER,?\s*\)/);
+  assert.match(bar, /setProperty\('--prompt-dock-feather', `\$\{DOCK_FEATHER\}px`\)/);
 });
 
 test('the bar re-measures the dock instead of trusting one fixed edge', () => {
