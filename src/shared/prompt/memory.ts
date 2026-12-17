@@ -16,6 +16,12 @@ const RECALL =
 const REPEAT =
   /\b(?:repeat|say (?:that|it) again|what did you (?:mean|say)|come again|one more time)\b/;
 
+// A clarification with no new topic: the reader wants the last answer made
+// clearer, not a new search. Anchored so "what do you mean by goal-loop" (a
+// real question with a subject) is not swallowed.
+const CLARIFY =
+  /^(?:(?:wait )?(?:so )?(?:what|huh|what do you mean|what does (?:that|this|it) mean|what did (?:that|this) mean|what is that supposed to mean|what are you (?:talking|saying)|what do you mean by (?:that|this|it)|i (?:do not|don t|dont) (?:understand|get it|follow)(?: (?:that|this|it))?|i m (?:confused|lost)(?: (?:here|now))?|(?:i m )?not sure (?:what you mean|i (?:understand|get it|follow))|say what|pardon))\?*$/;
+
 // A page named in a request: "where is the FAQ", "open the about page",
 // "show me your GitHub", "give me the privacy page". The page name is the
 // subject, so the catalog answers it. Only the named forms count: "show me an
@@ -59,7 +65,8 @@ export function isRecall(prompt: string): boolean {
 }
 
 export function isRepeat(prompt: string): boolean {
-  return REPEAT.test(normalize(prompt));
+  const text = normalize(prompt);
+  return REPEAT.test(text) || CLARIFY.test(text);
 }
 
 export function isLinkRequest(prompt: string): boolean {

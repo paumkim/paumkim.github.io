@@ -45,6 +45,14 @@ const ASKS_ABOUT_ITSELF = new RegExp(
   [
     `\\bare you (?:an? )?${SELF}\\b`,
     '\\bare you (?:real|alive|sentient|conscious|a machine|a computer)\\b',
+    `\\bare you (?:actually |really )?(?:real|a real person|human|a bot|an ai|a robot|a model)\\b`,
+    `\\byou are (?:not |n t )?(?:actually |really )?(?:an? )?${SELF}\\b`,
+    `\\byou re (?:not |n t )?(?:actually |really )?(?:an? )?${SELF}\\b`,
+    '\\byou are (?:not |n t )?(?:actually |really )?(?:real|alive|sentient|conscious|a machine|a computer)\\b',
+    '\\byou re (?:not |n t )?(?:actually |really )?(?:real|alive|sentient|conscious|a machine|a computer)\\b',
+    `\\b(?:not sure|unsure|doubt|don t think|do not think|wondering)\\b.*\\b(?:you|this)\\b.*\\b(?:real|human|person|bot|ai|robot|model|llm|fake|person)\\b`,
+    `\\bhow do you know\\b.*\\byou (?:are|re|r)\\b.*\\b(?:real|human|person|bot|ai|robot|model|fake)\\b`,
+    `\\bhow do you know\\b.*\\b(?:not (?:a |an )?(?:real|human|person|bot|ai|robot|model)|not real|not human)\\b`,
     `\\bam i (?:talking|speaking|chatting) (?:to|with) (?:an? )?${SELF}\\b`,
     `\\bis (?:this|it) (?:an? )?${SELF}\\b`,
     '^(?:what|which) (?:model|llm|ai) (?:are you|do you use|is this)$',
@@ -62,7 +70,7 @@ const ASKS_HOW_IT_IS =
   /^(?:how are you(?: doing)?|how s it going|what s up|how do you feel)(?: today| right now| this morning| lately)?$/;
 
 const ASKS_FOR_HELP =
-  /^(?:(?:can|could|would|will) you |do you have )?(?:help(?: me)?|what can you do|what do you know|what are the commands|commands?|what can i ask(?: you)?|what should i ask(?: you)?)(?: (?:here|please|with that))?$/;
+  /^(?:(?:(?:can|could|would|will) you |do you have )?(?:help(?: me)?|what can you do|what do you know|what are the commands|commands?|what can i ask(?: you)?|what should i ask(?: you)?|(?:use|access|run|call)(?: any| a| the)? tools?|(?:any |some )?tools?)|(?:can|could|do) you (?:use|access|run|call|have)(?: any| a| the| some)? tools?)(?: (?:here|please|with that))?$/;
 
 const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
@@ -89,6 +97,17 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
     pattern: ASKS_FOR_HELP,
     reply:
       'I answer from what this site says: my work and projects, model testing, how I choose models, the lucid loop, and whether I am open to work. I also know which page you are on, the local time from your device, do arithmetic exactly and show the steps (1+1, 15% of 80, sqrt 16), switch this site between light and dark mode, and play a small joke on the page if you say “tilt” or “barrel roll” (“reset” undoes it). Anything I do not know goes to email.',
+  },
+  {
+    pattern:
+      /^(?:how long (?:can|could|will) (?:you|we|i|this) (?:talk|chat|keep (?:talking|chatting|going)|go on)(?: for)?|can (?:we|you|i) (?:keep (?:talking|chatting|going)|talk (?:more|longer))|are you (?:still )?(?:there|here|online|available))(?:\?)?$/,
+    reply:
+      'As long as you like. There is no time limit here: ask as many questions as you want about my work, projects, or how to get in touch.',
+  },
+  {
+    pattern: /^are you sure(?: about (?:that|this|it))?$/,
+    reply:
+      'I can only be sure about what is written on this site. For anything that needs a real confirmation, ask Pau directly.',
   },
 ];
 

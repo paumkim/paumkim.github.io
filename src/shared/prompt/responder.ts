@@ -121,14 +121,14 @@ export const intents: Intent[] = [
   },
   {
     id: 'contact',
-    keywords: ['contact', 'email', 'email address', 'reach', 'how do i reach you', 'get in touch', 'talk', 'write', 'message', 'touch', 'github'],
+    keywords: ['contact', 'email', 'email address', 'reach', 'how do i reach you', 'get in touch', 'talk to you', 'talk with you', 'speak with you', 'speak to you', 'write to you', 'send a message', 'message you', 'message', 'touch', 'github', 'reach out'],
     replies: [
       `Email is best: ${EMAIL}. I read everything and reply personally. GitHub is ${GITHUB}.`,
     ],
   },
   {
     id: 'skills',
-    keywords: ['skill', 'skills', 'stack', 'language', 'tech', 'tools', 'know', 'experience', 'what do you know', 'code', 'coding', 'write code'],
+    keywords: ['skill', 'skills', 'stack', 'tech stack', 'programming language', 'experience', 'what do you know', 'what tools do you use', 'code', 'coding', 'write code'],
     replies: [
       'Early-career, with sustained hands-on agent work: supervising and correcting agents through long sessions, breaking loops, building goal-loop and this site in TypeScript and Astro, and testing many models on real tasks by task success, retries, tool use, time, and cost per successful task.',
     ],
