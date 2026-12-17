@@ -182,3 +182,7 @@ Do NOT call it: summarizer, paraphrase, rewrite, LLM pass, post-processing
 ### The wording around a fact: the opener that continues the conversation, the lead-in for a supporting sentence, and the line that admits a thin match
 Canonical: Reply voice
 Do NOT call it: persona, tone of voice, prompt engineering, copy deck
+
+### The state-action-reward-next_state cycle that chooses a reply by policy from conversation experience
+Canonical: Agent loop
+Do NOT call it: MDP code, RL engine, chat bot loop

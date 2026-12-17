@@ -14,24 +14,36 @@ const options = { ...generated, links: generated.links };
 test('the trace records the real path for a content match', () => {
   const result = converse('Tell me about goal-loop', [], options);
   const titles = result.steps.map((step) => step.title);
-  assert.deepEqual(titles, [
-    'Read the prompt',
-    'Matched the site content',
-    'Assembled the reply',
-    'Attached the project page',
-  ]);
-  assert.match(result.steps[1].detail ?? '', /intent “project-goal-loop”/);
-  assert.match(result.steps[2].detail ?? '', /fact/);
-  assert.match(result.steps[3].detail ?? '', /\/work\/goal-loop\//);
+  // The MDP loop is explicit: observe state, choose action by policy, act, transition.
+  assert.equal(titles[0], 'Read the prompt');
+  assert.ok(titles.includes('Observed state s_t'));
+  assert.ok(titles.includes('Chose action a_t (policy)'));
+  assert.ok(titles.includes('Matched the site content'));
+  assert.ok(titles.includes('Assembled the reply'));
+  assert.ok(titles.includes('Attached the project page'));
+  assert.ok(titles.includes('Transition s_t, a_t -> s_{t+1}'));
+  // Grounded details are still recorded on the action steps.
+  const match = result.steps.find((step) => step.title === 'Matched the site content');
+  assert.match(match?.detail ?? '', /intent “project-goal-loop”/);
+  const assembled = result.steps.find((step) => step.title === 'Assembled the reply');
+  assert.match(assembled?.detail ?? '', /fact/);
+  const link = result.steps.find((step) => step.title === 'Attached the project page');
+  assert.match(link?.detail ?? '', /\/work\/goal-loop\//);
+  // The policy choice names the action and its reason.
+  const choice = result.steps.find((step) => step.title === 'Chose action a_t (policy)');
+  assert.match(choice?.detail ?? '', /answer/);
 });
 
 test('the trace records a theme request as a change, not a search', () => {
   const result = converse('make it dark mode', [], { theme: 'light' });
-  assert.deepEqual(result.steps.map((step) => step.title), [
-    'Read the prompt',
-    'Recognized a theme request',
-  ]);
-  assert.match(result.steps[1].detail ?? '', /light → dark/);
+  const titles = result.steps.map((step) => step.title);
+  assert.equal(titles[0], 'Read the prompt');
+  assert.ok(titles.includes('Observed state s_t'));
+  assert.ok(titles.includes('Chose action a_t (policy)'));
+  assert.ok(titles.includes('Recognized a theme request'));
+  assert.ok(titles.includes('Transition s_t, a_t -> s_{t+1}'));
+  const themeStep = result.steps.find((step) => step.title === 'Recognized a theme request');
+  assert.match(themeStep?.detail ?? '', /light → dark/);
   assert.equal(result.tool?.name, 'theme');
   assert.equal(result.tool?.name === 'theme' ? result.tool.theme : undefined, 'dark');
 });
@@ -40,12 +52,13 @@ test('the trace records the page read, the fallback, and the hedge', () => {
   const page = converse('what is this page about', [], {
     page: { path: '/faq/', title: 'FAQ', description: 'Short answers.' },
   });
-  assert.match(page.steps.at(-1)?.detail ?? '', /\/faq\/ · FAQ/);
+  const hereStep = page.steps.find((step) => step.title === 'Read the current page');
+  assert.match(hereStep?.detail ?? '', /\/faq\/ · FAQ/);
 
   const miss = converse('the airspeed of an unladen swallow', [], options);
   assert.equal(miss.fallback, true);
-  assert.equal(miss.steps.at(-1)?.title, 'Matched the site content');
-  assert.equal(miss.steps.at(-1)?.detail, 'no match');
+  const missStep = miss.steps.find((step) => step.title === 'Matched the site content');
+  assert.equal(missStep?.detail, 'no match');
 
   const thin = converse('lab', [], options);
   assert.ok(thin.steps.some((step) => step.title === 'Hedged the reply'));
