@@ -2327,6 +2327,21 @@
       "submittedAt": "2026-12-17T05:56:42Z",
       "mergedAt": "2026-12-17T05:56:59Z",
       "mergedInto": "dev"
+    },
+    "theme-switch-cross-fade": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/layout/Base.astro,src/shared/styles/global.css,design/tokens.css,tests,DESIGN.md,GLOSSARY.md",
+      "branch": "wt/theme-switch-cross-fade",
+      "worktree": "worktree/wt-theme-switch-cross-fade",
+      "status": "done",
+      "createdAt": "2026-12-17T07:31:48Z",
+      "activityAt": "2026-12-17T07:37:41Z",
+      "activity": "submitted theme-switch-cross-fade — awaiting merge",
+      "session": "ses_d7d1bcafaffeZKhduNkHFTglw9",
+      "sessionAt": "2026-12-17T07:31:48Z",
+      "submittedAt": "2026-12-17T07:37:41Z",
+      "mergedAt": "2026-12-17T07:37:50Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
