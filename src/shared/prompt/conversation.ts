@@ -794,14 +794,45 @@ function decide(
     }
   }
 
-  // "Why?" / "Tell me more" borrows the previous question, then falls back
-  // to the prompt on its own if that combination matches nothing.
-  const expanded = expandFollowUp(text, turns);
+  // "Why?" / "Tell me more" borrows the previous question, but a prompt that
+  // is itself a complete site question ("what do you do?") must be answered
+  // on its own: its words are all question filler, so it can look like a bare
+  // follow-up until the site content is checked.
+  const direct = isFollowUp(text) ? answer(text, options) : null;
+  const wholeQuestion =
+    direct !== null &&
+    !direct.fallback &&
+    ((direct.match?.phrase ?? false) || (direct.match?.score ?? 0) >= confidenceBar);
+  const expanded = wholeQuestion ? null : expandFollowUp(text, turns);
   if (expanded) {
     const contextual = answer(expanded, options);
     if (!contextual.fallback) {
       record('Expanded the follow-up', `onto “${expanded.slice(0, 48)}”`);
-      return { ...contextual, action: 'follow-up', text: compose(contextual.text) };
+      // "Tell me more" should add a fact, not repeat the fact just shown.
+      let fact = contextual.text;
+      const previous = lastTurn(turns);
+      const id = contextual.match?.id;
+      if (previous && id) {
+        const said = ` ${normalize(previous.reply)} `;
+        if (said.includes(` ${normalize(fact)} `)) {
+          const intent = [...intents, ...(options.intents ?? [])].find(
+            (entry) => entry.id === id,
+          );
+          const alternate = intent?.replies.find(
+            (reply) => !said.includes(` ${normalize(reply)} `),
+          );
+          if (alternate) {
+            fact = alternate;
+          } else {
+            return {
+              ...contextual,
+              action: 'follow-up',
+              text: `That is all the site says about that. Ask about another topic, or email ${options.email ?? EMAIL} if you want more.`,
+            };
+          }
+        }
+      }
+      return { ...contextual, action: 'follow-up', text: compose(fact) };
     }
   }
 
@@ -869,14 +900,25 @@ function decide(
     );
     if (alternate) {
       record('Repeated the same prompt', 'answered a different way');
-      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: 1, text: `More on that: ${alternate}` };
+      const repeatedTopic = projectMatch(text, options.topics ?? []);
+      const repeatedPage = repeatedTopic
+        ? (options.links ?? []).find((link) => link.url === `/work/${repeatedTopic.slug}/`)
+        : undefined;
+      return {
+        ...result,
+        action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer',
+        confidence: 1,
+        text: `More on that: ${alternate}`,
+        ...(repeatedPage ? { href: repeatedPage.url, attach: repeatedPage.url } : {}),
+      };
     }
   }
 
   // Greetings and thanks are complete answers on their own; only a topical
   // match can be too thin to trust. A thin score is still answered directly
   // when nothing else competes: one clear keyword is a specific question.
-  const conversational = result.match?.id === 'hello' || result.match?.id === 'thanks';
+  const conversational =
+    result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye';
   const runnerUp = rankIntents(text, options)[1];
   const score = result.match?.score ?? 0;
   const confident =
@@ -911,14 +953,15 @@ function decide(
   }
   const body = assembled?.text ?? result.text;
 
+  const finalConfidence = conversational ? 1 : answerConfidence(result.match, confident);
   const topic = projectMatch(text, options.topics ?? []);
   if (topic) {
     const page = (options.links ?? []).find((link) => link.url === `/work/${topic.slug}/`);
     if (page) {
-      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident), href: page.url, attach: page.url };
+      return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: finalConfidence, text: compose(body, confident), href: page.url, attach: page.url };
     }
   }
-  return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: answerConfidence(result.match, confident), text: compose(body, confident) };
+  return { ...result, action: result.match?.id === 'hello' || result.match?.id === 'thanks' || result.match?.id === 'goodbye' ? 'greet' : 'answer', confidence: finalConfidence, text: compose(body, confident) };
 }
 
 /**
@@ -946,21 +989,36 @@ function resolveLink(
   text: string,
   turns: Turn[],
   links: PromptLink[],
-  topics: { words: string[] }[],
+  topics: { slug: string; title: string; words: string[] }[],
   page?: PageContext,
 ): { link: PromptLink | null; bare: boolean } {
   const pageExtra = pageLinks(page);
   const all = pageExtra.length > 0 ? [...links, ...pageExtra] : links;
   const lastPrompt = lastTurn(turns)?.prompt ?? '';
   const bare = contentWords(text).every((word) =>
-    ['link', 'links', 'url', 'href'].includes(word),
+    ['link', 'links', 'url', 'href', 'read', 'learn', 'info', 'information', 'details'].includes(word),
   );
   let link = bare ? findLink(text, all, lastPrompt) : findLink(text, all);
-  if (!link && bare && turns.length > 1) {
-    const earlier = recentTopicPrompt(turns.slice(0, -1), topics);
-    if (earlier) link = findLink(text, all, earlier);
+  if (!link && bare) {
+    // A bare "that link" may follow an answer whose prompt named the project
+    // by its topic words ("how do you choose models?"), not by the page's
+    // own name. The project topic maps back to its page.
+    link = topicLink(lastPrompt, all, topics);
+    if (!link && turns.length > 1) {
+      const earlier = recentTopicPrompt(turns.slice(0, -1), topics);
+      if (earlier) link = topicLink(earlier, all, topics);
+    }
   }
   return { link, bare };
+}
+/** The project page a prompt's topic names, when it names one. */
+function topicLink(
+  prompt: string,
+  links: PromptLink[],
+  topics: { slug: string; title: string; words: string[] }[],
+): PromptLink | null {
+  const topic = projectMatch(prompt, topics);
+  return topic ? links.find((link) => link.url === `/work/${topic.slug}/`) ?? null : null;
 }
 
 /**

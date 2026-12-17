@@ -26,7 +26,8 @@ const CLARIFY =
 // "show me your GitHub", "give me the privacy page". The page name is the
 // subject, so the catalog answers it. Only the named forms count: "show me an
 // example" carries no page name and stays a content question.
-const LINK = /\b(?:link|links|url|href|where (?:is|can i find)|open (?:the|your)|(?:show|give) me (?:the|your))\b/;
+const LINK =
+  /\b(?:link|links|url|href|where (?:is|can i find)|read more|learn more|more (?:info|information|details)|open (?:the|your)|(?:show|give) me (?:the|your))\b/;
 
 const ORDINAL = /\b(first|second|third|fourth|fifth|last|latest|\d+(?:st|nd|rd|th)?)\b/;
 
@@ -79,8 +80,23 @@ export function isLinkRequest(prompt: string): boolean {
  * A connector plus real content ("and how much does it cost?") is a
  * question in its own right and keeps its own topic.
  */
+/** Complete questions whose words are all filler: not a bare follow-up. */
+const WHOLE_QUESTION = new Set([
+  'how are you',
+  'what are you',
+  'what can you do',
+  'what do you do',
+  'what do you know',
+  'what is it',
+  'what is this',
+  'what time is it',
+  'where are you',
+  'who are you',
+]);
 export function isFollowUp(prompt: string): boolean {
-  const tokens = normalize(prompt).split(' ').filter(Boolean);
+  const normalized = normalize(prompt);
+  if (WHOLE_QUESTION.has(normalized)) return false;
+  const tokens = normalized.split(' ').filter(Boolean);
   if (tokens.length === 0) return false;
   return tokens.every((token) => FILLER.has(token) || CONNECTIVE.has(token));
 }

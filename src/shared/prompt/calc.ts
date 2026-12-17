@@ -55,7 +55,7 @@ interface Token {
  * "explain", "why?" (after a calculation), "show your work".
  */
 const STEPS =
-  /\b(?:step by step|steps?|show (?:me )?(?:your |the )?work|walk me through|break it down|explain|why|how did you (?:get|compute|calculate)(?: that| it| this)?)\b/;
+  /\b(?:step by step|show (?:me )?(?:your |the )?steps?|steps?|show (?:me )?(?:your |the )?work|walk me through|break it down|explain|why|how did you (?:get|compute|calculate)(?: that| it| this)?)\b/;
 
 /** True when the prompt asks how the answer was reached. */
 export function isStepsRequest(prompt: string): boolean {

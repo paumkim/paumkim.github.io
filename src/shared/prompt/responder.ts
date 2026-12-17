@@ -295,8 +295,14 @@ export function answer(prompt: string, knowledge: Knowledge = {}): Answer {
   }
 
   // Vary the reply within an intent so repeated prompts do not repeat verbatim.
+  // A generated project intent puts its summary first; the later replies are
+  // section sentences, some of which lean on the section that came before
+  // ("Every project begins with the same structure"). A direct project
+  // question gets that summary, while the other intents keep their variation.
   const replies = best.intent.replies;
-  const index = Math.abs(hash(normalize(prompt))) % replies.length;
+  const index = best.intent.id.startsWith('project-')
+    ? 0
+    : Math.abs(hash(normalize(prompt))) % replies.length;
   return { fallback: false, text: replies[index], match: { id: best.intent.id, score: best.score, phrase: best.phrase } };
 }
 

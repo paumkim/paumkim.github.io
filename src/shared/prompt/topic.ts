@@ -18,8 +18,8 @@ import { contentPhrase, contentWords } from './shape.ts';
 /** How a prompt becomes the loop's topic. */
 export type TopicResolver = (text: string) => string;
 
-/** A topic match this strong is a real subject, not a keyword coincidence. */
-const TOPIC_SCORE = 2;
+/** A topic match this strong is a real subject, not a keyword coincidence (a prefix hit can score 2). */
+const TOPIC_SCORE = 3;
 
 /** The prompt's own subject phrase, used when no site intent matches. */
 export function fallbackTopic(text: string): string {
