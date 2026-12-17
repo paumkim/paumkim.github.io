@@ -2297,6 +2297,21 @@
       "submittedAt": "2026-12-17T05:44:41Z",
       "mergedAt": "2026-12-17T05:45:09Z",
       "mergedInto": "dev"
+    },
+    "prompt-dock-soft-edge": {
+      "agent": "build-primary",
+      "paths": "src/shared/layout/PromptBar.astro,src/shared/styles/global.css,tests/prompt-dock.test.ts,tests/content-dock.test.ts,GLOSSARY.md",
+      "branch": "wt/prompt-dock-soft-edge",
+      "worktree": "worktree/wt-prompt-dock-soft-edge",
+      "status": "done",
+      "createdAt": "2026-12-17T05:54:12Z",
+      "activityAt": "2026-12-17T05:55:15Z",
+      "activity": "submitted prompt-dock-soft-edge — awaiting merge",
+      "session": "ses_d7db1bd93ffeePCdvl0jLKxBeF",
+      "sessionAt": "2026-12-17T05:54:12Z",
+      "submittedAt": "2026-12-17T05:55:15Z",
+      "mergedAt": "2026-12-17T05:55:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
