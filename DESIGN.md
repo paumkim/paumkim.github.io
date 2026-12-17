@@ -56,6 +56,7 @@ One family for headings and body; the mono face only for data. Measure: 44rem ba
 - Radii: 2 / 4 / 6 / 8 / 12px (`--radius-sm` to `--radius-xl`); controls and chips use md to pill, cards use lg, the Prompt bar's floating layers use xl.
 - Elevation: borders before shadows; only the Prompt bar floats, with its own shadow.
 - Motion: `--ease-out` (with an ease-out fallback), 120/180/280ms for UI, 900ms for the page play; respect reduced motion.
+- Theme switch: one screen-level cross-fade at `--theme-fade-duration` (280ms). The View Transitions API paints it when available; without it, the same duration transitions the properties that can interpolate. Nothing recolors on its own schedule, so no element paints the new palette early.
 
 ## Icons and illustration
 
@@ -93,6 +94,7 @@ There is no separate mark file: the wordmark is set in type.
 | --- | --- | --- | --- |
 | | starter identity adopted | no identity existed yet | a recorded replacement |
 | 2026-12-16 | token sheet reconciled with the shipped theme and imported by `global.css` | the sheet was stale and unread, so changing it did nothing | a new token layer or a different stylesheet entry |
+| 2026-12-17 | theme switch is one viewport cross-fade, and the content dock ramps with a mask instead of a paper gradient | the gradient snapped to the new paper mid-fade and stamped a dark bar over the still-light page; the bar's surfaces now alias the shared palette instead of declaring a second one | one animation per element, or a background-image gradient in the dock |
 
 ## Anti-patterns
 

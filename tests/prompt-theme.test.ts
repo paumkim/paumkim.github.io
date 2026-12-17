@@ -32,11 +32,51 @@ function vars(text: string): Map<string, string> {
   }
   return found;
 }
+/**
+ * Every token the block declares, mapped to the token it aliases, or to null
+ * when it carries a literal color. The bar's surfaces and muted text are
+ * aliases of the shared palette, so one value drives page and bar.
+ */
+function declared(text: string): Map<string, string | null> {
+  const found = new Map<string, string | null>();
+  for (const match of text.matchAll(
+    /--([a-z0-9-]+)\s*:\s*(?:var\(\s*--([a-z0-9-]+)\s*\)|#)/g,
+  )) {
+    found.set(match[1], match[2] ?? null);
+  }
+  return found;
+}
 
 const themes = {
+  light: declared(block(':root {')),
+  dark: declared(block(':root[data-theme="dark"] {')),
+};
+const hexes = {
   light: vars(block(':root {')),
   dark: vars(block(':root[data-theme="dark"] {')),
 };
+/**
+ * Follow a token to its value in a theme. A token may be declared there, or
+ * only in the light block as an alias (`--prompt-muted: var(--gray)`): the
+ * alias is followed within the theme asking, so the dark theme resolves the
+ * bar's surfaces through dark's own palette.
+ */
+function value(themeName: 'light' | 'dark', name: string): string {
+  let current = name;
+  for (let hop = 0; hop < 4; hop += 1) {
+    const home = themes[themeName].has(current) ? themeName : 'light';
+    const alias = themes[home].get(current);
+    if (alias === undefined) break;
+    if (alias) {
+      current = alias;
+      continue;
+    }
+    const hex = hexes[home].get(current);
+    if (hex) return hex;
+    break;
+  }
+  return assert.fail(`missing or circular --${name}`);
+}
 
 function luminance(hex: string): number {
   const full = hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
@@ -52,22 +92,16 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-function value(theme: Map<string, string>, name: string): string {
-  const found = theme.get(name);
-  assert.ok(found, `missing --${name}`);
-  return found;
-}
-
-for (const [themeName, theme] of Object.entries(themes)) {
-  const ink = value(theme, 'ink');
+for (const themeName of ['light', 'dark'] as const) {
+  const ink = value(themeName, 'ink');
   const surfaces = ['paper', 'prompt-surface', 'prompt-surface-2'].map((name) =>
-    value(theme, name),
+    value(themeName, name),
   );
 
   test(`${themeName}: prompt text and ink pass 4.5:1 on every prompt surface`, () => {
     for (const surface of surfaces) {
       assert.ok(
-        contrast(value(theme, 'prompt-muted'), surface) >= 4.5,
+        contrast(value(themeName, 'prompt-muted'), surface) >= 4.5,
         `prompt-muted on ${surface}`,
       );
       assert.ok(contrast(ink, surface) >= 4.5, `ink on ${surface}`);
@@ -77,11 +111,11 @@ for (const [themeName, theme] of Object.entries(themes)) {
   test(`${themeName}: prompt borders pass 3:1, strong borders 4.5:1`, () => {
     for (const surface of surfaces) {
       assert.ok(
-        contrast(value(theme, 'prompt-line'), surface) >= 3,
+        contrast(value(themeName, 'prompt-line'), surface) >= 3,
         `prompt-line on ${surface}`,
       );
       assert.ok(
-        contrast(value(theme, 'prompt-line-strong'), surface) >= 4.5,
+        contrast(value(themeName, 'prompt-line-strong'), surface) >= 4.5,
         `prompt-line-strong on ${surface}`,
       );
     }

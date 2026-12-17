@@ -26,14 +26,22 @@ test('the dock edge is one token, used by the sweep', () => {
   assert.match(dockBlock, /height:\s*var\(--prompt-dock,\s*var\(--content-dock\)\)/);
 });
 
-test('the dock paints the page color, not a themed surface', () => {
+test('the dock paints the page color, and ramps it with a mask', () => {
   assert.match(dockBlock, /position:\s*fixed/);
   assert.match(dockBlock, /background:\s*var\(--paper\)/);
-  // The gradient uses the same paper token, so light and dark follow the theme.
-  assert.match(dockBlock, /color-mix\(in srgb, var\(--paper\)/);
-  // The ramp reaches full paper before the bar, so nothing but the bar's own
-  // shadow can sit on a half-transparent band.
-  assert.match(dockBlock, /var\(--paper\) \d+%/);
+  // One color and no background-image: a gradient is a background-image, it
+  // has no color to interpolate, so on a theme switch it snapped to the new
+  // paper in one frame and stamped a hard band of the final color over the
+  // still-fading page. The band must stay a plain background-color.
+  assert.doesNotMatch(dockBlock, /background:\s*linear-gradient/);
+  assert.doesNotMatch(dockBlock, /color-mix\(/);
+  // The ramp is a mask instead: it holds no color at all, so the band rides
+  // the same cross-fade as the page, and it still reaches full paper at the
+  // feather, so nothing but the bar's own shadow can sit on it.
+  assert.match(
+    dockBlock,
+    /mask-image:\s*linear-gradient\(\s*to bottom,\s*transparent 0,\s*#000 var\(--prompt-dock-feather,\s*var\(--content-dock-feather\)\)/,
+  );
 });
 
 test('the dock layers over content but under the Prompt bar', () => {

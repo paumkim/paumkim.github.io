@@ -226,23 +226,46 @@ const structuredData = {
           );
         };
         update();
-        toggle.addEventListener('click', () => {
-          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-          // Cross-fade the palettes for a moment instead of swapping in one
-          // frame; dark-to-light is a flash that hurts. The class only covers
-          // the switch, so ordinary hover and focus stay instant.
-          const calm = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // One place applies a theme: a click here and a prompt request routed
+        // through this button share it, so the fade, the storage, and the aria
+        // state cannot drift apart.
+        const apply = (next) => {
           root.dataset.theme = next;
-          if (calm) {
-            root.classList.add('theme-fade');
-            setTimeout(() => root.classList.remove('theme-fade'), 400);
-          }
           try {
             localStorage.setItem('theme', next);
           } catch {
             // Storage can be unavailable (private mode); the choice lasts the page.
           }
           update();
+        };
+        // The fade lasts as long as the stylesheet says, so the fallback class
+        // comes off exactly when the colors have settled. The minifier may
+        // write the token in seconds, so both units are read.
+        const fadeToken = getComputedStyle(root)
+          .getPropertyValue('--theme-fade-duration')
+          .trim();
+        const fadeMs =
+          (fadeToken.endsWith('ms')
+            ? Number.parseFloat(fadeToken)
+            : Number.parseFloat(fadeToken) * 1000) || 280;
+        toggle.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          const calm = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          // One screen-level cross-fade: the browser snapshots the viewport
+          // before and after the swap, so the page leaves light and arrives
+          // dark together and nothing paints the final palette early. A
+          // per-property fade cannot promise that: a gradient or an image has
+          // no color to interpolate and snaps. The class is that fallback for
+          // a browser without the snapshot API.
+          if (calm && typeof document.startViewTransition === 'function') {
+            document.startViewTransition(() => apply(next));
+            return;
+          }
+          apply(next);
+          if (calm) {
+            root.classList.add('theme-fade');
+            setTimeout(() => root.classList.remove('theme-fade'), fadeMs);
+          }
         });
       })();
     </script>
