@@ -86,7 +86,21 @@ export interface ConverseOptions extends Knowledge {
 }
 
 /** What the decision script returns before the trace is attached. */
-type Decision = Answer & { href?: string; tool?: PromptTool | PlayTool | ClearTool; action?: ActionKind };
+type Decision = Answer & {
+  href?: string;
+  tool?: PromptTool | PlayTool | ClearTool;
+  action?: ActionKind;
+  /**
+   * Other grounded answers the same prompt admits (a recited fact, the site
+   * content, the page summary). The policy ranks these; the first is the
+   * cascade's default when there is no experience to prefer another.
+   */
+  alternatives?: Decision[];
+};
+/** The MDP action a decision stands for. */
+function decisionAction(decision: Decision): ActionKind {
+  return decision.action ?? (decision.fallback ? 'fallback' : 'answer');
+}
 
 const EMAIL = 'paukim.portfolio@gmail.com';
 
@@ -138,9 +152,28 @@ export function converse(
       : CONFIDENT_SCORE;
 
   const result = decide(text, turns, options, record, confidenceBar);
-  const action = result.action ?? (result.fallback ? 'fallback' : 'answer');
-  const choice = chooseAction([action], state, policy);
+  // The decision script says what *can* answer this prompt, and in which
+  // order it would answer by default. The policy then ranks that grounded
+  // set: a longer transcript means more transitions, which means a learned
+  // preference that can move the pick to another answer the same prompt
+  // admits. The reply always comes from the decision the policy picked, so
+  // the trace names the answer that was actually shown.
+  const candidates: Decision[] = [result, ...(result.alternatives ?? [])].filter(
+    (candidate) => candidate.text,
+  );
+  const viable: ActionKind[] = [];
+  for (const candidate of candidates) {
+    const kind = decisionAction(candidate);
+    if (!viable.includes(kind)) viable.push(kind);
+  }
+  const choice = chooseAction(viable, state, policy);
+  const picked =
+    candidates.find((candidate) => decisionAction(candidate) === choice.action) ?? result;
+  const action = decisionAction(picked);
   record('Chose action a_t (policy)', `${action} — ${choice.reason}`);
+  if (viable.length > 1) {
+    record('Ranked the grounded options', viable.join(' → '));
+  }
 
   // Next state s_{t+1}: the situation after the action.
   const nextTopics = state.topicsSeen.length;
@@ -149,7 +182,8 @@ export function converse(
     `t=${state.t} action=${action} reward=${reward ? reward.value : 'n/a'} topics=${nextTopics} experience=${policy.experience}`,
   );
 
-  return { ...result, steps, text: result.text, action };
+  const { alternatives: _ranked, ...chosen } = picked;
+  return { ...chosen, steps, text: picked.text, action };
 }
 
 /** The decision script itself: checks in a fixed order, first decisive one wins. */
@@ -428,7 +462,27 @@ function decide(
   // was rendered on and from the device clock.
   if (isHereQuestion(text) && options.page) {
     record('Read the current page', `${options.page.path} · ${options.page.title}`);
-    return { fallback: false, action: 'here', text: hereAnswer(options.page) };
+    const summary: Decision = {
+      fallback: false,
+      action: 'here',
+      text: hereAnswer(options.page),
+    };
+    // A page question can also name something the page links to ("which page
+    // is the agent view on?"): that link is a grounded alternative. The
+    // policy ranks it against the summary; the summary stays the default.
+    const alternatives: Decision[] = [];
+    for (const item of findOnPage(text, options.page)) {
+      if (!item.href) continue;
+      const detail = item.text && item.text !== item.label ? ` — ${item.text}` : '';
+      alternatives.push({
+        fallback: false,
+        action: 'link',
+        href: item.href,
+        text: `On this page: ${item.label}${detail}.`,
+      });
+      break;
+    }
+    return alternatives.length > 0 ? { ...summary, alternatives } : summary;
   }
   if (isTimeQuestion(text)) {
     const now = options.now ?? new Date();
@@ -444,7 +498,24 @@ function decide(
     if (entry) {
       record('Read the page script', `${entry.origin} · ${entry.id}`);
       const now = options.now ?? new Date();
-      return { fallback: false, action: 'script', text: recite(entry, now) };
+      const recited: Decision = { fallback: false, action: 'script', text: recite(entry, now) };
+      // The same question can also be answered from the site content or the
+      // page summary. Both are grounded, so the policy ranks them; the
+      // recited fact stays first (the cascade's default) and a learned
+      // preference can only move the pick to another answer this prompt
+      // admits.
+      const alternatives: Decision[] = [];
+      const content = answer(text, options);
+      if (
+        !content.fallback &&
+        ((content.match?.phrase ?? false) || (content.match?.score ?? 0) >= confidenceBar)
+      ) {
+        alternatives.push({ fallback: false, action: 'answer', text: compose(content.text) });
+      }
+      if (options.page && isHereQuestion(text)) {
+        alternatives.push({ fallback: false, action: 'here', text: hereAnswer(options.page) });
+      }
+      return alternatives.length > 0 ? { ...recited, alternatives } : recited;
     }
   }
 

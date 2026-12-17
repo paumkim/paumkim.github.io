@@ -22,6 +22,12 @@ export interface PromptEntry {
   steps?: string[];
   /** The exchange this entry belongs to; a prompt and its answer share one. */
   turn?: number;
+  /**
+   * The loop action this reply took ("script", "here", "link", "answer", …).
+   * Stored with the answer so the policy can learn from what actually
+   * happened instead of guessing the action from the reply's wording.
+   */
+  action?: string;
 }
 
 export interface EntryStore {
@@ -31,8 +37,14 @@ export interface EntryStore {
 
 export const SESSION_KEY = 'pau-prompt-session';
 
-/** Oldest entries fall off once a conversation gets this long. */
-export const MAX_ENTRIES = 40;
+/**
+ * Oldest entries fall off once a conversation gets this long. The transcript
+ * is the assistant's only memory, so the window is sized in turns, not
+ * replies: a turn is a prompt, its trace, and its answer (three or four
+ * entries), and a 40-entry window held barely ten turns. The bounded window
+ * keeps the policy's experience from freezing after the first screenful.
+ */
+export const MAX_ENTRIES = 240;
 
 const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'mail', 'trace']);
 
@@ -43,6 +55,9 @@ function isEntry(value: unknown): value is PromptEntry {
     return false;
   }
   if (entry.turn !== undefined && (typeof entry.turn !== 'number' || !Number.isInteger(entry.turn))) {
+    return false;
+  }
+  if (entry.action !== undefined && typeof entry.action !== 'string') {
     return false;
   }
   if (entry.role === 'mail') {
@@ -62,7 +77,14 @@ export function trimEntries(
   entries: PromptEntry[],
   limit: number = MAX_ENTRIES,
 ): PromptEntry[] {
-  return entries.slice(-Math.max(1, limit));
+  if (entries.length <= limit) return entries;
+  const cut = entries.slice(-Math.max(1, limit));
+  // Never start mid-turn: a reply without its prompt would replay as a turn
+  // the reader never asked. Drop leading side notes until a prompt begins the
+  // kept window.
+  let start = 0;
+  while (start < cut.length && cut[start].role !== 'prompt') start += 1;
+  return start < cut.length ? cut.slice(start) : cut;
 }
 
 export function parseEntries(raw: string | null): PromptEntry[] {
@@ -112,6 +134,8 @@ export interface Turn {
   reply: string;
   /** True when the reply was a fallback rather than an answer from the site. */
   fallback: boolean;
+  /** The loop action the reply took, when the transcript recorded it. */
+  action?: string;
 }
 
 /** Group a transcript into turns, oldest first. Prompts without a reply yet are kept with an empty reply. */
@@ -134,6 +158,7 @@ export function toTurns(entries: PromptEntry[]): Turn[] {
     if (!pending || entry.role === 'mail' || entry.role === 'trace') continue;
     pending.reply = entry.text;
     pending.fallback = entry.role === 'fallback';
+    if (entry.action) pending.action = entry.action;
     pending = null;
   }
 

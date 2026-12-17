@@ -91,6 +91,11 @@ export function findOnPage(prompt: string, page: PageContext, limit = 3): PageIt
     }
     const label = normalize(item.label);
     if (label && needles.some((n) => label === n || label.includes(n) || n.includes(label))) score += 2;
+    // Content on this page outranks a site-wide link that merely appears in
+    // the layout: "is there a YouTube link here" should prefer the page's own
+    // mention over the footer link when both match. The bonus only applies to
+    // an item that already matched, so it cannot make every fact a hit.
+    if (score > 0 && !item.href) score += 1;
     return { item, score };
   });
   return scored
