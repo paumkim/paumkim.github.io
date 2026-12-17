@@ -18,6 +18,7 @@ test('each known shortcut parses exactly', () => {
   assert.deepEqual(parseShortcut('/loop'), { name: 'loop' });
   assert.deepEqual(parseShortcut('/stack'), { name: 'stack' });
   assert.deepEqual(parseShortcut('/clear'), { name: 'clear' });
+  assert.deepEqual(parseShortcut('/export'), { name: 'export' });
 });
 
 test('parsing tolerates case and surrounding space', () => {
@@ -38,12 +39,15 @@ test('non-slash and multi-word prompts are not shortcuts', () => {
 test('shortcut texts name the email and the help list', () => {
   const email = 'paukim.portfolio@gmail.com';
   assert.match(shortcutText('help', email), /\/loop/);
+  assert.match(shortcutText('help', email), /\/export/);
   assert.match(shortcutText('contact', email), new RegExp(email));
   assert.equal(shortcutText('copy-email', email), email);
+  assert.match(shortcutText('export', email), /transcript/i);
   assert.match(unknownShortcutText('/foo'), /\/help/);
   assert.equal(shortcutHref('loop'), '/work/goal-loop/');
   assert.equal(shortcutHref('stack'), '/work/this-site/');
   assert.equal(shortcutHref('help'), undefined);
+  assert.equal(shortcutHref('export'), undefined);
 });
 
 test('the focus shortcut is ⌘K/Ctrl+K anywhere, or a bare / outside a field', () => {

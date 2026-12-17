@@ -10,7 +10,8 @@ export type PromptShortcutName =
   | 'copy-email'
   | 'loop'
   | 'stack'
-  | 'clear';
+  | 'clear'
+  | 'export';
 
 export type PromptShortcut =
   | { name: PromptShortcutName }
@@ -23,6 +24,7 @@ const SHORTCUT_NAMES: readonly PromptShortcutName[] = [
   'loop',
   'stack',
   'clear',
+  'export',
 ];
 
 /**
@@ -54,6 +56,8 @@ export function shortcutText(name: PromptShortcutName, email: string): string {
       return "This site: static Astro HTML, TypeScript, zero backend, no API calls. The Prompt bar is a local script compiled from the page content.";
     case 'clear':
       return 'Starting over.';
+    case 'export':
+      return 'Exported the transcript as a JSON file.';
   }
 }
 
@@ -70,7 +74,7 @@ export function shortcutHref(name: PromptShortcutName): string | undefined {
 }
 
 export const SHORTCUT_HELP =
-  'Shortcuts: /loop explains loop-breakers, /stack lists this site\'s stack, /contact gives my email, /copy-email copies it, /clear starts over.';
+  'Shortcuts: /loop explains loop-breakers, /stack lists this site\'s stack, /contact gives my email, /copy-email copies it, /export downloads the transcript, /clear starts over.';
 
 /** The reply text for an unknown `/...` shortcut. */
 export function unknownShortcutText(raw: string): string {
