@@ -8,23 +8,38 @@
   box-sizing: border-box;
 }
 
-/* Theme switches ease instead of flashing: the toggle adds .theme-fade for
-   one short moment, so colors cross-fade between palettes and hover/focus
-   feedback stays instant the rest of the time. Nothing moves here, and
-   prefers-reduced-motion gets the instant swap. */
+/* One theme switch, two ways to paint it, one duration.
+   The default path is the View Transitions API: the browser snapshots the
+   whole viewport before and after the swap and cross-fades the two images,
+   so the page leaves light and arrives dark as one screen. No element can
+   paint the final palette early, which is what a per-property fade can never
+   promise (a gradient or an image has no color to interpolate, so it snaps).
+   The .theme-fade class below is the fallback for a browser without the API:
+   the same duration, applied to the properties that do interpolate. */
 @media (prefers-reduced-motion: no-preference) {
   .theme-fade,
   .theme-fade *,
   .theme-fade *::before,
   .theme-fade *::after {
     transition:
-      background-color 400ms ease,
-      color 400ms ease,
-      border-color 400ms ease,
-      box-shadow 400ms ease,
-      fill 400ms ease,
-      stroke 400ms ease,
-      outline-color 400ms ease !important;
+      background-color var(--theme-fade-duration) ease,
+      color var(--theme-fade-duration) ease,
+      border-color var(--theme-fade-duration) ease,
+      box-shadow var(--theme-fade-duration) ease,
+      fill var(--theme-fade-duration) ease,
+      stroke var(--theme-fade-duration) ease,
+      outline-color var(--theme-fade-duration) ease !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--theme-fade-duration, 280ms);
+    animation-timing-function: ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }
 
@@ -43,6 +58,10 @@ html {
      band is fully opaque by the time it reaches the Prompt bar, so no
      half-faded text ever sits beside an open transcript. */
   --content-dock-feather: 1rem;
+  /* The theme switch duration: the element fallback transitions it, the
+     script waits it out, and the view-transition rules above repeat the
+     literal, because a pseudo-element need not inherit it. */
+  --theme-fade-duration: 280ms;
 }
 
 body {
@@ -101,18 +120,24 @@ body::after {
   left: 0;
   z-index: 15;
   height: var(--prompt-dock, var(--content-dock));
-  /* Older engines lack color-mix and drop the gradient: a solid paper band
-     is the honest fallback, the same hard cut the dock means. */
+  /* The band is one color, the page's own paper, ramped out at its top edge
+     by a mask instead of a background gradient. A gradient is a
+     background-image: it has no color to interpolate, so on a theme switch
+     it snapped to the new paper in one frame and stamped a hard band of the
+     final color over the still-fading page. A mask holds no color at all,
+     so the band rides the same cross-fade as the rest of the screen.
+     Older engines without mask support drop the ramp and get the solid
+     paper band, the honest hard cut the dock means. */
   background: var(--paper);
-  /* The ramp is measured in pixels, not percentages: the band's height
-     changes with the conversation, and a percentage stop would put the
-     opaque edge far below the bar and let text show through the middle. */
-  background: linear-gradient(
+  -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    color-mix(in srgb, var(--paper) 55%, transparent)
-      calc(var(--prompt-dock-feather, var(--content-dock-feather)) / 2),
-    var(--paper) var(--prompt-dock-feather, var(--content-dock-feather))
+    #000 var(--prompt-dock-feather, var(--content-dock-feather))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 var(--prompt-dock-feather, var(--content-dock-feather))
   );
   pointer-events: none;
 }

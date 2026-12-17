@@ -41,10 +41,14 @@
 
   /* Prompt session area: tuned for reading, not decoration.
      muted >= 4.5:1 on paper/surface/surface-2; line >= 3:1 on paper/surface;
-     line-strong >= 4.5:1 on paper/surface (hover/focus boundaries). */
-  --prompt-surface: #ffffff;
-  --prompt-surface-2: #f1efe9;
-  --prompt-muted: #555550;
+     line-strong >= 4.5:1 on paper/surface (hover/focus boundaries).
+     Surface, surface-2, and muted are aliases, not a second palette: one
+     value drives the page and the bar, so no palette change can leave the
+     bar behind. Only the two border tiers stand alone, because the bar's
+     borders clear a higher floor than the page's hairlines do. */
+  --prompt-surface: var(--surface);
+  --prompt-surface-2: var(--surface-2);
+  --prompt-muted: var(--gray);
   --prompt-line: #7d7d74;
   --prompt-line-strong: #555550;
 }
@@ -61,9 +65,7 @@
   --rule-strong: #716c64;
   --selection: #33322d;
 
-  --prompt-surface: #1e1d1b;
-  --prompt-surface-2: #26231f;
-  --prompt-muted: #a9a59c;
+  /* The bar's surfaces and muted text follow the aliases above. */
   --prompt-line: #7a766d;
   --prompt-line-strong: #969087;
 }

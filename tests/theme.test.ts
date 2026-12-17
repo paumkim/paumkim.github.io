@@ -29,10 +29,29 @@ function vars(text: string): Map<string, string> {
   }
   return found;
 }
+/**
+ * Every theme token a block declares, mapped to the token it aliases, or to
+ * null when it carries a literal color. A token may be an alias (`--prompt-muted:
+ * var(--gray)`) so one palette drives the page and the bar; the dark block then
+ * only overrides the token the alias points at.
+ */
+function declared(text: string): Map<string, string | null> {
+  const found = new Map<string, string | null>();
+  for (const match of text.matchAll(
+    /--([a-z0-9-]+)\s*:\s*(?:var\(\s*--([a-z0-9-]+)\s*\)|#)/g,
+  )) {
+    found.set(match[1], match[2] ?? null);
+  }
+  return found;
+}
 
 const themes = {
   light: vars(block(':root {')),
   dark: vars(block(':root[data-theme="dark"] {')),
+};
+const declaredThemes = {
+  light: declared(block(':root {')),
+  dark: declared(block(':root[data-theme="dark"] {')),
 };
 
 function luminance(hex: string): number {
@@ -56,7 +75,19 @@ function value(theme: Map<string, string>, name: string): string {
 }
 
 test('light and dark define the same theme tokens', () => {
-  assert.deepEqual([...themes.light.keys()].sort(), [...themes.dark.keys()].sort());
+  // Every token the light theme declares is either overridden by dark or an
+  // alias to a token dark overrides, so a token can never exist in one theme
+  // and fall back to nothing in the other.
+  const unresolved = [...declaredThemes.light.entries()]
+    .filter(([name, alias]) => !declaredThemes.dark.has(alias ?? name))
+    .map(([name]) => name);
+  assert.deepEqual(unresolved, [], 'tokens light declares that dark never settles');
+  const extra = [...declaredThemes.dark.keys()].filter(
+    (name) => !declaredThemes.light.has(name),
+  );
+  assert.deepEqual(extra, [], 'tokens only dark declares');
+  // The colors themselves still differ where they should.
+  assert.notEqual(themes.light.get('paper'), themes.dark.get('paper'));
 });
 
 for (const [themeName, theme] of Object.entries(themes)) {
@@ -110,8 +141,8 @@ test('the token sheet is the single source of theme values', () => {
 test('print overrides only tokens the sheet defines', () => {
   const print = globalCss.slice(globalCss.indexOf('@media print'));
   const defined = new Set([
-    ...vars(block(':root {')).keys(),
-    ...vars(block(':root[data-theme="dark"] {')).keys(),
+    ...declared(block(':root {')).keys(),
+    ...declared(block(':root[data-theme="dark"] {')).keys(),
   ]);
   for (const name of vars(print).keys()) {
     assert.ok(defined.has(name), `print defines --${name}, which the token sheet does not`);
