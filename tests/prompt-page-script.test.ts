@@ -57,6 +57,20 @@ test('the record script recites only what the record publishes', () => {
   assert.match(family?.text ?? '', /6 siblings/);
 });
 
+test('a residence question must name Pau instead of capturing a project', () => {
+  const script = {
+    path: '/about/',
+    lines: recordLines({ fullName: 'Pau Kim', livesIn: 'United States of America' }),
+  };
+  assert.equal(matchScript('where does goal-loop live?', script), null);
+  assert.match(matchScript('where does pau live', script)?.text ?? '', /United States/);
+  assert.match(matchScript('where does pau kim live', script)?.text ?? '', /United States/);
+
+  const answer = converse('where does goal-loop live?', [], { script });
+  assert.equal(answer.action, 'answer');
+  assert.match(answer.text, /Goal-loop generates/);
+});
+
 test('record answers use the published full name in every line', () => {
   const lines = recordLines({
     fullName: 'Pau Example',
