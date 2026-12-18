@@ -2557,6 +2557,21 @@
       "submittedAt": "2026-12-18T01:57:02Z",
       "mergedAt": "2026-12-18T01:57:15Z",
       "mergedInto": "dev"
+    },
+    "prompt-word-forms": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/prompt-word-forms",
+      "worktree": "worktree/wt-prompt-word-forms",
+      "status": "done",
+      "createdAt": "2026-12-18T02:14:42Z",
+      "activityAt": "2026-12-18T02:16:37Z",
+      "activity": "submitted prompt-word-forms — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-18T02:14:42Z",
+      "submittedAt": "2026-12-18T02:16:37Z",
+      "mergedAt": "2026-12-18T02:16:46Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
