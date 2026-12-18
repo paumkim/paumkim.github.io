@@ -3217,6 +3217,21 @@
       "submittedAt": "2026-12-18T09:20:42Z",
       "mergedAt": "2026-12-18T09:20:54Z",
       "mergedInto": "dev"
+    },
+    "calc-scale-and-compound": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/shape.ts,tests/prompt-shape.test.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/calc-scale-and-compound",
+      "worktree": "worktree/wt-calc-scale-and-compound",
+      "status": "done",
+      "createdAt": "2026-12-18T09:27:27Z",
+      "activityAt": "2026-12-18T09:28:20Z",
+      "activity": "submitted calc-scale-and-compound — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:27:27Z",
+      "submittedAt": "2026-12-18T09:28:20Z",
+      "mergedAt": "2026-12-18T09:28:32Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
