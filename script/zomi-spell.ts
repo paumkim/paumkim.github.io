@@ -180,7 +180,7 @@ const MOJIBAKE_MAP: Record<string, string> = {
 };
 
 const MOJIBAKE_RE = new RegExp(
-  '\\u00E2\\u20AC(?:[\\u2122\\u0153\\u009D\\u0093\\u0094\\u0098\\u009E\\u00A6])|\\u00C2[\\u0027\\u2018\\u2019\\u201C\\u201D\\u201E\\u201F]',
+  '\\u00E2\\u20AC(?:[\\u2122\\u0153\\u009D\\u0093\\u0094\\u0098\\u009E\\u00A6])|\\u00C2[\\u0027\\u2018\\u2019\\u201A\\u201C\\u201D\\u201E\\u201F]',
   'g',
 );
 
