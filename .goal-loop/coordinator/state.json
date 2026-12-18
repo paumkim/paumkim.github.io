@@ -2797,6 +2797,21 @@
       "submittedAt": "2026-12-18T05:23:51Z",
       "mergedAt": "2026-12-18T05:24:05Z",
       "mergedInto": "dev"
+    },
+    "local-time-place-articles": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/here.ts,tests/prompt-here.test.ts",
+      "branch": "wt/local-time-place-articles",
+      "worktree": "worktree/wt-local-time-place-articles",
+      "status": "done",
+      "createdAt": "2026-12-18T05:30:08Z",
+      "activityAt": "2026-12-18T05:31:19Z",
+      "activity": "submitted local-time-place-articles — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:30:08Z",
+      "submittedAt": "2026-12-18T05:31:19Z",
+      "mergedAt": "2026-12-18T05:31:31Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
