@@ -2812,6 +2812,21 @@
       "submittedAt": "2026-12-18T05:31:19Z",
       "mergedAt": "2026-12-18T05:31:31Z",
       "mergedInto": "dev"
+    },
+    "prompt-negated-play-reset": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/play.ts,tests/prompt-play.test.ts",
+      "branch": "wt/prompt-negated-play-reset",
+      "worktree": "worktree/wt-prompt-negated-play-reset",
+      "status": "done",
+      "createdAt": "2026-12-18T05:35:44Z",
+      "activityAt": "2026-12-18T05:36:21Z",
+      "activity": "submitted prompt-negated-play-reset — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:35:44Z",
+      "submittedAt": "2026-12-18T05:36:21Z",
+      "mergedAt": "2026-12-18T05:36:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
