@@ -95,7 +95,7 @@ function vowelGroups(word: string): number {
 /** A final consonant is doubled before -ed/-ing for a one-syllable CVC word. */
 function doublesFinal(verb: string): boolean {
   if (vowelGroups(verb) !== 1) return false;
-  const [, last, middle, before] = /([^aeiouywx])([aeiou])([^aeiou])$/i.exec(verb) ?? [];
+  const [, last, middle, before] = /([^aeiouywx])([aeiou])([^aeiouywx])$/i.exec(verb) ?? [];
   return Boolean(last && middle && before);
 }
 
