@@ -369,11 +369,15 @@ export function projectMatch(
   topics: { slug: string; title: string; words: string[] }[],
 ): { slug: string; title: string; score: number } | null {
   const tokens = new Set(words(prompt));
+  const padded = ` ${slugWords(prompt)} `;
   let best: { slug: string; title: string; score: number } | null = null;
   for (const topic of topics) {
     let score = 0;
     for (const word of topic.words) {
-      if (tokens.has(word)) score += word.length;
+      const phrase = slugWords(word);
+      if (tokens.has(word) || (word.includes('-') && padded.includes(` ${phrase} `))) {
+        score += word.length;
+      }
     }
     if (score > 0 && (!best || score > best.score)) {
       best = { slug: topic.slug, title: topic.title, score };
