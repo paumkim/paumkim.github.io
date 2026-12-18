@@ -3202,6 +3202,21 @@
       "submittedAt": "2026-12-18T09:12:43Z",
       "mergedAt": "2026-12-18T09:12:57Z",
       "mergedInto": "dev"
+    },
+    "about-residence-keyword-scope": {
+      "agent": "build-primary",
+      "paths": "src/features/about/script.ts,tests/prompt-page-script.test.ts",
+      "branch": "wt/about-residence-keyword-scope",
+      "worktree": "worktree/wt-about-residence-keyword-scope",
+      "status": "done",
+      "createdAt": "2026-12-18T09:19:42Z",
+      "activityAt": "2026-12-18T09:20:42Z",
+      "activity": "submitted about-residence-keyword-scope — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:19:43Z",
+      "submittedAt": "2026-12-18T09:20:42Z",
+      "mergedAt": "2026-12-18T09:20:54Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
