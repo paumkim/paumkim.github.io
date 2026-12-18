@@ -2917,6 +2917,21 @@
       "submittedAt": "2026-12-18T06:16:43Z",
       "mergedAt": "2026-12-18T06:16:54Z",
       "mergedInto": "dev"
+    },
+    "llms-external-repo-guard": {
+      "agent": "build-primary",
+      "paths": "script/check-sitemap.mjs,tests/sitemap-check.test.ts",
+      "branch": "wt/llms-external-repo-guard",
+      "worktree": "worktree/wt-llms-external-repo-guard",
+      "status": "done",
+      "createdAt": "2026-12-18T06:20:45Z",
+      "activityAt": "2026-12-18T06:22:16Z",
+      "activity": "submitted llms-external-repo-guard — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T06:20:45Z",
+      "submittedAt": "2026-12-18T06:22:16Z",
+      "mergedAt": "2026-12-18T06:22:30Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
