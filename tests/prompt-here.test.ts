@@ -76,6 +76,21 @@ test('a partial city name does not borrow a containing zone', () => {
   assert.doesNotMatch(local, /only know/);
 });
 
+test('an article-led place is not mistaken for a local time phrase', () => {
+  const now = new Date('2026-12-14T09:05:00Z');
+  const hague = timeAnswer(now, {
+    timeZone: 'Europe/Berlin',
+    prompt: 'what time is it in The Hague',
+  });
+  assert.match(hague, /not The Hague's/);
+
+  const morning = timeAnswer(now, {
+    timeZone: 'Europe/Berlin',
+    prompt: 'what time is it in the morning',
+  });
+  assert.doesNotMatch(morning, /only know/);
+});
+
 test('conversation answers page and time questions before content matching', () => {
   const now = new Date('2026-12-14T09:05:00Z');
   const page = converse('What is this page about?', [], { page: about, now });
