@@ -3172,6 +3172,21 @@
       "submittedAt": "2026-12-18T09:00:32Z",
       "mergedAt": "2026-12-18T09:00:43Z",
       "mergedInto": "dev"
+    },
+    "homepage-model-lab-pointer": {
+      "agent": "build-primary",
+      "paths": "src/pages/index.astro,tests/homepage.test.ts",
+      "branch": "wt/homepage-model-lab-pointer",
+      "worktree": "worktree/wt-homepage-model-lab-pointer",
+      "status": "done",
+      "createdAt": "2026-12-18T09:02:56Z",
+      "activityAt": "2026-12-18T09:03:29Z",
+      "activity": "submitted homepage-model-lab-pointer — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:02:56Z",
+      "submittedAt": "2026-12-18T09:03:29Z",
+      "mergedAt": "2026-12-18T09:03:41Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
