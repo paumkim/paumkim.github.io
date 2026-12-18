@@ -54,6 +54,8 @@ test('questions, opinions, and negations never act', () => {
     'dark mode looks nice',
     'the dark theme is pretty',
     "don't make it dark",
+    'not make it dark',
+    'cannot make it dark',
     'no dark mode please',
     'what theme is this',
     // A leading auxiliary is a question, not an ask: "should I" is advice

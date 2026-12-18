@@ -21,7 +21,7 @@ export interface PlayTool {
 }
 
 const POLITE = /\b(?:please|pls|for me)\b|\b(?:can|could|would|will) you\b/;
-const NEGATION = /\b(?:don t|do not|never)\b|^(?:no|nope)\b/;
+const NEGATION = /\b(?:don t|do not|never|not|cannot)\b|^(?:no|nope)\b/;
 const QUESTION =
   /^(?:what|why|how|where|when|which|who|is|are|was|were|does|did|has|have|am|can|could|would|will|should|shall|may|might|must)\b|^do (?:you|i|we|they)\b/;
 
