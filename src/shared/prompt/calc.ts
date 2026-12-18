@@ -143,6 +143,7 @@ function wordsToNumbers(text: string): string {
   let current = 0;
   let total = 0;
   let inRun = false;
+  let hasAmount = false;
 
   const flush = () => {
     if (!inRun) return;
@@ -150,15 +151,18 @@ function wordsToNumbers(text: string): string {
     current = 0;
     total = 0;
     inRun = false;
+    hasAmount = false;
   };
 
   for (const token of tokens) {
     if (token in UNITS) {
       current += UNITS[token];
       inRun = true;
+      hasAmount = true;
     } else if (token in TENS) {
       current += TENS[token];
       inRun = true;
+      hasAmount = true;
     } else if (token in SCALES || token === 'hundred') {
       // A number before a scale multiplies it, spelled out ("two hundred")
       // or written as digits ("1.5 billion"); a bare scale is one.
@@ -167,12 +171,15 @@ function wordsToNumbers(text: string): string {
       const written = last !== undefined && NUMBER_TOKEN.test(last)
         ? Number(out.pop()!.replace(/,/g, ''))
         : null;
-      const amount = written ?? (current || 1);
+      // A bare scale is one, but an explicit word-form zero must stay zero.
+      const amount = written ?? (hasAmount ? current : 1);
       if (scale === 100) {
         current = amount * scale;
+        hasAmount = true;
       } else {
         total += amount * scale;
         current = 0;
+        hasAmount = false;
       }
       inRun = true;
     } else {
