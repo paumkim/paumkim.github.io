@@ -13,7 +13,7 @@ import type { Celebration } from './celebrations';
 
 interface Props {
   celebrations: Celebration[];
-  /** `ribbon` is the standalone line; `pill` is title-only, inline in a pill. */
+  /** `ribbon` is the standalone line; `pill` keeps the same content inline. */
   variant?: 'ribbon' | 'pill';
 }
 
@@ -35,6 +35,7 @@ const { celebrations, variant = 'ribbon' } = Astro.props;
             <span aria-hidden="true">·</span>{' '}
             <span class="celebration-mark" aria-hidden="true">✦</span>{' '}
             <span class="celebration-title">{event.title}</span>
+            {event.note && <span class="celebration-note"> {event.note}</span>}
           </span>
         ))}
       </aside>
