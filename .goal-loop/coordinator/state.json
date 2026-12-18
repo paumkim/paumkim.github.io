@@ -2617,6 +2617,21 @@
       "submittedAt": "2026-12-18T03:23:56Z",
       "mergedAt": "2026-12-18T03:24:08Z",
       "mergedInto": "dev"
+    },
+    "fix-birth-date-clock-routing": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/here.ts,src/shared/prompt/conversation.ts,tests/prompt-here.test.ts,tests/prompt-page-script.test.ts",
+      "branch": "wt/fix-birth-date-clock-routing",
+      "worktree": "worktree/wt-fix-birth-date-clock-routing",
+      "status": "done",
+      "createdAt": "2026-12-18T04:20:39Z",
+      "activityAt": "2026-12-18T04:22:34Z",
+      "activity": "submitted fix-birth-date-clock-routing — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:20:39Z",
+      "submittedAt": "2026-12-18T04:22:34Z",
+      "mergedAt": "2026-12-18T04:22:49Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
