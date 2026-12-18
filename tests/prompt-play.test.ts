@@ -26,7 +26,7 @@ test('the barrel roll has its classic spellings', () => {
   }
 });
 
-test('reset puts the page back, and is checked before refusal', () => {
+test('reset puts the page back for affirmative requests', () => {
   for (const prompt of ['reset', 'reset the page', 'undo the tilt', 'straighten the page', 'put it back', 'back to normal', 'stop the spin']) {
     assert.equal(playRequest(prompt), 'reset', prompt);
   }
@@ -37,6 +37,8 @@ test('questions, negations, and ordinary uses never act', () => {
     'what is a barrel roll',
     'what does tilt mean',
     "don't tilt it",
+    "don't undo the tilt",
+    'do not stop the spin',
     'no barrel roll please',
     'roll out the feature',
     'tilt the camera in the photo',
@@ -79,6 +81,9 @@ test('converse carries the play tool alongside the reply', () => {
 
   const reset = converse('reset');
   assert.deepEqual(reset.tool, { name: 'play', effect: 'reset' });
+
+  const negatedReset = converse("don't undo the tilt");
+  assert.equal(negatedReset.tool, undefined);
 
   // A mention is answered without a tool.
   const question = converse('what is a barrel roll?');
