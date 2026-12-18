@@ -3247,6 +3247,21 @@
       "submittedAt": "2026-12-18T09:39:43Z",
       "mergedAt": "2026-12-18T09:39:57Z",
       "mergedInto": "dev"
+    },
+    "prompt-note-knowledge": {
+      "agent": "build-primary",
+      "paths": "script/generate-knowledge.mjs,src/shared/prompt/note-knowledge.ts,src/shared/prompt/generated-knowledge.ts,tests/prompt-knowledge.test.ts,src/shared/prompt/generated-typo-guard.ts",
+      "branch": "wt/prompt-note-knowledge",
+      "worktree": "worktree/wt-prompt-note-knowledge",
+      "status": "done",
+      "createdAt": "2026-12-18T09:46:41Z",
+      "activityAt": "2026-12-18T09:49:02Z",
+      "activity": "submitted prompt-note-knowledge — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:46:41Z",
+      "submittedAt": "2026-12-18T09:49:02Z",
+      "mergedAt": "2026-12-18T09:49:13Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
