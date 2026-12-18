@@ -3367,6 +3367,21 @@
       "submittedAt": "2026-12-18T11:01:20Z",
       "mergedAt": "2026-12-18T11:01:34Z",
       "mergedInto": "dev"
+    },
+    "theme-lookalike-guidance": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/theme.ts,tests/prompt-theme-request.test.ts",
+      "branch": "wt/theme-lookalike-guidance",
+      "worktree": "worktree/wt-theme-lookalike-guidance",
+      "status": "done",
+      "createdAt": "2026-12-18T11:06:37Z",
+      "activityAt": "2026-12-18T11:07:44Z",
+      "activity": "submitted theme-lookalike-guidance — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T11:06:37Z",
+      "submittedAt": "2026-12-18T11:07:44Z",
+      "mergedAt": "2026-12-18T11:07:58Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
