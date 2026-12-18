@@ -217,6 +217,8 @@ export function readExpression(prompt: string): string | null {
     .trim();
 
   if (FRAME.test(text)) text = text.replace(FRAME, '');
+  // Remove terminal punctuation before recognizing a trailing request for the answer.
+  text = text.replace(/[\s=?]+$/, '').trim();
   // A trailing request for the answer ("2 plus 2 equals", "2 plus 2 is what")
   // is not part of the expression.
   text = text.replace(/\s+is\s+what$/, '').replace(/\s+(?:equal(?:s| to)?|is)$/, '');
