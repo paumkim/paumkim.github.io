@@ -3142,6 +3142,21 @@
       "submittedAt": "2026-12-18T08:49:23Z",
       "mergedAt": "2026-12-18T08:49:36Z",
       "mergedInto": "dev"
+    },
+    "prompt-play-question-reset": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/play.ts,tests/prompt-play.test.ts",
+      "branch": "wt/prompt-play-question-reset",
+      "worktree": "worktree/wt-prompt-play-question-reset",
+      "status": "done",
+      "createdAt": "2026-12-18T08:52:45Z",
+      "activityAt": "2026-12-18T08:53:49Z",
+      "activity": "submitted prompt-play-question-reset — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:52:45Z",
+      "submittedAt": "2026-12-18T08:53:49Z",
+      "mergedAt": "2026-12-18T08:54:00Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
