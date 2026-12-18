@@ -56,10 +56,14 @@ test('a question frame does not hide the arithmetic', () => {
   // A trailing request for the answer is not part of the expression.
   assert.equal(calcAnswer('2 plus 2 equals')?.value, 4);
   assert.equal(calcAnswer('2 plus 2 equals?')?.value, 4);
+  assert.equal(calcAnswer('2 plus 2 equals.')?.value, 4);
   assert.equal(calcAnswer('2 plus 2 is what')?.value, 4);
   assert.equal(calcAnswer('2 plus 2 is what?')?.value, 4);
+  assert.equal(calcAnswer('2 plus 2 is what!')?.value, 4);
   assert.equal(calcAnswer('what is 2 plus 2 equal to')?.value, 4);
   assert.equal(calcAnswer('what is 2 plus 2 equal to?')?.value, 4);
+  assert.equal(calcAnswer('what is 1+1!')?.value, 2);
+  assert.equal(calcAnswer('what is 1+1.')?.value, 2);
   // "negative" is a sign, not a word to drop.
   assert.equal(calcAnswer('negative five plus three')?.value, -2);
   assert.equal(calcAnswer('5 plus negative 3')?.value, 2);
