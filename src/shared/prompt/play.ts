@@ -5,9 +5,10 @@
  * decides: playRequest() reads a prompt and returns the effect to play (or
  * null), and the bar applies it as one attribute on <html>. Like the theme
  * tool, a false request is worse than a missed one: the prompt must be a
- * clear ask, and questions ("what is a barrel roll?"), negations ("don't
- * tilt it"), and ordinary uses of the words ("roll out a feature") never
- * act. The effects are cheap: a static lean, one spin, and a reset.
+ * clear ask, and questions ("what is a barrel roll?"), opinions ("I like a
+ * barrel roll"), negations ("don't tilt it"), and ordinary uses of the words
+ * ("roll out a feature") never act. The effects are cheap: a static lean, one
+ * spin, and a reset.
  */
 
 import { normalize } from './memory.ts';
@@ -24,6 +25,10 @@ const POLITE = /\b(?:please|pls|for me)\b|\b(?:can|could|would|will) you\b/;
 const NEGATION = /\b(?:don t|do not|never|not|cannot)\b|^(?:no|nope)\b/;
 const QUESTION =
   /^(?:what|why|how|where|when|which|who|is|are|was|were|does|did|has|have|am|can|could|would|will|should|shall|may|might|must)\b|^do (?:you|i|we|they)\b/;
+// Statements about the joke are not requests: "I like a barrel roll" and
+// "barrel roll looks fun" must get guidance rather than starting the page.
+const OPINION =
+  /\b(?:i|we)\b[^.]*\b(?:like|love|hate|prefer|fancy)\b|\b(?:looks?|seems?|feels?)\s+(?:fun|nice|cool|better|best|good|great|pretty)\b|\b(?:is|was|would be|could be)\s+(?:fun|nice|cool|better|best|good|great|pretty)\b/;
 
 /** "reset", "reset the page", "undo", "normal again": put it back. */
 const RESET_BARE =
@@ -54,7 +59,7 @@ export function playRequest(prompt: string): PlayEffect | null {
   const text = normalize(prompt);
   if (!text) return null;
 
-  if (NEGATION.test(text)) return null;
+  if (NEGATION.test(text) || OPINION.test(text)) return null;
   if (RESET_BARE.test(text) || RESET_PHRASE.test(text)) return 'reset';
   if (QUESTION.test(text) && !POLITE.test(text)) return null;
 

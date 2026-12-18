@@ -32,7 +32,7 @@ test('reset puts the page back for affirmative requests', () => {
   }
 });
 
-test('questions, negations, and ordinary uses never act', () => {
+test('questions, opinions, negations, and ordinary uses never act', () => {
   for (const prompt of [
     'what is a barrel roll',
     'what does tilt mean',
@@ -42,6 +42,9 @@ test('questions, negations, and ordinary uses never act', () => {
     'cannot spin the page',
     'do not stop the spin',
     'no barrel roll please',
+    'I like a barrel roll',
+    'barrel roll looks fun',
+    'the tilt is pretty',
     'roll out the feature',
     'tilt the camera in the photo',
     'how do I spin up a server',
@@ -91,6 +94,10 @@ test('converse carries the play tool alongside the reply', () => {
   const question = converse('what is a barrel roll?');
   assert.equal(question.tool, undefined);
   assert.match(question.text, /reset/);
+
+  const opinion = converse('I like a barrel roll');
+  assert.equal(opinion.tool, undefined);
+  assert.match(opinion.text, /reset/);
 });
 
 test('reduced motion is honored in the reply and in the CSS', () => {
