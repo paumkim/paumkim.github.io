@@ -3082,6 +3082,21 @@
       "submittedAt": "2026-12-18T08:13:43Z",
       "mergedAt": "2026-12-18T08:13:57Z",
       "mergedInto": "dev"
+    },
+    "calc-terminal-sentence-punctuation": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/calc-terminal-sentence-punctuation",
+      "worktree": "worktree/wt-calc-terminal-sentence-punctuation",
+      "status": "done",
+      "createdAt": "2026-12-18T08:16:39Z",
+      "activityAt": "2026-12-18T08:17:25Z",
+      "activity": "submitted calc-terminal-sentence-punctuation — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:16:39Z",
+      "submittedAt": "2026-12-18T08:17:25Z",
+      "mergedAt": "2026-12-18T08:17:38Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
