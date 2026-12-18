@@ -73,6 +73,18 @@ test('participle and gerund', () => {
   assert.equal(gerund('be'), 'being');
 });
 
+test('final y, w, and x are not doubled', () => {
+  assert.equal(past('play'), 'played');
+  assert.equal(past('snow'), 'snowed');
+  assert.equal(past('box'), 'boxed');
+  assert.equal(participle('play'), 'played');
+  assert.equal(participle('snow'), 'snowed');
+  assert.equal(participle('box'), 'boxed');
+  assert.equal(gerund('play'), 'playing');
+  assert.equal(gerund('snow'), 'snowing');
+  assert.equal(gerund('box'), 'boxing');
+});
+
 test('verbForms lists every surface form of a verb', () => {
   assert.deepEqual(verbForms('sleep').sort(), ['sleep', 'sleeping', 'sleeps', 'slept'].sort());
   assert.ok(verbForms('eat').includes('ate'));
