@@ -2527,6 +2527,21 @@
       "submittedAt": "2026-12-18T01:22:07Z",
       "mergedAt": "2026-12-18T01:23:19Z",
       "mergedInto": "dev"
+    },
+    "prompt-persona-lines": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/prompt-persona-lines",
+      "worktree": "worktree/wt-prompt-persona-lines",
+      "status": "done",
+      "createdAt": "2026-12-18T01:37:05Z",
+      "activityAt": "2026-12-18T01:39:00Z",
+      "activity": "submitted prompt-persona-lines — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-18T01:37:05Z",
+      "submittedAt": "2026-12-18T01:39:00Z",
+      "mergedAt": "2026-12-18T01:39:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
