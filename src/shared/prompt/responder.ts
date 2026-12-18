@@ -223,6 +223,57 @@ export function vocabulary(list: Intent[]): Set<string> {
   return known;
 }
 
+/** One keyword, normalized once: the matcher reads the same intents on every prompt. */
+interface KeywordForm {
+  word: string;
+  /** More than one word: matched as a phrase. */
+  phrase: boolean;
+  /** A phrase made only of stop words is a question frame, not a subject. */
+  frame: boolean;
+  /** A hyphenated compound name ("model-lab") must match whole. */
+  compound: boolean;
+  /** The phrase with its word boundaries, for a whole-phrase test. */
+  padded: string;
+}
+
+const KEYWORD_FORMS = new WeakMap<Intent, KeywordForm[]>();
+
+function keywordForms(intent: Intent): KeywordForm[] {
+  const cached = KEYWORD_FORMS.get(intent);
+  if (cached) return cached;
+  const forms = intent.keywords.map((keyword) => {
+    const word = normalize(keyword);
+    return {
+      word,
+      phrase: word.includes(' '),
+      frame: word.split(' ').every((part) => STOP_WORDS.has(part)),
+      compound: word.includes('-'),
+      padded: ` ${word} `,
+    };
+  });
+  KEYWORD_FORMS.set(intent, forms);
+  return forms;
+}
+
+const NO_EXTRA_INTENTS: Intent[] = [];
+
+/** The intents and the typo vocabulary for one knowledge set, built once. */
+interface KnowledgeIndex {
+  all: Intent[];
+  known: Set<string>;
+}
+
+const KNOWLEDGE_INDEXES = new WeakMap<Intent[], KnowledgeIndex>();
+
+function knowledgeIndex(extra: Intent[]): KnowledgeIndex {
+  const cached = KNOWLEDGE_INDEXES.get(extra);
+  if (cached) return cached;
+  const all = extra.length > 0 ? [...intents, ...extra] : intents;
+  const index: KnowledgeIndex = { all, known: vocabulary(all) };
+  KNOWLEDGE_INDEXES.set(extra, index);
+  return index;
+}
+
 /**
  * Score each intent by keyword hits, best first. Whole-word hits score higher
  * than prefix hits, a hit on a long keyword phrase counts once, and an unknown
@@ -234,10 +285,15 @@ export function vocabulary(list: Intent[]): Set<string> {
  * A phrase made only of stop words is a question frame ("what do you do"), not
  * a subject: it scores as one exact hit, so the prompt's real subject can
  * outrank it ("what do you do with my email" is about email).
+ *
+ * The intents' normalized keywords and the typo vocabulary are structural:
+ * they are built once per intent set and reused, so a prompt pays for its own
+ * words only.
  */
 export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMatch[] {
-  const all = [...intents, ...(knowledge.intents ?? [])];
-  const normalized = correctTypos(normalize(prompt), vocabulary(all));
+  const { all, known } = knowledgeIndex(knowledge.intents ?? NO_EXTRA_INTENTS);
+  const normalized = correctTypos(normalize(prompt), known);
+  const padded = ` ${normalized} `;
   const tokens = normalized.split(' ').filter((word) => word.length > 1 && !STOP_WORDS.has(word));
   const tokenSet = new Set(tokens);
 
@@ -247,27 +303,25 @@ export function rankIntents(prompt: string, knowledge: Knowledge = {}): IntentMa
     let score = 0;
     let phrase = false;
     let longest = 0;
-    for (const keyword of intent.keywords) {
-      const phraseKeyword = normalize(keyword);
-      if (phraseKeyword.includes(' ')) {
-        if (hasPhrase(normalized, phraseKeyword)) {
-          const frame = phraseKeyword.split(' ').every((word) => STOP_WORDS.has(word));
-          score += frame ? 2 : 3;
+    for (const form of keywordForms(intent)) {
+      if (form.phrase) {
+        if (padded.includes(form.padded)) {
+          score += form.frame ? 2 : 3;
           phrase = true;
         }
         continue;
       }
-      if (tokenSet.has(phraseKeyword)) {
+      if (tokenSet.has(form.word)) {
         score += 2;
-        longest = Math.max(longest, phraseKeyword.length);
+        longest = Math.max(longest, form.word.length);
       } else if (
         // A hyphenated keyword is a compound name ("model-lab", "goal-loop"):
         // half of a name is not the name, so it matches whole only. Its
         // segments are keywords of their own where they mean something
         // ("model", "goal"), and counting the slug again for them would let
         // Model Lab outrank the answer that owns the word model choice.
-        !phraseKeyword.includes('-') &&
-        tokens.some((token) => sharesPrefix(token, phraseKeyword))
+        !form.compound &&
+        tokens.some((token) => sharesPrefix(token, form.word))
       ) {
         score += 1;
       }
@@ -326,10 +380,6 @@ export function projectMatch(
     }
   }
   return best;
-}
-
-function hasPhrase(text: string, phrase: string): boolean {
-  return ` ${text} `.includes(` ${phrase} `);
 }
 
 /**

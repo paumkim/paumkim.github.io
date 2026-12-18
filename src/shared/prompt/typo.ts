@@ -34,9 +34,40 @@ import { realWords } from './generated-typo-guard.ts';
 
 const real = new Set(realWords);
 
+/**
+ * The vocabulary indexed for one-edit lookup: candidates share the token's
+ * first letter and are within one letter of its length, so a token only ever
+ * compares against the words that could possibly match it.
+ */
+interface Candidates {
+  byLetter: Map<string, Map<number, string[]>>;
+}
+
+const CANDIDATES = new WeakMap<Set<string>, Candidates>();
+
+function candidatesFor(known: Set<string>): Candidates {
+  const cached = CANDIDATES.get(known);
+  if (cached) return cached;
+  const byLetter = new Map<string, Map<number, string[]>>();
+  for (const word of known) {
+    let byLength = byLetter.get(word[0]);
+    if (!byLength) {
+      byLength = new Map();
+      byLetter.set(word[0], byLength);
+    }
+    const bucket = byLength.get(word.length);
+    if (bucket) bucket.push(word);
+    else byLength.set(word.length, [word]);
+  }
+  const index: Candidates = { byLetter };
+  CANDIDATES.set(known, index);
+  return index;
+}
+
 /** Correct the unknown tokens of an already-normalized prompt. */
 export function correctTypos(text: string, vocabulary: Iterable<string>): string {
   const known = vocabulary instanceof Set ? vocabulary : new Set(vocabulary);
+  const { byLetter } = candidatesFor(known);
   return text
     .split(' ')
     .map((token) => {
@@ -44,9 +75,14 @@ export function correctTypos(text: string, vocabulary: Iterable<string>): string
       if (real.has(token)) return token;
       let best: string | null = null;
       let ambiguous = false;
-      for (const word of known) {
-        if (word[0] !== token[0]) continue;
-        if (Math.abs(word.length - token.length) > 1) continue;
+      // Only same-letter words one edit can reach: same length or one off.
+      const byLength = byLetter.get(token[0]);
+      const nearby = [
+        ...(byLength?.get(token.length - 1) ?? []),
+        ...(byLength?.get(token.length) ?? []),
+        ...(byLength?.get(token.length + 1) ?? []),
+      ];
+      for (const word of nearby) {
         if (token.length === 4 && isSubstitution(token, word)) continue;
         if (editDistance(token, word) !== 1) continue;
         if (best) {

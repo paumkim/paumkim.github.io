@@ -47,6 +47,23 @@ test('a 300-turn transcript replays in one pass', () => {
   assert.ok(elapsed < 1000, `evaluatePolicy took ${elapsed.toFixed(1)}ms`);
 });
 
+test('repeated prompts reuse the matcher structure instead of rebuilding it', () => {
+  const prompts = ['hi', 'what is goal-loop?', 'give me the link', 'what about model lab?', 'are you open to work?', 'what is 17*23?', 'make it dark mode', 'what have I asked so far?'];
+  const turns: Turn[] = [];
+  for (let index = 0; index < 40; index += 1) {
+    const prompt = prompts[index % prompts.length];
+    const result = converse(prompt, turns);
+    turns.push({ index, prompt, reply: result.text, fallback: result.fallback, action: result.action });
+  }
+  // Warm up, then measure: ~130ms here, so the bound only trips when the
+  // per-prompt vocabulary and keyword rebuild comes back (that was ~1500ms).
+  for (let i = 0; i < 10; i += 1) converse('what do you do?', turns);
+  const start = performance.now();
+  for (let i = 0; i < 200; i += 1) converse('what do you do?', turns);
+  const elapsed = performance.now() - start;
+  assert.ok(elapsed < 1000, `200 prompts on a 40-turn transcript took ${elapsed.toFixed(0)}ms`);
+});
+
 test('a recall question about what was talked about resolves from the transcript', () => {
   const turns: Turn[] = [
     { index: 0, prompt: 'who is pau?', reply: 'Pau Kim.', fallback: false },
