@@ -191,6 +191,23 @@ test('old transcripts without turn numbers still group', () => {
   assert.equal(turns[1].reply, '');
 });
 
+test('old transcripts without turn numbers keep their place when the next prompt is added', () => {
+  const first: PromptEntry[] = [
+    { role: 'prompt', text: 'one' },
+    { role: 'reply', text: 'answer one' },
+  ];
+  const secondTurn = nextTurn(first);
+  assert.equal(secondTurn, 1);
+
+  const entries: PromptEntry[] = [
+    ...first,
+    { role: 'prompt', text: 'two', turn: secondTurn },
+    { role: 'reply', text: 'answer two', turn: secondTurn },
+  ];
+  assert.deepEqual(toTurns(entries).map((turn) => turn.prompt), ['one', 'two']);
+  assert.equal(nextTurn(entries), 2);
+});
+
 test('a multi-part question is answered part by part', () => {
   const result = converse('who are you and how do I reach you', [], { links });
   assert.equal(result.fallback, false);
