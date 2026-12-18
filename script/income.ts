@@ -135,9 +135,9 @@ export function buildEntry(options: IncomeOptions): StoredEntry {
     throw new Error(`--cadence must be one of ${CADENCES.join(', ')}`);
   }
   const entry: StoredEntry = { kind: 'salary', ...base, cadence: options.cadence };
-  if (options.cadence === 'hour') {
-    if (options.hours === undefined || !Number.isFinite(options.hours) || options.hours <= 0) {
-      throw new Error('--hours is required for an hourly salary');
+  if (options.cadence === 'hour' && options.hours !== undefined) {
+    if (!Number.isFinite(options.hours) || options.hours <= 0) {
+      throw new Error('--hours must be a positive number');
     }
     if (options.hours > 168) {
       throw new Error('--hours must be at most 168 (hours in a week)');
