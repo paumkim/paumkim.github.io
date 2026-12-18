@@ -145,7 +145,7 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
     // Hobbies and other small-talk objects only: a work question ("do you
     // like model lab?") keeps its own subject instead of getting this line.
-    pattern: /^do you (?:like|love|enjoy|hate) (?:music|movies?|films?|books?|reading|food|coffee|tea|dogs?|cats?|animals?|games?|gaming|sports?|art|painting)\b/,
+    pattern: /^do you (?:like|love|enjoy|hate) (?:music|movies?|films?|books?|reading|food|coffee|tea|dogs?|cats?|animals?|games?|gaming|sports?|art|painting)\b(?: please)?$/,
     reply:
       'I do not have tastes to report: I am a script, not a person. Ask me about my work, projects, or how to reach Pau.',
   },
