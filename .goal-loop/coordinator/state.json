@@ -2707,6 +2707,21 @@
       "submittedAt": "2026-12-18T04:49:12Z",
       "mergedAt": "2026-12-18T04:49:26Z",
       "mergedInto": "dev"
+    },
+    "calc-literal-overflow": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/calc-literal-overflow",
+      "worktree": "worktree/wt-calc-literal-overflow",
+      "status": "done",
+      "createdAt": "2026-12-18T04:52:51Z",
+      "activityAt": "2026-12-18T04:53:40Z",
+      "activity": "submitted calc-literal-overflow — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:52:51Z",
+      "submittedAt": "2026-12-18T04:53:40Z",
+      "mergedAt": "2026-12-18T04:53:55Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
