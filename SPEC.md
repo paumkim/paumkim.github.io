@@ -125,7 +125,12 @@ content is hidden. Adding an event is one JSON entry.
   speech is free where it makes no claim: a prompt about the bar itself that no
   grounded source answers (tastes, a body, learning, age, what it is doing, a social
   closing) gets an honest line for its whole class, checked late enough that a real
-  site subject always wins.
+  site subject always wins. Those lines are realised, not quoted: a small English
+  realizer (`src/shared/prompt/realize.ts`) owns plural and third-person forms, past
+  tense, a/an, subject-verb agreement, negation with do-support, coordinated verbs,
+  and relative clauses, so a compound ask ("do you sleep and eat?") becomes one
+  grammatical sentence ("I do not sleep or eat.") by rule, and the same morphology
+  renders counted trace text ("1 match", "2 matches").
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say

@@ -18,7 +18,7 @@ const cases: [string, RegExp][] = [
   ['lol', /glad you are enjoying it/i],
   ['tell me a joke', /infinite loops/i],
   ['do you sleep?', /do not sleep/i],
-  ['do you dream?', /do not sleep/i],
+  ['do you dream?', /do not dream/i],
   ['can you speak other languages?', /english only/i],
   ['do you like music?', /no.*tastes|tastes to report/i],
 ];

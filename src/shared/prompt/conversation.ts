@@ -49,6 +49,7 @@ import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
 import { CLEAR_REPLY, clearRequest, type ClearTool } from './clear.ts';
 import { acknowledgement, acknowledgementReply } from './acknowledge.ts';
 import { personaLines } from './persona.ts';
+import { counted } from './realize.ts';
 import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
 import {
@@ -286,7 +287,7 @@ function retryDecision(
       const steps: TraceStep[] = [
         {
           title: 'Searched this page',
-          detail: `${found.length} match(es): ${found.map((item) => item.label).join(', ')}`,
+          detail: `${counted(found.length, 'match')}: ${found.map((item) => item.label).join(', ')}`,
         },
       ];
       const decision: Decision = best.href
@@ -731,7 +732,7 @@ function decide(
         text:
           turns.length === 0
             ? 'You have not asked me anything yet, so there is no earlier question to pick.'
-            : `I only have ${turns.length} earlier question${turns.length === 1 ? '' : 's'} to pick from.`,
+            : `I only have ${counted(turns.length, 'earlier question')} to pick from.`,
       };
     }
     if (isRecall(text)) {

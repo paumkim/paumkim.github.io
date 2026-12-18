@@ -14,6 +14,7 @@
 import { normalize } from './memory.ts';
 import { contentPhrase, contentWords } from './shape.ts';
 import { sentences, synthesize } from './synthesize.ts';
+import { conjoin } from './realize.ts';
 import { HEDGE } from './voice.ts';
 
 export interface ComposeContext {
@@ -149,11 +150,6 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
       'I do not have tastes to report: I am a script, not a person. Ask me about my work, projects, or how to reach Pau.',
   },
   {
-    pattern: /^do you (?:sleep|eat|drink|dream|get tired|have a body)\b/,
-    reply:
-      'I have no body: I am a script running in your browser, so I do not sleep, eat, or dream. What would you like to know about my work?',
-  },
-  {
     pattern: /^(?:(?:can|do) you )?speak (?:other )?languages?$|^what languages do you speak$/,
     reply: 'I answer in English only: the site content is in English. What would you like to know about my work?',
   },
@@ -256,10 +252,7 @@ export function fallbackReply(context: ComposeContext = {}): string {
   // noise ("asdf"), not a question about something.
   const subject =
     phrase && (phrase.includes(' ') || phrase.length >= 4) ? `“${phrase}”` : '';
-  const offer =
-    topics.length > 0
-      ? ` I can talk about ${topics.length === 1 ? topics[0] : `${topics.slice(0, -1).join(', ')}, or ${topics.at(-1)}`}.`
-      : '';
+  const offer = topics.length > 0 ? ` I can talk about ${conjoin(topics, 'or')}.` : '';
   // Asking twice is a signal: say the answer has not changed instead of
   // printing the same paragraph again.
   const opening = context.repeated

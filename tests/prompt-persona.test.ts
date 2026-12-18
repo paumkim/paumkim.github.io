@@ -14,7 +14,7 @@ const cases: [string, RegExp][] = [
   ['what is your favorite color?', /no tastes or favorites/i],
   ['do you like rainy days?', /no tastes or favorites/i],
   ['do you have a body?', /no body/i],
-  ['do you breathe?', /no body/i],
+  ['do you breathe?', /do not breathe/i],
   ['can you learn?', /do not learn between visits/i],
   ['do you remember everything?', /first thing you have asked|do not learn between visits/i],
   ['how old are you?', /no age of my own/i],
@@ -29,6 +29,17 @@ for (const [prompt, reply] of cases) {
     assert.match(result.text, reply);
   });
 }
+
+test('a compound self-question answers every class it names', () => {
+  const body = converse('do you sleep and eat?', [], options);
+  assert.match(body.text, /do not sleep or eat/);
+  const mixed = converse('do you have a body and can you learn?', [], options);
+  assert.match(mixed.text, /no body/i);
+  assert.match(mixed.text, /do not learn between visits/i);
+  // Three coordinated verbs share one auxiliary.
+  const three = converse('do you sleep, eat, and dream?', [], options);
+  assert.match(three.text, /do not sleep, eat, or dream/);
+});
 
 test('a grounded answer wins over the persona line', () => {
   assert.match(converse('what is goal-loop?', [], options).text, /workspace generator/i);
