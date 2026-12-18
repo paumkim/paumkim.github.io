@@ -63,6 +63,9 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/health') {
+      if (request.method !== 'GET') {
+        return json({ ok: false, error: 'method not allowed' }, 405);
+      }
       return json({ ok: true, name: 'ci-gateway' });
     }
     if (url.pathname !== '/session') {

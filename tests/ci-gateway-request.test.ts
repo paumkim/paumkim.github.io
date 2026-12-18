@@ -64,6 +64,15 @@ test('GET /health answers ok without a token', async () => {
   assert.deepEqual(await response.json(), { ok: true, name: 'ci-gateway' });
 });
 
+test('POST /health is a 405', async () => {
+  const response = await gateway.fetch(
+    new Request('https://gateway.test/health', { method: 'POST' }),
+    env,
+  );
+  assert.equal(response.status, 405);
+  assert.deepEqual(await response.json(), { ok: false, error: 'method not allowed' });
+});
+
 test('an unknown path is a 404', async () => {
   const response = await gateway.fetch(new Request('https://gateway.test/nope'), env);
   assert.equal(response.status, 404);
