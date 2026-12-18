@@ -3067,6 +3067,21 @@
       "submittedAt": "2026-12-18T08:07:48Z",
       "mergedAt": "2026-12-18T08:07:59Z",
       "mergedInto": "dev"
+    },
+    "calc-punctuated-trailing-equals": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/calc-punctuated-trailing-equals",
+      "worktree": "worktree/wt-calc-punctuated-trailing-equals",
+      "status": "done",
+      "createdAt": "2026-12-18T08:12:50Z",
+      "activityAt": "2026-12-18T08:13:43Z",
+      "activity": "submitted calc-punctuated-trailing-equals — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:12:50Z",
+      "submittedAt": "2026-12-18T08:13:43Z",
+      "mergedAt": "2026-12-18T08:13:57Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
