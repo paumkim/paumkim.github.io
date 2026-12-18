@@ -202,15 +202,19 @@ export function expandFollowUp(prompt: string, turns: Turn[]): string | null {
  * The most recent earlier prompt that named one of these topics, so "that
  * link" still resolves after an unrelated turn ("what time is it?") sat
  * between the topic and the request. A topic is named when one of its words
- * appears whole in the prompt.
+ * appears whole in the prompt; hyphens and spaces are equivalent boundaries.
  */
 export function recentTopicPrompt(
   turns: Turn[],
   topics: { words: string[] }[],
 ): string | null {
   for (let index = turns.length - 1; index >= 0; index -= 1) {
-    const tokens = new Set(normalize(turns[index].prompt).split(' ').filter(Boolean));
-    if (topics.some((topic) => topic.words.some((word) => tokens.has(word)))) {
+    const prompt = ` ${slugWords(turns[index].prompt)} `;
+    if (
+      topics.some((topic) =>
+        topic.words.some((word) => prompt.includes(` ${slugWords(word)} `)),
+      )
+    ) {
       return turns[index].prompt;
     }
   }

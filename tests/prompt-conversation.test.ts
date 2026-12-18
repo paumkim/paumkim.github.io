@@ -401,6 +401,16 @@ test('that link still resolves to the last real topic after an unrelated turn', 
   assert.equal(result.href, '/work/goal-loop/');
 });
 
+test('that link still resolves to a hyphenated project slug after an unrelated turn', () => {
+  const history = transcript(
+    ['Tell me about model-lab', 'Many models tested.'],
+    ['what time is it', 'It is noon.'],
+  );
+  const result = converse('give me that link', history, { links, topics: generated.topics });
+  assert.equal(result.fallback, false);
+  assert.equal(result.href, '/work/model-lab/');
+});
+
 test('a reply after a fallback is framed from the transcript', () => {
   const history: Turn[] = [{ index: 0, prompt: 'zzz', reply: 'No match.', fallback: true }];
   const result = converse('who are you', history, { links });

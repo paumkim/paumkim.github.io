@@ -7,6 +7,7 @@ import {
   isOrdinalRecall,
   isRecall,
   pickTurn,
+  recentTopicPrompt,
   recallAnswer,
   repeatAnswer,
 } from '../src/shared/prompt/memory.ts';
@@ -103,4 +104,26 @@ test('a bare follow-up is recognized and expanded onto the last topic', () => {
     'Are you open to work? why?',
   );
   assert.equal(expandFollowUp('why?', []), null);
+});
+
+test('recent topic matching treats hyphens and spaces as the same word boundary', () => {
+  const history: Turn[] = [
+    { index: 0, prompt: 'Tell me about model-lab', reply: 'Many models tested.', fallback: false },
+    { index: 1, prompt: 'what time is it?', reply: 'It is noon.', fallback: false },
+  ];
+  assert.equal(
+    recentTopicPrompt(history, [{ words: ['model', 'lab'] }]),
+    'Tell me about model-lab',
+  );
+  assert.equal(
+    recentTopicPrompt(history, [{ words: ['model-lab'] }]),
+    'Tell me about model-lab',
+  );
+  const spaced: Turn[] = [
+    { index: 0, prompt: 'Tell me about model lab', reply: 'Many models tested.', fallback: false },
+  ];
+  assert.equal(
+    recentTopicPrompt(spaced, [{ words: ['model-lab'] }]),
+    'Tell me about model lab',
+  );
 });
