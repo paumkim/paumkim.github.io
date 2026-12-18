@@ -10,6 +10,7 @@
 
 import type { ScriptLine } from '../../shared/prompt/page-script.ts';
 import { recordAgeLine } from '../../shared/prompt/record-script.ts';
+import { incomeEntryLines } from './income-script.ts';
 import {
   formatMoney,
   summarizeIncome,
@@ -101,7 +102,8 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
     });
   }
 
-  const income = summarizeIncome(record.income ?? []);
+  const entries = record.income ?? [];
+  const income = summarizeIncome(entries);
   if (!income.empty) {
     const parts = [
       ...income.recurring.map(
@@ -118,6 +120,7 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
       keywords: ['income', 'salary', 'earn', 'make money', 'how much does he make', 'paid'],
       text: `From the income ledger: ${parts.join('; ')}.`,
     });
+    lines.push(...incomeEntryLines(entries));
   }
 
   return lines;

@@ -91,6 +91,46 @@ test('an empty income ledger is not recited', () => {
   assert.match(income?.text ?? '', /\$120,000 a year/);
 });
 
+test('income ledger entries keep their published source and details', () => {
+  const script = {
+    path: '/about/',
+    lines: recordLines({
+      fullName: 'Pau Kim',
+      livesIn: 'USA',
+      income: [
+        {
+          kind: 'salary' as const,
+          source: 'Acme Corp',
+          amount: 25,
+          currency: 'USD',
+          cadence: 'hour' as const,
+          hoursPerWeek: 20,
+        },
+        {
+          kind: 'project' as const,
+          source: 'Model Lab',
+          amount: 5000,
+          currency: 'USD',
+          cadence: 'month' as const,
+        },
+      ],
+    }),
+  };
+
+  const salary = matchScript('what does pau earn at acme corp', script);
+  assert.match(salary?.text ?? '', /Acme Corp/);
+  assert.match(salary?.text ?? '', /\$25 \/ hour at 20 h\/week/);
+
+  const project = matchScript('what did model lab pay', script);
+  assert.match(project?.text ?? '', /Model Lab/);
+  assert.match(project?.text ?? '', /\$5,000/);
+
+  const answer = converse('what does pau earn at acme corp', [], { script });
+  assert.equal(answer.action, 'script');
+  assert.match(answer.text, /Acme Corp/);
+  assert.match(answer.text, /\$25 \/ hour at 20 h\/week/);
+});
+
 test('a fact is matched by whole words, and a coincidence is ignored', () => {
   const script: PageScript = {
     path: '/about/',
