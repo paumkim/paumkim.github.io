@@ -57,6 +57,14 @@ test('the home-page pill renders the optional note', () => {
   assert.match(pill, /\{event\.note && <span class="celebration-note"> \{event\.note\}<\/span>\}/);
 });
 
+test('the home-page pill uses a flow-content wrapper', () => {
+  const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  const status = page.match(/<(p|div) class="hero-status">([\s\S]*?)<\/\1>/);
+  assert.ok(status, 'the hero status wrapper exists');
+  assert.equal(status[1], 'div', 'the pill must not be nested in a paragraph');
+  assert.match(status[2], /<CelebrationRibbon/);
+});
+
 test('the celebrations file is the only edit needed to add an event', () => {
   const events = JSON.parse(
     readFileSync(new URL('../content/celebrations.json', import.meta.url), 'utf8'),
