@@ -42,6 +42,14 @@ test('a work question that mentions a hobby word keeps its own subject', () => {
   assert.doesNotMatch(result.text, /tastes to report/i);
 });
 
+test('a hobby word does not hide a separate work subject', () => {
+  const result = converse('do you like music and model testing?', [], options);
+  assert.equal(result.action, 'answer');
+  assert.equal(result.fallback, false);
+  assert.doesNotMatch(result.text, /tastes to report/i);
+  assert.match(result.text, /model testing|models tested/i);
+});
+
 test('the self report still wins over the new lines', () => {
   assert.match(smallTalk('are you a person?') ?? '', /not a person/i);
   assert.match(smallTalk('what can you do?') ?? '', /I answer from what this site says/i);
