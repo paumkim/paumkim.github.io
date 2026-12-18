@@ -9,6 +9,7 @@
  */
 
 import type { ScriptLine } from '../../shared/prompt/page-script.ts';
+import { recordAgeLine } from '../../shared/prompt/record-script.ts';
 import {
   formatMoney,
   summarizeIncome,
@@ -46,13 +47,7 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
   // Never a guessed number.
   lines.push(
     record.bornOn
-      ? {
-          id: 'age',
-          origin: 'record',
-          keywords: ['how old', 'age', 'birthday', 'born', 'birth', 'date of birth'],
-          text: record.bornOn,
-          age: true,
-        }
+      ? recordAgeLine(record.bornOn, record.fullName)
       : {
           id: 'age',
           origin: 'record',
@@ -66,7 +61,7 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
       id: 'born-in',
       origin: 'record',
       keywords: ['where was he born', 'where is he from', 'born in', 'birthplace', 'hometown'],
-      text: `Pau Kim was born in ${record.bornIn}.`,
+      text: `${record.fullName} was born in ${record.bornIn}.`,
     });
   }
 
@@ -77,7 +72,7 @@ export function recordLines(record: PersonalRecord): ScriptLine[] {
     // a residence one. The phrases keep the location asks, and the responder's
     // record intent still answers a bare "where does <name> live".
     keywords: ['where does he live', 'where do you live', 'where does', 'live in', 'lives in', 'located', 'country'],
-    text: `Pau Kim lives in ${record.livesIn}.`,
+    text: `${record.fullName} lives in ${record.livesIn}.`,
   });
 
   if (record.fullName) {

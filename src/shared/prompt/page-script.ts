@@ -32,6 +32,8 @@ export interface ScriptLine {
   text: string;
   /** True when this line is the age: text is then the birth date. */
   age?: boolean;
+  /** Published display name for a record-derived age line. */
+  fullName?: string;
 }
 
 export interface PageScript {
@@ -65,7 +67,8 @@ export function ageLine(bornOn: string): ScriptLine {
 /** The text of a line at `now`: an age line counts from its birth date. */
 export function recite(entry: ScriptLine, now: Date): string {
   if (!entry.age) return entry.text;
-  return `Pau Kim was born on ${formatBirthday(entry.text)} and is ${ageOn(entry.text, now)} years old.`;
+  const fullName = entry.fullName ?? 'Pau Kim';
+  return `${fullName} was born on ${formatBirthday(entry.text)} and is ${ageOn(entry.text, now)} years old.`;
 }
 
 /** Markdown to one plain sentence run: links keep their text, formatting goes. */

@@ -57,6 +57,26 @@ test('the record script recites only what the record publishes', () => {
   assert.match(family?.text ?? '', /6 siblings/);
 });
 
+test('record answers use the published full name in every line', () => {
+  const lines = recordLines({
+    fullName: 'Pau Example',
+    bornOn: '1995-12-20',
+    bornIn: 'Myanmar',
+    livesIn: 'USA',
+  });
+  const script = { path: '/about/', lines };
+  const born = matchScript('where was he born', script);
+  const lives = matchScript('where do you live', script);
+  const age = matchScript('how old is pau example', script);
+
+  assert.equal(born?.text, 'Pau Example was born in Myanmar.');
+  assert.equal(lives?.text, 'Pau Example lives in USA.');
+  assert.ok(age);
+  assert.equal(recite(age, now), 'Pau Example was born on December 20, 1995 and is 30 years old.');
+  const answer = converse('how old is pau example', [], { script, now });
+  assert.equal(answer.text, 'Pau Example was born on December 20, 1995 and is 30 years old.');
+});
+
 test('an empty income ledger is not recited', () => {
   const lines = recordLines({ fullName: 'Pau Kim', livesIn: 'USA', income: [] });
   assert.ok(!lines.some((entry) => entry.id === 'income'));
