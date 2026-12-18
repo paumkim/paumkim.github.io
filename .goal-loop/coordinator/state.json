@@ -3232,6 +3232,21 @@
       "submittedAt": "2026-12-18T09:28:20Z",
       "mergedAt": "2026-12-18T09:28:32Z",
       "mergedInto": "dev"
+    },
+    "home-celebration-valid-html": {
+      "agent": "build-primary",
+      "paths": "src/pages/index.astro,tests/celebration.test.ts",
+      "branch": "wt/home-celebration-valid-html",
+      "worktree": "worktree/wt-home-celebration-valid-html",
+      "status": "done",
+      "createdAt": "2026-12-18T09:38:55Z",
+      "activityAt": "2026-12-18T09:39:43Z",
+      "activity": "submitted home-celebration-valid-html — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:38:55Z",
+      "submittedAt": "2026-12-18T09:39:43Z",
+      "mergedAt": "2026-12-18T09:39:57Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
