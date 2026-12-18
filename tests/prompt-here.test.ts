@@ -27,6 +27,9 @@ test('time questions are recognized, complexity questions are not', () => {
   assert.equal(isTimeQuestion('what time is it'), true);
   assert.equal(isTimeQuestion("what's today's date"), true);
   assert.equal(isTimeQuestion('what is the time complexity'), false);
+  assert.equal(isTimeQuestion('what is the date of birth?'), false);
+  assert.equal(isTimeQuestion("what's the date of birth?"), false);
+  assert.equal(isTimeQuestion('what is the date?'), true);
   assert.equal(isTimeQuestion('What is goal-loop?'), false);
 });
 

@@ -104,6 +104,28 @@ test('converse recites the page script before generic matching', () => {
   assert.doesNotMatch(bare.text, /years old/);
 });
 
+test('a birth-date question uses the page script instead of the device clock', () => {
+  const script: PageScript = {
+    path: '/about/',
+    lines: [ageLine('1995-12-20')],
+  };
+  const answer = converse('what is the date of birth?', [], { script, now });
+  assert.equal(answer.action, 'script');
+  assert.equal(answer.text, 'Pau Kim was born on December 20, 1995 and is 30 years old.');
+  assert.ok(answer.steps.some((step) => step.title === 'Read the page script'));
+
+  // The local date still uses the clock when it is the actual question.
+  const today = converse('what is the date?', [], { script, now });
+  assert.equal(today.action, 'time');
+  assert.match(today.text, /device's clock/);
+
+  // A compound question keeps both grounded answers instead of collapsing to
+  // the clock because the birth-date phrase was mistaken for a local date.
+  const both = converse('what is the date of birth and what time is it?', [], { script, now });
+  assert.match(both.text, /Pau Kim was born on December 20, 1995/);
+  assert.match(both.text, /device's clock/);
+});
+
 test('an authored question is recited whole, even when it splits into parts', () => {
   const markdown = readFileSync(join(root, 'content/faq.md'), 'utf8');
   const script: PageScript = { path: '/faq/', lines: faqLines(markdown) };
