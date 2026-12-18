@@ -2497,6 +2497,21 @@
       "submittedAt": "2026-12-18T00:14:03Z",
       "mergedAt": "2026-12-18T00:14:14Z",
       "mergedInto": "dev"
+    },
+    "prompt-eval-fixes": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/prompt-eval-fixes",
+      "worktree": "worktree/wt-prompt-eval-fixes",
+      "status": "done",
+      "createdAt": "2026-12-18T00:33:39Z",
+      "activityAt": "2026-12-18T00:40:41Z",
+      "activity": "submitted prompt-eval-fixes — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-18T00:33:40Z",
+      "submittedAt": "2026-12-18T00:40:41Z",
+      "mergedAt": "2026-12-18T00:40:52Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
