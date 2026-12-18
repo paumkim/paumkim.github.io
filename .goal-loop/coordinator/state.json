@@ -2782,6 +2782,21 @@
       "submittedAt": "2026-12-18T05:19:57Z",
       "mergedAt": "2026-12-18T05:20:12Z",
       "mergedInto": "dev"
+    },
+    "jsonld-sameas-github": {
+      "agent": "build-primary",
+      "paths": "src/shared/layout/Base.astro,tests/agents-page.test.ts",
+      "branch": "wt/jsonld-sameas-github",
+      "worktree": "worktree/wt-jsonld-sameas-github",
+      "status": "done",
+      "createdAt": "2026-12-18T05:23:18Z",
+      "activityAt": "2026-12-18T05:23:51Z",
+      "activity": "submitted jsonld-sameas-github — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:23:18Z",
+      "submittedAt": "2026-12-18T05:23:51Z",
+      "mergedAt": "2026-12-18T05:24:05Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
