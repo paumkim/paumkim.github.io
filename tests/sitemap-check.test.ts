@@ -72,6 +72,15 @@ test('internal refs keep site paths and resolve relative ones', () => {
   ]);
 });
 
+test('single-quoted internal refs are checked', () => {
+  const html = `<a href='/gone/'>Gone</a><img src='/missing.png'><a href='https://example.com/x'>Out</a>`;
+  assert.deepEqual(internalRefs(html, '/').sort(), ['/gone/', '/missing.png']);
+  assert.deepEqual(linkProblems(['/'], [], [{ page: '/', html }]), [
+    'broken link on /: /gone/',
+    'broken link on /: /missing.png',
+  ]);
+});
+
 test('a broken internal link is reported; a page without its slash resolves', () => {
   const builtPages = ['/', '/about/'];
   const files = ['/_astro/app.js'];
