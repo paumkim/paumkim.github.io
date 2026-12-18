@@ -3187,6 +3187,21 @@
       "submittedAt": "2026-12-18T09:03:29Z",
       "mergedAt": "2026-12-18T09:03:41Z",
       "mergedInto": "dev"
+    },
+    "work-practice-notes": {
+      "agent": "build-primary",
+      "paths": "src/pages/work/index.astro,tests/notes.test.ts",
+      "branch": "wt/work-practice-notes",
+      "worktree": "worktree/wt-work-practice-notes",
+      "status": "done",
+      "createdAt": "2026-12-18T09:12:07Z",
+      "activityAt": "2026-12-18T09:12:43Z",
+      "activity": "submitted work-practice-notes — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:12:07Z",
+      "submittedAt": "2026-12-18T09:12:43Z",
+      "mergedAt": "2026-12-18T09:12:57Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
