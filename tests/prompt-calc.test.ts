@@ -104,6 +104,7 @@ test('a written number multiplies the scale word after it', () => {
   assert.equal(calcAnswer('1 million two hundred thousand plus 1')?.value, 1200001);
   // A written zero is a zero, not a bare scale's one.
   assert.equal(calcAnswer('0 million plus 1')?.value, 1);
+  assert.equal(calcAnswer('zero million plus 1')?.value, 1);
   // Two numbers in a row still do not merge into one.
   assert.equal(calcAnswer('1 2 plus 3'), null);
 });
