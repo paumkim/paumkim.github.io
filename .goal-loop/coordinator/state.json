@@ -3277,6 +3277,21 @@
       "submittedAt": "2026-12-18T09:59:53Z",
       "mergedAt": "2026-12-18T10:00:09Z",
       "mergedInto": "dev"
+    },
+    "prompt-play-informational-questions": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/play.ts,tests/prompt-play.test.ts",
+      "branch": "wt/prompt-play-informational-questions",
+      "worktree": "worktree/wt-prompt-play-informational-questions",
+      "status": "done",
+      "createdAt": "2026-12-18T10:04:55Z",
+      "activityAt": "2026-12-18T10:05:57Z",
+      "activity": "submitted prompt-play-informational-questions — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T10:04:55Z",
+      "submittedAt": "2026-12-18T10:05:57Z",
+      "mergedAt": "2026-12-18T10:06:10Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
