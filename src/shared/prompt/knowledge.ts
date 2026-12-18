@@ -412,10 +412,10 @@ export function generateKnowledge(input: {
 
   for (const project of input.projects) {
     const meta = frontmatter(project.source);
-    // A private project's body never reaches the Prompt bar: it is named on
-    // /work only. Skipping it here keeps every derived intent, link and topic
-    // out of the generated dataset in one place.
-    if (meta.visibility === 'private') continue;
+    // Private and unfinished public projects never reach the Prompt bar.
+    // Skipping them here keeps every derived intent, link and topic out of
+    // the generated dataset in one place.
+    if (meta.visibility === 'private' || meta.status === 'in progress') continue;
     const title = meta.title || project.slug;
     const summary = meta.summary || sectionSummary(project.source, 'built');
     const lower = title.toLowerCase();

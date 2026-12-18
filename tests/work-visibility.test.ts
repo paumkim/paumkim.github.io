@@ -10,8 +10,12 @@ import { isPublic, publicProjects } from '../src/features/work/visibility.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-const project = (id: string, visibility: 'public' | 'private') =>
-  ({ id, data: { visibility } }) as unknown as Parameters<typeof isPublic>[0];
+const project = (
+  id: string,
+  visibility: 'public' | 'private',
+  status: 'live' | 'in progress' = 'live',
+) =>
+  ({ id, data: { visibility, status } }) as unknown as Parameters<typeof isPublic>[0];
 
 test('project frontmatter has a work visibility field, public by default', () => {
   assert.match(
@@ -25,6 +29,19 @@ test('only public projects pass the visibility filter', () => {
   assert.equal(isPublic(projects[0]), true);
   assert.equal(isPublic(projects[1]), false);
   assert.deepEqual(publicProjects(projects).map((entry) => entry.id), ['open']);
+});
+
+test('unfinished public projects are excluded while private work stays named', () => {
+  const projects = [
+    project('open', 'public'),
+    project('draft', 'public', 'in progress'),
+    project('wrapped-draft', 'private', 'in progress'),
+  ];
+  assert.deepEqual(publicProjects(projects).map((entry) => entry.id), ['open']);
+  assert.match(
+    read('src/features/work/projects.ts'),
+    /data\.visibility === 'private' \|\| data\.status === 'live'/,
+  );
 });
 
 test('/work tags the private exception and links only public entries', () => {
@@ -70,4 +87,23 @@ test('a private project stays out of the Prompt knowledge', () => {
   assert.ok(!knowledge.intents.some((intent) => intent.origin === 'project/under-wraps'));
   assert.ok(!knowledge.links.some((link) => link.url.includes('under-wraps')));
   assert.ok(!JSON.stringify(knowledge).includes('Private summary'));
+});
+
+test('an unfinished public project stays out of the Prompt knowledge', () => {
+  const knowledge = generateKnowledge({
+    projects: [
+      {
+        slug: 'draft',
+        source:
+          '---\ntitle: Draft\nstatus: in progress\nsummary: "A draft summary."\n---\n\n## Built\n\nDraft body.',
+      },
+    ],
+    about: '',
+    faq: '',
+  });
+
+  assert.ok(!knowledge.topics.some((topic) => topic.slug === 'draft'));
+  assert.ok(!knowledge.intents.some((intent) => intent.origin === 'project/draft'));
+  assert.ok(!knowledge.links.some((link) => link.url.includes('draft')));
+  assert.ok(!JSON.stringify(knowledge).includes('Draft summary'));
 });

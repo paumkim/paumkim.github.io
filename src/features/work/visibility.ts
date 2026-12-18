@@ -9,7 +9,7 @@ export function isPublic(project: Project): boolean {
   return project.data.visibility === 'public';
 }
 
-/** The projects safe to link, feature, or feed to the Prompt bar. */
+/** Finished public projects safe to link, feature, or feed to the Prompt bar. */
 export function publicProjects(projects: Project[]): Project[] {
-  return projects.filter(isPublic);
+  return projects.filter((project) => isPublic(project) && project.data.status === 'live');
 }
