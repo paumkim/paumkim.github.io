@@ -328,5 +328,7 @@ export function relative(
   c: Omit<Clause, 'subject'>,
   pronoun: 'that' | 'who' | 'which' = 'that',
 ): string {
-  return `${noun} ${clause({ ...c, subject: pronoun })}`;
+  const antecedent = noun.trim();
+  const realized = clause({ ...c, subject: antecedent });
+  return `${antecedent} ${pronoun}${realized.slice(antecedent.length)}`;
 }

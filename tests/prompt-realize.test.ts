@@ -164,3 +164,8 @@ test('relative clauses attach to a noun phrase', () => {
   assert.equal(relative('a script', { verb: 'run', object: 'in your browser' }), 'a script that runs in your browser');
   assert.equal(relative('Pau Kim', { verb: 'build', object: 'workspaces' }, 'who'), 'Pau Kim who builds workspaces');
 });
+
+test('relative clauses preserve the antecedent number', () => {
+  assert.equal(relative('three projects', { verb: 'run' }), 'three projects that run');
+  assert.equal(relative('two scripts', { verb: 'be' }, 'which'), 'two scripts which are');
+});
