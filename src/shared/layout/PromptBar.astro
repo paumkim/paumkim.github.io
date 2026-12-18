@@ -289,8 +289,10 @@ const links = generated.links as PromptLink[];
     };
 
     const hrefFromSite = (path: string): string => {
-      const base = form.getAttribute('data-prompt-base') ?? '';
-      return `${base.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
+      const base = (form.getAttribute('data-prompt-base') ?? '').replace(/\/$/, '');
+      const normalized = path.startsWith('/') ? path : `/${path}`;
+      if (!base || normalized === base || normalized.startsWith(`${base}/`)) return normalized;
+      return `${base}${normalized}`;
     };
 
     const addEntry = (
