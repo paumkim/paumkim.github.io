@@ -3037,6 +3037,21 @@
       "submittedAt": "2026-12-18T07:35:57Z",
       "mergedAt": "2026-12-18T07:36:12Z",
       "mergedInto": "dev"
+    },
+    "about-income-category-fallback": {
+      "agent": "nemo-chonk-nano",
+      "paths": "src/features/about/AboutRecord.astro,tests/about-record.test.ts",
+      "branch": "wt/about-income-category-fallback",
+      "worktree": "worktree/wt-about-income-category-fallback",
+      "status": "done",
+      "createdAt": "2026-12-18T07:45:39Z",
+      "activityAt": "2026-12-18T07:46:40Z",
+      "activity": "submitted about-income-category-fallback — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T07:45:39Z",
+      "submittedAt": "2026-12-18T07:46:40Z",
+      "mergedAt": "2026-12-18T07:46:52Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
