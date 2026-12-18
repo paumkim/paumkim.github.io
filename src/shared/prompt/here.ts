@@ -43,8 +43,11 @@ export interface TimeContext {
 const HERE =
   /\b(?:what|which) page (?:am i|is this|are we) on\b|\b(?:what|which) page is (?:this|it)\b|\bwhere am i\b|\bwhat can i (?:find|do|read) here\b|\b(?:describe|summarize|summary of) (?:this|the|current) page\b|^what(?: s| is) (?:on )?(?:this|here)$|\b(?:what is|what s|what does|what s on|what is on|tell me about|about) (?:this|the|current) page\b|\b(?:this|the|current) page (?:is )?(?:about|for)\b|\bwhat(?: s| is) (?:this|the|current) page (?:about|for)?\b/;
 
+// A birth date belongs to the Personal record's Page script, not the
+// reader's Local time. Keep "date of birth" out of the clock matcher so the
+// page script can answer it when the record publishes that fact.
 const TIME =
-  /\b(?:what time is it|what(?: s| is)? (?:the )?(?:local )?time(?! complexity)|current time|time now|what(?: s| is)? (?:today s?|the) date|what date is it|what day is (?:it|today)|today s date)\b/;
+  /\b(?:what time is it|what(?: s| is)? (?:the )?(?:local )?time(?! complexity)|current time|time now|what(?: s| is)? (?:today s?|the) date(?!\s+of\s+birth\b)|what date is it|what day is (?:it|today)|today s date)\b/;
 
 /** The tail of "what time is it in Tokyo": a place the clock cannot know. */
 const PLACE = /\b(?:in|at) ([a-z][a-z .-]{1,30})$/;
