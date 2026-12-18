@@ -2632,6 +2632,21 @@
       "submittedAt": "2026-12-18T04:22:34Z",
       "mergedAt": "2026-12-18T04:22:49Z",
       "mergedInto": "dev"
+    },
+    "exclude-unfinished-public-projects": {
+      "agent": "build-primary",
+      "paths": "src/features/work,src/pages/work,src/pages/index.astro,src/pages/llms.txt.ts,src/shared/prompt/knowledge.ts,tests/work-visibility.test.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/exclude-unfinished-public-projects",
+      "worktree": "worktree/wt-exclude-unfinished-public-projects",
+      "status": "done",
+      "createdAt": "2026-12-18T04:28:23Z",
+      "activityAt": "2026-12-18T04:29:44Z",
+      "activity": "submitted exclude-unfinished-public-projects — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:28:24Z",
+      "submittedAt": "2026-12-18T04:29:44Z",
+      "mergedAt": "2026-12-18T04:29:58Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
