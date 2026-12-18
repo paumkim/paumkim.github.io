@@ -171,6 +171,17 @@ test('a lone number is not a calculation', () => {
   assert.equal(calcAnswer('what is 42'), null);
 });
 
+test('a printed exponent value reads back as arithmetic', () => {
+  for (const [source, value] of [
+    ['1e-20', 1e-20],
+    ['1.18059162072e+21', 1.18059162072e21],
+  ] as const) {
+    assert.equal(readExpression(source), source);
+    assert.equal(calcAnswer(source)?.value, value);
+  }
+  assert.equal(calcAnswer('-1e-20')?.value, -1e-20);
+});
+
 test('a malformed expression is not a calculation and does not throw', () => {
   // Unbalanced, misplaced-operator, and stray-exponent input all fail the
   // lexer or parser: the prompt is answered as before, never crashed.

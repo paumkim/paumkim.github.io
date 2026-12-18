@@ -255,9 +255,11 @@ export function readExpression(prompt: string): string | null {
   } catch {
     return null;
   }
-  // A lone number (or a lone sign) is not a calculation.
+  // A lone number (or a lone sign) is not a calculation. A printed exponent
+  // value is the exception: it is complete arithmetic and must read back.
   const numbers = tokens.filter((token) => token.kind === 'number').length;
-  if (numbers < 2 && !tokens.some((token) => token.kind === 'sqrt')) return null;
+  const printedExponent = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)e[+-]\d+$/i.test(text);
+  if (numbers < 2 && !tokens.some((token) => token.kind === 'sqrt') && !printedExponent) return null;
   return text;
 }
 
