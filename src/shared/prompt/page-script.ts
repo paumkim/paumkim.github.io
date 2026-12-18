@@ -113,7 +113,13 @@ export function matchScript(prompt: string, script: PageScript): ScriptLine | nu
         continue;
       }
       if (tokens.has(phrase)) score += 2;
-      else if ([...tokens].some((token) => token.startsWith(phrase) || phrase.startsWith(token))) {
+      else if (
+        [...tokens].some(
+          (token) =>
+            Math.min(token.length, phrase.length) >= 3 &&
+            (token.startsWith(phrase) || phrase.startsWith(token)),
+        )
+      ) {
         score += 1;
       }
     }
