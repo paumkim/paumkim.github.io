@@ -116,7 +116,12 @@ content is hidden. Adding an event is one JSON entry.
   a farewell is acknowledged, a thin keyword match keeps its answer but offers a rephrase,
   a follow-up names the topic it continues, a fallback names the subject it could not answer
   and lists the closest real subjects, and questions about the bar itself ("are you a
-  person?") get an honest answer.
+  person?") get an honest answer. Everyday moves have their own authored lines: meeting
+  someone, laughter, a joke request, a question about the bar's body or languages, a
+  complaint that the last answer missed ("that's not what i meant" is not answered with a
+  random fact), and hobbies ("do you like music?") get a no-tastes line while a work
+  question that mentions one keeps its own subject. The bar does not invent sentences:
+  a move with no line still falls through to the content match or the fallback.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say
