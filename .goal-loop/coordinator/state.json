@@ -3052,6 +3052,21 @@
       "submittedAt": "2026-12-18T07:46:40Z",
       "mergedAt": "2026-12-18T07:46:52Z",
       "mergedInto": "dev"
+    },
+    "calc-spaced-date-recognition": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/calc-spaced-date-recognition",
+      "worktree": "worktree/wt-calc-spaced-date-recognition",
+      "status": "done",
+      "createdAt": "2026-12-18T08:06:44Z",
+      "activityAt": "2026-12-18T08:07:48Z",
+      "activity": "submitted calc-spaced-date-recognition — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:06:44Z",
+      "submittedAt": "2026-12-18T08:07:48Z",
+      "mergedAt": "2026-12-18T08:07:59Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
