@@ -38,6 +38,8 @@ test('questions, negations, and ordinary uses never act', () => {
     'what does tilt mean',
     "don't tilt it",
     "don't undo the tilt",
+    'not tilt the page',
+    'cannot spin the page',
     'do not stop the spin',
     'no barrel roll please',
     'roll out the feature',

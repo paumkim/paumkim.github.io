@@ -34,7 +34,7 @@ const MODE = /\b(?:mode|theme)\b/;
 const ACTION =
   /\b(?:make|switch|set|change|use|apply|enable|disable|turn|go|toggle|flip|give|put|try|choose|pick)\b/;
 const POLITE = /\b(?:please|pls|for me)\b|\b(?:can|could|would|will) you\b/;
-const NEGATION = /\b(?:don t|do not|never|stop)\b|^(?:no|nope)\b/;
+const NEGATION = /\b(?:don t|do not|never|stop|not|cannot)\b|^(?:no|nope)\b/;
 // A yes/no auxiliary opens a question too ("should I use dark mode?"), except
 // when it is the polite request form ("can you …"), which the caller rescues.
 const QUESTION =
