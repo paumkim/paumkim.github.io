@@ -161,7 +161,9 @@ content is hidden. Adding an event is one JSON entry.
   scores the reply, the policy choice before it attaches a project page, and a
   project page is stored as its own link entry, so it survives a reload with
   the reply it belongs to. A transition's reward stays pending until the next
-  prompt scores it. The transcript keeps
+  prompt scores it; the delayed reward line names the previous action it
+  scores, counts read as singular or plural, and the policy line shows the
+  priors of unobserved answer and fallback actions. The transcript keeps
   whole turns in a 240-entry window instead of freezing after ten. A reply the
   loop is not sure about is scored before it goes out: a fallback or a thin
   match is retried with a different grounded approach (the page index, then

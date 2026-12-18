@@ -88,7 +88,7 @@ test('converse trace exposes the full MDP loop (s, a, r, s\')', () => {
 test('reward appears when there is a previous turn (environment feedback)', () => {
   const history = turns(['Who are you?', 'Pau Kim.']);
   const result = converse('thanks', history);
-  const reward = result.steps.find((step) => step.title === 'Observed reward r_t');
+  const reward = result.steps.find((step) => step.title === 'Observed delayed reward r_t');
   assert.ok(reward, 'reward step should be present');
   assert.match(reward?.detail ?? '', /\+1/);
 });
@@ -109,8 +109,8 @@ test('longer conversation produces more policy experience', () => {
   const policy4 = r4.steps.find((step) => step.title === 'Policy π(a|s)')?.detail ?? '';
 
   // Even one prior turn yields experience once the next prompt gives reward.
-  const exp1 = Number(policy1.match(/(\d+) transitions/)?.[1] ?? 0);
-  const exp4 = Number(policy4.match(/(\d+) transitions/)?.[1] ?? 0);
+  const exp1 = Number(policy1.match(/(\d+) transitions?/)?.[1] ?? 0);
+  const exp4 = Number(policy4.match(/(\d+) transitions?/)?.[1] ?? 0);
   assert.ok(exp1 >= 1, `expected >=1 transition, got: ${policy1}`);
   assert.ok(exp4 >= 3, `expected >=3 transitions, got: ${policy4}`);
   assert.ok(exp4 > exp1, `longer transcript should yield more experience: ${exp1} vs ${exp4}`);

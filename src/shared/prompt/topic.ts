@@ -39,8 +39,14 @@ export function fallbackTopic(text: string): string {
  * goal-loop?" are the same topic.
  */
 export function canonicalTopic(text: string, knowledge: Knowledge = {}): string {
-  const [best] = rankIntents(text, knowledge);
-  if (best && (best.phrase || best.score >= TOPIC_SCORE)) return best.intent.id;
+  const [best, runnerUp] = rankIntents(text, knowledge);
+  if (!best) return fallbackTopic(text);
+  // A phrase, or a score at the bar, is a real subject. A lower score is still
+  // the topic when it clearly leads the runner-up: "hi" is the hello intent,
+  // while "make it dark mode" ties model-choice with model-lab on prefix hits
+  // and keeps its own subject phrase instead.
+  if (best.phrase || best.score >= TOPIC_SCORE) return best.intent.id;
+  if (best.score >= 2 && (runnerUp?.score ?? 0) < best.score) return best.intent.id;
   return fallbackTopic(text);
 }
 

@@ -102,7 +102,7 @@ test('a complete filler question is not engagement with the previous answer', ()
   assert.equal(isFollowUp('who are you?'), false);
   assert.equal(isFollowUp('tell me more'), true);
   const result = converse('what do you do?', turns(['hi', 'Hello.']), options);
-  const reward = result.steps.find((step) => step.title === 'Observed reward r_t')?.detail ?? '';
+  const reward = result.steps.find((step) => step.title === 'Observed delayed reward r_t')?.detail ?? '';
   assert.match(reward, /^0 \(user moved to a new topic\)/);
   assert.doesNotMatch(reward, /\+1/);
 });
