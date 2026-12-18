@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { converse } from '../src/shared/prompt/conversation.ts';
+import { personaLines } from '../src/shared/prompt/persona.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
+
+// The bar's speech is free where it makes no claim: it may say what it is and
+// what it cannot have. These lines answer a class of prompts, not one wording,
+// and they run late so a grounded answer always wins.
+
+const options = { ...generated, links: generated.links, topics: generated.topics };
+
+const cases: [string, RegExp][] = [
+  ['what is your favorite color?', /no tastes or favorites/i],
+  ['do you like rainy days?', /no tastes or favorites/i],
+  ['do you have a body?', /no body/i],
+  ['do you breathe?', /no body/i],
+  ['can you learn?', /do not learn between visits/i],
+  ['do you remember everything?', /first thing you have asked|do not learn between visits/i],
+  ['how old are you?', /no age of my own/i],
+  ['what are you doing?', /answering questions about Pau/i],
+  ['have a nice day', /thanks, you too/i],
+];
+
+for (const [prompt, reply] of cases) {
+  test(`persona: ${prompt}`, () => {
+    const result = converse(prompt, [], options);
+    assert.equal(result.fallback, false);
+    assert.match(result.text, reply);
+  });
+}
+
+test('a grounded answer wins over the persona line', () => {
+  assert.match(converse('what is goal-loop?', [], options).text, /workspace generator/i);
+  assert.equal(converse('where is your github?', [], options).href, 'https://github.com/paumkim');
+  // A work question shaped like small talk keeps its content answer.
+  assert.match(converse('do you like working with agents?', [], options).text, /agent/i);
+  assert.doesNotMatch(converse('do you like working with agents?', [], options).text, /no tastes/i);
+});
+
+test('the persona layer only speaks when nothing grounded matched', () => {
+  assert.equal(personaLines('what is goal-loop?'), null);
+  assert.equal(personaLines('where is your github?'), null);
+  assert.notEqual(personaLines('do you have a body?'), null);
+});
