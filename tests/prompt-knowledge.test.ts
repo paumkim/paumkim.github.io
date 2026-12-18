@@ -277,6 +277,25 @@ test('a published residence answers location questions, not privacy', () => {
   }
 });
 
+test('generated record answers and location phrases use the published full name', () => {
+  const input = content();
+  input.record = { fullName: 'Pau Example', livesIn: 'USA' };
+  const knowledge = generateKnowledge(input);
+
+  for (const prompt of [
+    'where do you live',
+    'where is pau example',
+    'where does pau example live',
+    'where is pau example based',
+    'where is pau example located',
+    'where is pau example from',
+  ]) {
+    const result = answer(prompt, knowledge);
+    assert.equal(result.match?.id, 'record-location', prompt);
+    assert.equal(result.text, 'Pau Example lives in USA.', prompt);
+  }
+});
+
 test('a site-status question is not answered as a residence', () => {
   // "live" alone is the residence intent's word; asking whether the site is
   // live pairs it with "site", and that phrase is the site's own.

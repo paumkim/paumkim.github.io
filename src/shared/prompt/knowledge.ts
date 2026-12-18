@@ -9,6 +9,7 @@
  * Pure functions over strings: no filesystem, no Astro, testable in node.
  */
 
+import { normalize } from './memory.ts';
 import { intents as barIntents } from './responder.ts';
 
 export interface RawProject {
@@ -349,10 +350,6 @@ export interface RawRecord {
  */
 const LOCATION_WORDS = [
   'where do you live', 'where are you based', 'where are you located', 'where are you from',
-  // The same questions in the third person: the name alone answers as
-  // identity, so a where-question that names Pau keeps its own answer.
-  'where is pau', 'where does pau live', 'where is pau based', 'where is pau located',
-  'where is pau from',
   'location', 'located', 'live', 'lives', 'based', 'residence', 'country',
   // Country synonyms and the colloquial "in the US": the record's words cover
   // "united states" and "america", but "us" alone is too common to own.
@@ -366,14 +363,30 @@ const LOCATION_WORDS = [
  */
 export function recordIntents(record: RawRecord): GeneratedIntent[] {
   if (!record.livesIn) return [];
+  const fullName = record.fullName?.trim() || 'Pau Kim';
+  const name = normalize(fullName);
+  // Keep the first name as an alias while also owning the full published name.
+  const names = [...new Set([name, name.split(' ')[0]])].filter(Boolean);
   return [
     {
       id: 'record-location',
       origin: 'record',
       // The place's own words too, so naming the country ("united states")
-      // finds the same answer as asking where.
-      keywords: [...LOCATION_WORDS, ...words(record.livesIn)],
-      replies: [`Pau Kim lives in ${record.livesIn}.`],
+      // finds the same answer as asking where. Third-person questions use the
+      // published name: the name alone answers as identity, so a where-question
+      // that names the person keeps its own location answer.
+      keywords: [
+        ...LOCATION_WORDS,
+        ...names.flatMap((name) => [
+          `where is ${name}`,
+          `where does ${name} live`,
+          `where is ${name} based`,
+          `where is ${name} located`,
+          `where is ${name} from`,
+        ]),
+        ...words(record.livesIn),
+      ],
+      replies: [`${fullName} lives in ${record.livesIn}.`],
     },
   ];
 }
