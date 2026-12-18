@@ -61,6 +61,21 @@ test('a named city the clock cannot know is not passed off as local', () => {
   assert.doesNotMatch(local, /only know/);
 });
 
+test('a partial city name does not borrow a containing zone', () => {
+  const now = new Date('2026-12-14T09:05:00Z');
+  const partial = timeAnswer(now, {
+    timeZone: 'America/New_York',
+    prompt: 'what time is it in York',
+  });
+  assert.match(partial, /not York's/);
+
+  const local = timeAnswer(now, {
+    timeZone: 'America/New_York',
+    prompt: 'what time is it in New York',
+  });
+  assert.doesNotMatch(local, /only know/);
+});
+
 test('conversation answers page and time questions before content matching', () => {
   const now = new Date('2026-12-14T09:05:00Z');
   const page = converse('What is this page about?', [], { page: about, now });
