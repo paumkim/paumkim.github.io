@@ -156,6 +156,14 @@ test('the income CLI adds, lists, and removes entries', () => {
   assert.deepEqual(saved, []);
 });
 
+test('the record schema requires an uppercase three-letter currency code', () => {
+  const config = readFileSync(new URL('../src/content.config.ts', import.meta.url), 'utf8');
+  assert.match(
+    config,
+    /currency: z\.string\(\)\.regex\(\/\^\[A-Z\]\{3\}\$\/\)\.default\('USD'\)/,
+  );
+});
+
 test('the income CLI rejects values the record schema would reject', () => {
   const file = join(mkdtempSync(join(tmpdir(), 'income-')), 'record.json');
   copyFileSync(new URL('../content/record.json', import.meta.url), file);

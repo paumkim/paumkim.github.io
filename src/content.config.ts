@@ -56,7 +56,7 @@ const record = defineCollection({
           kind: z.enum(['salary', 'project']).default('salary'),
           source: z.string().min(1),
           amount: z.number().nonnegative(),
-          currency: z.string().length(3).default('USD'),
+          currency: z.string().regex(/^[A-Z]{3}$/).default('USD'),
           cadence: z.enum(['hour', 'day', 'week', 'month', 'year']).default('month'),
           hoursPerWeek: z.number().positive().max(168).default(40),
         }),
