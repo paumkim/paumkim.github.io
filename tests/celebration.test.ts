@@ -47,6 +47,16 @@ test('the ribbon stays quiet: no popup, CTA, motion, or storage', () => {
   assert.doesNotMatch(css, /\.celebration[^}]*animation/s);
 });
 
+test('the home-page pill renders the optional note', () => {
+  const component = readFileSync(
+    new URL('../src/features/celebration/CelebrationRibbon.astro', import.meta.url),
+    'utf8',
+  );
+  const pill = component.match(/variant === 'pill' \? \(([\s\S]*?)\) : \(/)?.[1];
+  assert.ok(pill, 'the pill branch exists');
+  assert.match(pill, /\{event\.note && <span class="celebration-note"> \{event\.note\}<\/span>\}/);
+});
+
 test('the celebrations file is the only edit needed to add an event', () => {
   const events = JSON.parse(
     readFileSync(new URL('../content/celebrations.json', import.meta.url), 'utf8'),
