@@ -118,10 +118,6 @@ const POSITIVE =
 const NEGATIVE =
   /\b(?:no|nope|wrong|not that|not what i|didn t|dont|do not|never ?mind|stop|useless|bad)\b/;
 
-function wordsOf(text: string): string[] {
-  return normalize(text).split(' ').filter(Boolean);
-}
-
 function topicWords(text: string): Set<string> {
   return new Set(contentWords(text));
 }
@@ -370,7 +366,7 @@ function blendedValue(
  */
 export function chooseAction(
   viable: ActionKind[],
-  state: State,
+  _state: State,
   policy: Policy,
 ): PolicyChoice {
   if (viable.length === 0) {
