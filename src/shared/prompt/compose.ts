@@ -115,6 +115,48 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
     reply:
       'I can only be sure about what is written on this site. For anything that needs a real confirmation, ask Pau directly.',
   },
+  // Everyday conversational moves. The bar does not invent sentences, so a
+  // move it has no line for falls through to the content match (and then to
+  // the fallback); these are the lines it can say on its own.
+  {
+    pattern: /^(?:that|this)(?: is| s| was)? (?:not|isn t|wasn t) what i (?:meant|asked|wanted)$|^(?:that|this) is wrong$|^not helpful$|^(?:you )?(?:did not|didn t|don t) answer(?: my question)?$/,
+    reply:
+      'You are right, that missed. Ask it another way, or name the subject (goal-loop, Model Lab, privacy, contact) and I will answer from what the site says.',
+  },
+  {
+    pattern: /^(?:can t|cant|why can t|why don t) you just (?:tell|answer|say)(?: me)?$|^just (?:tell|answer|say)(?: me)?(?: already)?$/,
+    reply:
+      'Of course. What would you like to know? I can answer about my work, projects, model testing, privacy, or how to reach Pau.',
+  },
+  {
+    pattern: /^nice to meet you(?: too)?$|^(?:good|great|pleased) to meet you$/,
+    reply: 'Nice to meet you too. Ask me about my work, projects, or how to reach Pau.',
+  },
+  {
+    pattern: /^(?:(?:ha){2,}h?|(?:he){2,}h?|lol|lmao|rofl)$/,
+    reply: 'Glad you are enjoying it. What else can I help with?',
+  },
+  {
+    pattern: /^(?:tell me|do you know|got any|any) (?:a |an |some )?jokes?$|^make me laugh$/,
+    reply:
+      'I would tell you a joke about infinite loops, but I would just say it again. And again. And again. What else can I help with?',
+  },
+  {
+    // Hobbies and other small-talk objects only: a work question ("do you
+    // like model lab?") keeps its own subject instead of getting this line.
+    pattern: /^do you (?:like|love|enjoy|hate) (?:music|movies?|films?|books?|reading|food|coffee|tea|dogs?|cats?|animals?|games?|gaming|sports?|art|painting)\b/,
+    reply:
+      'I do not have tastes to report: I am a script, not a person. Ask me about my work, projects, or how to reach Pau.',
+  },
+  {
+    pattern: /^do you (?:sleep|eat|drink|dream|get tired|have a body)\b/,
+    reply:
+      'No: I am a script running in your browser, so I do not sleep, eat, or dream. What would you like to know about my work?',
+  },
+  {
+    pattern: /^(?:(?:can|do) you )?speak (?:other )?languages?$|^what languages do you speak$/,
+    reply: 'I answer in English only: the site content is in English. What would you like to know about my work?',
+  },
 ];
 
 /** A prompt that is only a greeting: "hi", "hello!" */
