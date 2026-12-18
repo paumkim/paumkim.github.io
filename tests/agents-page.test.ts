@@ -51,6 +51,14 @@ test('the head carries Person, WebSite, and the offers as structured data', () =
   assert.match(base, /application\/ld\+json/);
 });
 
+test('the Person sameAs is GitHub only', () => {
+  const base = read('src/shared/layout/Base.astro');
+  const sameAs = base.match(/sameAs:\s*\[([^\]]*)\]/);
+  assert.ok(sameAs, 'missing sameAs');
+  const urls = [...sameAs[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(urls, ['https://github.com/paumkim']);
+});
+
 test('the prompt bar says it answers locally', () => {
   assert.match(read('src/shared/layout/PromptBar.astro'), /local answers · no API calls/);
 });
