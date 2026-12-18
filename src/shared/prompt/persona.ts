@@ -13,28 +13,48 @@
  * grammar in realize.ts inflects and orders them. A compound ask ("do you
  * sleep and eat?") becomes one grammatical sentence ("I do not sleep or
  * eat.") because the verbs are coordinated, not because that sentence was
- * written down.
+ * written down. The same morphology reads the prompt back: every surface
+ * form of a verb the bar knows ("sleeping", "slept", "dreaming") reaches the
+ * class it belongs to, so a known fact is not lost to an inflected word.
  */
 
 import { normalize } from './memory.ts';
-import { coordinated, finish, relative, sentence } from './realize.ts';
+import { coordinated, finish, relative, sentence, verbForms } from './realize.ts';
 
 const OFFER = 'What would you like to know about my work?';
 const SCRIPT = relative('a script', { verb: 'run', object: 'in your browser' });
 
-/** What the bar cannot do, read from the prompt so a compound ask is one sentence. */
-const CANNOT: { pattern: RegExp; verb: string }[] = [
-  { pattern: /\bsleep\b/, verb: 'sleep' },
-  { pattern: /\beat\b|\bfood\b/, verb: 'eat' },
-  { pattern: /\bdrink\b/, verb: 'drink' },
-  { pattern: /\bdream\b/, verb: 'dream' },
-  { pattern: /\bbreathe\b/, verb: 'breathe' },
+/** What the bar cannot do, as base verbs: every surface form is recognised. */
+const CANNOT: string[] = ['sleep', 'eat', 'drink', 'dream', 'breathe'];
+
+/** Cannot-entries that are phrases rather than one verb, matched as written. */
+const CANNOT_PHRASES: { pattern: RegExp; verb: string }[] = [
   { pattern: /\b(?:get )?tired\b/, verb: 'get tired' },
   { pattern: /\bfeel pain\b/, verb: 'feel pain' },
 ];
 
+/** The words of a normalized prompt, for whole-word form checks. */
+function wordsOf(text: string): Set<string> {
+  return new Set(text.split(' ').filter(Boolean));
+}
+
+/** True when the prompt uses any inflected form of this verb. */
+function namesVerb(text: string, verb: string): boolean {
+  const words = wordsOf(text);
+  return verbForms(verb).some((form) => words.has(form));
+}
+
+/** The cannot-verbs this prompt names, in any form, with phrase entries. */
+function cannotOf(text: string): string[] {
+  const verbs = CANNOT.filter((verb) => namesVerb(text, verb));
+  for (const entry of CANNOT_PHRASES) {
+    if (entry.pattern.test(text)) verbs.push(entry.verb);
+  }
+  return verbs;
+}
+
 interface Line {
-  pattern: RegExp;
+  matches: (text: string) => boolean;
   /** The reply, realised from the prompt so compounds are covered. */
   reply: (text: string) => string;
 }
@@ -42,8 +62,10 @@ interface Line {
 const LINES: Line[] = [
   {
     // Tastes, favorites, and preferences: the one thing a script cannot have.
-    pattern:
-      /\b(?:do|did|would) you (?:like|love|enjoy|hate|prefer)\b|\bwhat(?: is| s) your favou?rite\b|\bdo you have a favou?rite\b/,
+    matches: (text) =>
+      /\b(?:do|did|would) you (?:like|love|enjoy|hate|prefer)\b|\bwhat(?: is| s) your favou?rite\b|\bdo you have a favou?rite\b/.test(
+        text,
+      ),
     reply: () =>
       [
         sentence({ subject: 'I', verb: 'have', object: 'no tastes or favorites' }),
@@ -51,28 +73,30 @@ const LINES: Line[] = [
       ].join(' '),
   },
   {
-    // A body and its needs: sleeping, eating, dreaming, getting tired.
-    pattern:
-      /\bdo you (?:have )?(?:a )?(?:body|face|hands|heart|brain)\b|\bdo you (?:sleep|eat|drink|dream|breathe|get tired|feel pain)\b|\bare you (?:alive|mortal)\b/,
+    // A body and its needs: sleeping, eating, dreaming, getting tired. The
+    // class matches on the verb's meaning, not on one wording: "what is
+    // sleeping" names the same fact as "do you sleep".
+    matches: (text) =>
+      /\b(?:body|face|hands|heart|brain)\b|\bare you (?:alive|mortal)\b/.test(text) ||
+      cannotOf(text).length > 0,
     reply: (text) => {
       const parts: string[] = [];
       if (/\b(?:body|face|hands|heart|brain)\b/.test(text)) {
         parts.push(sentence({ subject: 'I', verb: 'have', object: 'no body' }));
       }
       parts.push(sentence({ subject: 'I', verb: 'be', object: SCRIPT }));
-      const cannot = CANNOT.filter((entry) => entry.pattern.test(text)).map((entry) => ({
-        subject: 'I',
-        verb: entry.verb,
-        negated: true,
-      }));
+      const cannot = cannotOf(text).map((verb) => ({ subject: 'I', verb, negated: true }));
       if (cannot.length > 0) parts.push(finish(coordinated(cannot)));
       return parts.join(' ');
     },
   },
   {
     // Learning and memory: nothing persists between visits.
-    pattern:
-      /\b(?:can|could|do) you learn\b|\bdo you (?:remember|keep|store) (?:everything|all|stuff)\b|\bdo you forget\b|\bdo you have (?:a )?memory\b/,
+    matches: (text) =>
+      (namesVerb(text, 'learn') && /\byou\b|\byour\b/.test(text)) ||
+      /\bdo you (?:remember|keep|store) (?:everything|all|stuff)\b|\bdo you forget\b|\bdo you have (?:a )?memory\b/.test(
+        text,
+      ),
     reply: () =>
       [
         sentence({ subject: 'I', verb: 'learn', negated: true, object: 'between visits' }),
@@ -82,7 +106,7 @@ const LINES: Line[] = [
   },
   {
     // Age and birth: a script has none, and each page load starts fresh.
-    pattern: /^how old are you$|^what is your age$|^when were you born$/,
+    matches: (text) => /^how old are you$|^what is your age$|^when were you born$/.test(text),
     reply: () =>
       [
         sentence({ subject: 'I', verb: 'have', object: 'no age of my own' }),
@@ -92,13 +116,13 @@ const LINES: Line[] = [
   },
   {
     // Presence and activity, without claiming to be busy or idle.
-    pattern: /^what are you doing(?: right now)?$|^what s new$|^are you busy$/,
+    matches: (text) => /^what are you doing(?: right now)?$|^what s new$|^are you busy$/.test(text),
     reply: () =>
       'Answering questions about Pau: work, projects, model testing, privacy, or how to get in touch. What would you like to know?',
   },
   {
     // Social closings: courtesy back, and a door left open.
-    pattern: /^(?:have a )?(?:nice|good) day$|^(?:you too|same to you|likewise)$/,
+    matches: (text) => /^(?:have a )?(?:nice|good) day$|^(?:you too|same to you|likewise)$/.test(text),
     reply: () => 'Thanks, you too. Anything else you want to know before you go?',
   },
 ];
@@ -112,7 +136,7 @@ const LINES: Line[] = [
  */
 export function personaLines(prompt: string): string | null {
   const text = normalize(prompt);
-  const matched = LINES.filter((line) => line.pattern.test(text));
+  const matched = LINES.filter((line) => line.matches(text));
   if (matched.length === 0) return null;
   const claims = matched.map((line) => line.reply(text)).join(' ');
   return /\?/.test(claims) ? claims : `${claims} ${OFFER}`;

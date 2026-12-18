@@ -130,7 +130,10 @@ content is hidden. Adding an event is one JSON entry.
   tense, a/an, subject-verb agreement, negation with do-support, coordinated verbs,
   and relative clauses, so a compound ask ("do you sleep and eat?") becomes one
   grammatical sentence ("I do not sleep or eat.") by rule, and the same morphology
-  renders counted trace text ("1 match", "2 matches").
+  renders counted trace text ("1 match", "2 matches"). The morphology also reads the
+  prompt: every surface form of a verb the bar knows ("sleeping", "slept",
+  "dreaming") reaches the class it belongs to, so a known fact is not lost to an
+  inflected word, and the fallback is kept for what the bar truly has nothing on.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say

@@ -13,6 +13,7 @@ import {
   relative,
   sentence,
   thirdPerson,
+  verbForms,
 } from '../src/shared/prompt/realize.ts';
 
 // The realizer's contract: English morphology and agreement over any words the
@@ -70,6 +71,14 @@ test('participle and gerund', () => {
   assert.equal(gerund('see'), 'seeing');
   assert.equal(gerund('generate'), 'generating');
   assert.equal(gerund('be'), 'being');
+});
+
+test('verbForms lists every surface form of a verb', () => {
+  assert.deepEqual(verbForms('sleep').sort(), ['sleep', 'sleeping', 'sleeps', 'slept'].sort());
+  assert.ok(verbForms('eat').includes('ate'));
+  assert.ok(verbForms('eat').includes('eaten'));
+  assert.ok(verbForms('eat').includes('eating'));
+  assert.ok(verbForms('be').includes('is'));
 });
 
 test('a/an follows the sound, not just the letter', () => {
