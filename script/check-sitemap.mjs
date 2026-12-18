@@ -115,12 +115,13 @@ export function linkProblems(pages, files, entries, base = '') {
 }
 
 /**
- * The page paths a llms.txt maps: URLs that name a page (a trailing slash),
- * with the deploy base stripped. File URLs (the sitemap) and repository
- * links are not pages.
+ * The page paths a llms.txt maps: URLs on the configured site origin that name
+ * a page (a trailing slash), with the deploy base stripped. File URLs (the
+ * sitemap) and repository links on other origins are not pages.
  */
-export function llmsPaths(text, base = '') {
+export function llmsPaths(text, base = '', siteOrigin = 'https://paumkim.github.io') {
   const paths = [];
+  const site = new URL(siteOrigin).origin;
   for (const match of text.matchAll(/https?:\/\/[^\s)]+/g)) {
     let url;
     try {
@@ -128,6 +129,7 @@ export function llmsPaths(text, base = '') {
     } catch {
       continue;
     }
+    if (url.origin !== site) continue;
     const path = url.pathname === '' ? '/' : url.pathname;
     if (!path.endsWith('/')) continue;
     paths.push(stripBase([path], base)[0]);
@@ -136,8 +138,8 @@ export function llmsPaths(text, base = '') {
 }
 
 /** Pages the llms.txt map and the build disagree about, both directions. */
-export function llmsProblems(pages, text, base = '') {
-  const mapped = new Set(llmsPaths(text, base));
+export function llmsProblems(pages, text, base = '', siteOrigin = 'https://paumkim.github.io') {
+  const mapped = new Set(llmsPaths(text, base, siteOrigin));
   const pageSet = new Set(pages);
   const problems = [];
   for (const page of pages) {
@@ -212,6 +214,7 @@ function main() {
   // dist/ holds files without the deploy base path; the sitemap and llms.txt
   // URLs include it on a project site, so strip it before comparing them.
   const base = process.env.BASE_PATH || '';
+  const siteOrigin = process.env.SITE_URL || 'https://paumkim.github.io';
   const pages = pagePaths(dist);
   const problems = compare(pages, stripBase(sitemapPaths(dist), base));
 
@@ -223,7 +226,7 @@ function main() {
     problems.push('robots.txt does not point at sitemap-index.xml');
   }
   if (existsSync(llmsPath)) {
-    problems.push(...llmsProblems(pages, readFileSync(llmsPath, 'utf8'), base));
+    problems.push(...llmsProblems(pages, readFileSync(llmsPath, 'utf8'), base, siteOrigin));
   }
 
   // Every href/src in a built page must name something the site serves: a

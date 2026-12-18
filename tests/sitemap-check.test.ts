@@ -100,3 +100,12 @@ test('llms.txt maps the same pages as the build, both directions', () => {
   ]);
   assert.deepEqual(llmsProblems(['/'], text, '/repo'), ['in llms.txt but not built: /about/']);
 });
+
+test('llms.txt ignores external repository URLs with trailing slashes', () => {
+  const text = `- [Home](https://paumkim.github.io/repo/)
+- [About](https://paumkim.github.io/repo/about/)
+- Repository: https://github.com/paumkim/goal-loop/`;
+  assert.deepEqual(llmsPaths(text, '/repo'), ['/', '/about/']);
+  assert.deepEqual(llmsProblems(['/', '/about/'], text, '/repo'), []);
+  assert.deepEqual(llmsProblems(['/'], text, '/repo'), ['in llms.txt but not built: /about/']);
+});
