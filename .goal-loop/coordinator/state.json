@@ -2512,6 +2512,21 @@
       "submittedAt": "2026-12-18T00:40:41Z",
       "mergedAt": "2026-12-18T00:40:52Z",
       "mergedInto": "dev"
+    },
+    "prompt-conversational-repertoire": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/prompt-conversational-repertoire",
+      "worktree": "worktree/wt-prompt-conversational-repertoire",
+      "status": "done",
+      "createdAt": "2026-12-18T01:19:51Z",
+      "activityAt": "2026-12-18T01:22:07Z",
+      "activity": "submitted prompt-conversational-repertoire — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-18T01:19:51Z",
+      "submittedAt": "2026-12-18T01:22:07Z",
+      "mergedAt": "2026-12-18T01:23:19Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
