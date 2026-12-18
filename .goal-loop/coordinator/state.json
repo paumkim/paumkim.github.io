@@ -2662,6 +2662,21 @@
       "submittedAt": "2026-12-18T04:33:36Z",
       "mergedAt": "2026-12-18T04:33:48Z",
       "mergedInto": "dev"
+    },
+    "prompt-loop-hygiene": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/loop.ts,tests/prompt-loop.test.ts",
+      "branch": "wt/prompt-loop-hygiene",
+      "worktree": "worktree/wt-prompt-loop-hygiene",
+      "status": "done",
+      "createdAt": "2026-12-18T04:38:01Z",
+      "activityAt": "2026-12-18T04:39:11Z",
+      "activity": "submitted prompt-loop-hygiene — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:38:01Z",
+      "submittedAt": "2026-12-18T04:39:11Z",
+      "mergedAt": "2026-12-18T04:39:30Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
