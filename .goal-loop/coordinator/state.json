@@ -2992,6 +2992,21 @@
       "submittedAt": "2026-12-18T07:03:32Z",
       "mergedAt": "2026-12-18T07:03:47Z",
       "mergedInto": "dev"
+    },
+    "zomi-preserve-urls": {
+      "agent": "build-primary",
+      "paths": "script/zomi-spell.ts,tests/zomi-spelling.test.ts",
+      "branch": "wt/zomi-preserve-urls",
+      "worktree": "worktree/wt-zomi-preserve-urls",
+      "status": "done",
+      "createdAt": "2026-12-18T07:15:09Z",
+      "activityAt": "2026-12-18T07:16:15Z",
+      "activity": "submitted zomi-preserve-urls — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T07:15:09Z",
+      "submittedAt": "2026-12-18T07:16:15Z",
+      "mergedAt": "2026-12-18T07:16:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
