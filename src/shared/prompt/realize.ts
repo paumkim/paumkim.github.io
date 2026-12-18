@@ -168,6 +168,15 @@ export function participle(verb: string): string {
   return irregular ? matchCase(verb, irregular) : regularPast(verb);
 }
 
+/**
+ * Every surface form this module knows for a verb: "sleep", "sleeps",
+ * "sleeping", "slept". The verb is one word: a multi-word phrase is the
+ * caller's to spell out.
+ */
+export function verbForms(verb: string): string[] {
+  return [...new Set([verb, thirdPerson(verb), gerund(verb), past(verb), participle(verb)])];
+}
+
 /** The -ing form: "running", "making", "seeing", "generating". */
 export function gerund(verb: string): string {
   const lower = verb.toLowerCase();

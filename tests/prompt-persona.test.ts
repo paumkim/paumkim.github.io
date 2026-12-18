@@ -30,6 +30,17 @@ for (const [prompt, reply] of cases) {
   });
 }
 
+test('an inflected form reaches the class it belongs to', () => {
+  assert.match(converse('what is sleeping', [], options).text, /do not sleep/);
+  assert.match(converse('are you dreaming?', [], options).text, /do not dream/);
+  assert.match(converse('did you eat?', [], options).text, /do not eat/);
+  assert.match(converse('are you learning?', [], options).text, /do not learn between visits/);
+  // None of them falls back to the topic list.
+  for (const prompt of ['what is sleeping', 'are you dreaming?', 'did you eat?']) {
+    assert.equal(converse(prompt, [], options).fallback, false);
+  }
+});
+
 test('a compound self-question answers every class it names', () => {
   const body = converse('do you sleep and eat?', [], options);
   assert.match(body.text, /do not sleep or eat/);
