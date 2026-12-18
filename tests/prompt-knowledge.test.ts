@@ -143,6 +143,13 @@ test('a project slug reads as its words', () => {
   assert.equal(projectMatch('model-lab', generated.topics)?.slug, 'model-lab');
 });
 
+test('hyphenated topic phrases keep their whole project match', () => {
+  for (const prompt of ['loop-breaking', 'loop breaking']) {
+    assert.equal(projectMatch(prompt, generated.topics)?.slug, 'model-lab', prompt);
+  }
+  assert.equal(projectMatch('loop', generated.topics)?.slug, 'goal-loop');
+});
+
 test('a slug matches whole, so a project cannot own half its name', () => {
   // "model" is model-choice's word: the Model Lab slug must not earn a second
   // hit for it and outrank the answer that owns it. The whole slug still
