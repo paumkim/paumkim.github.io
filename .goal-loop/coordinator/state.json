@@ -2932,6 +2932,21 @@
       "submittedAt": "2026-12-18T06:22:16Z",
       "mergedAt": "2026-12-18T06:22:30Z",
       "mergedInto": "dev"
+    },
+    "calc-lone-exponent-roundtrip": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/calc-lone-exponent-roundtrip",
+      "worktree": "worktree/wt-calc-lone-exponent-roundtrip",
+      "status": "done",
+      "createdAt": "2026-12-18T06:34:51Z",
+      "activityAt": "2026-12-18T06:36:08Z",
+      "activity": "submitted calc-lone-exponent-roundtrip — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T06:34:51Z",
+      "submittedAt": "2026-12-18T06:36:08Z",
+      "mergedAt": "2026-12-18T06:36:22Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
