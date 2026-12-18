@@ -48,6 +48,7 @@ import {
 import { playGuidance, playReply, playRequest, type PlayTool } from './play.ts';
 import { CLEAR_REPLY, clearRequest, type ClearTool } from './clear.ts';
 import { acknowledgement, acknowledgementReply } from './acknowledge.ts';
+import { personaLines } from './persona.ts';
 import type { TraceRecorder, TraceStep } from './trace.ts';
 import type { Turn } from './session.ts';
 import {
@@ -873,6 +874,13 @@ function decide(
         }
         return { fallback: false, action: 'here', text: `On this page: ${best.label}${detail}.` };
       }
+    }
+    // Nothing grounded matched: a prompt about the bar itself still gets an
+    // honest conversational line instead of a list of topics.
+    const persona = personaLines(text);
+    if (persona) {
+      record('Answered about the bar itself', 'no site subject matched');
+      return { fallback: false, action: 'smalltalk', text: persona };
     }
     const last = lastTurn(turns);
     const repeated = Boolean(

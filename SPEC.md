@@ -121,7 +121,11 @@ content is hidden. Adding an event is one JSON entry.
   complaint that the last answer missed ("that's not what i meant" is not answered with a
   random fact), and hobbies ("do you like music?") get a no-tastes line while a work
   question that mentions one keeps its own subject. The bar does not invent sentences:
-  a move with no line still falls through to the content match or the fallback.
+  a move with no line still falls through to the content match or the fallback. Its
+  speech is free where it makes no claim: a prompt about the bar itself that no
+  grounded source answers (tastes, a body, learning, age, what it is doing, a social
+  closing) gets an honest line for its whole class, checked late enough that a real
+  site subject always wins.
   A general language layer reads the prompt's form (Prompt shape: question word, yes/no,
   imperative, negation, subject phrase) and never decides a fact: a multi-part question is
   answered part by part when the parts land on different grounded sources or say

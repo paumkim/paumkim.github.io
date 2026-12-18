@@ -151,7 +151,7 @@ const SMALL_TALK: { pattern: RegExp; reply: string }[] = [
   {
     pattern: /^do you (?:sleep|eat|drink|dream|get tired|have a body)\b/,
     reply:
-      'No: I am a script running in your browser, so I do not sleep, eat, or dream. What would you like to know about my work?',
+      'I have no body: I am a script running in your browser, so I do not sleep, eat, or dream. What would you like to know about my work?',
   },
   {
     pattern: /^(?:(?:can|do) you )?speak (?:other )?languages?$|^what languages do you speak$/,
