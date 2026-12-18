@@ -69,6 +69,15 @@ test('normalizeText is idempotent and keeps lexical forms', () => {
   assert.equal(once, "Tua hîh hih; \"Pasian' Tapa\" kâng \"x\" y... a-b.");
 });
 
+test('normalizeText preserves URLs while normalizing surrounding prose', () => {
+  const url = 'https://example.com/“a”—b…c\u200Bd';
+  const input = `  “See” ${url} .  `;
+  const once = normalizeText(input);
+  assert.equal(once, `"See" ${url}.`);
+  assert.equal(normalizeText(once), once);
+  assert.equal(normalizeText('www.example.com/a—b'), 'www.example.com/a—b');
+});
+
 test('foldAscii groups diacritics and ligatures without rewriting text', () => {
   assert.equal(foldAscii('hîh'), 'hih');
   assert.equal(foldAscii('François'), 'francois');
