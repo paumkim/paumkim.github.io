@@ -193,7 +193,10 @@ content is hidden. Adding an event is one JSON entry.
   source. A prompt is clipped to 4,000 characters when it is submitted and
   when a stored transcript is replayed, so a pasted document cannot make the
   bar slow, fill sessionStorage, or dominate the replay; the policy replay is
-  one pass over the turns, not a re-walk per turn. Enter
+  one pass over the turns, not a re-walk per turn. Matching reuses structural
+  work: an intent's normalized keywords and the typo vocabulary are built once
+  per intent set, and typo candidates are indexed by first letter and length,
+  so a prompt pays for its own words only. Enter
   sends, Shift+Enter adds a line, and the field grows with the text. The bar is
   two floating layers, not one stacked box: the transcript is its own rounded
   card above a one-row composer, and the status caption sits under the

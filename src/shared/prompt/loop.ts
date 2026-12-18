@@ -342,16 +342,6 @@ function policyFromTotals(
   return { values, counts, experience: transitions.length, transitions };
 }
 
-/**
- * Score a candidate action given the policy and current state.
- * Combines the prior (grounded cascade baseline) with learned value from
- * experience. When there is no experience, the prior decides. As experience
- * grows, the learned value carries more weight.
- */
-export function scoreAction(action: ActionKind, _state: State, policy: Policy): number {
-  return blendedValue(action, policy).score;
-}
-
 /** The prior, learned value, evidence, and blended policy value for one action. */
 function blendedValue(
   action: ActionKind,
