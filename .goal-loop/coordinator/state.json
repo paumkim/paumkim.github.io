@@ -2887,6 +2887,21 @@
       "submittedAt": "2026-12-18T06:00:12Z",
       "mergedAt": "2026-12-18T06:00:27Z",
       "mergedInto": "dev"
+    },
+    "prompt-hobby-work-precedence": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/compose.ts,tests/prompt-conversational.test.ts",
+      "branch": "wt/prompt-hobby-work-precedence",
+      "worktree": "worktree/wt-prompt-hobby-work-precedence",
+      "status": "done",
+      "createdAt": "2026-12-18T06:07:32Z",
+      "activityAt": "2026-12-18T06:08:17Z",
+      "activity": "submitted prompt-hobby-work-precedence — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T06:07:32Z",
+      "submittedAt": "2026-12-18T06:08:17Z",
+      "mergedAt": "2026-12-18T06:08:30Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
