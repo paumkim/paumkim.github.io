@@ -412,7 +412,9 @@ content is hidden. Adding an event is one JSON entry.
 - [x] `npm run income -- add|list|remove|clear` is the write path (the Income CLI), so
   the ledger is updated by command, not by hand-editing JSON. The CLI refuses what the
   content schema would refuse — a currency that is not a three-letter code, or hourly
-  `hoursPerWeek` over 168 — and writes nothing when it refuses.
+  `hoursPerWeek` over 168 — and writes nothing when it refuses. When `--hours` is omitted
+  for an hourly salary, the entry stores no override and uses the schema's 40 h/week
+  default; supplied hours must be positive and at most 168.
 - [x] A row with no fact renders "Not listed yet" inside a shown group; a group with
   no facts is not rendered. Nothing is inferred or invented.
 - [x] A location question ("where do you live", "where are you based", "where are you

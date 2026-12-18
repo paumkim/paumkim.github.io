@@ -156,6 +156,22 @@ test('the income CLI adds, lists, and removes entries', () => {
   assert.deepEqual(saved, []);
 });
 
+test('the income CLI uses the record default when hourly hours are omitted', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'income-')), 'record.json');
+  copyFileSync(new URL('../content/record.json', import.meta.url), file);
+
+  runIncome(['add', '--source', 'Acme Corp', '--amount', '10', '--cadence', 'hour'], {
+    file,
+  });
+  const saved = JSON.parse(readFileSync(file, 'utf8')).record.income;
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].hoursPerWeek, undefined);
+
+  const listed = runIncome(['list'], { file });
+  assert.match(listed, /Acme Corp · \$10 \/ hour at 40 h\/week/);
+  assert.match(listed, /\$20,800 a year/);
+});
+
 test('the record schema requires an uppercase three-letter currency code', () => {
   const config = readFileSync(new URL('../src/content.config.ts', import.meta.url), 'utf8');
   assert.match(
