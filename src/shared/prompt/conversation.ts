@@ -137,7 +137,11 @@ export function converse(
   const record: TraceRecorder = (title, detail) =>
     steps.push(detail ? { title, detail } : { title });
   const text = prompt.trim();
-  record('Read the prompt', `${text.length} characters, ${turns.length} earlier turns`);
+  const earlier =
+    turns.length === 0
+      ? 'first turn in session'
+      : `${turns.length} earlier ${turns.length === 1 ? 'turn' : 'turns'}`;
+  record('Read the prompt', `${text.length} characters (${earlier})`);
 
   // --- MDP agent-environment loop ---
   // State s_t: observe the situation now. The topic is the canonical intent
@@ -154,8 +158,8 @@ export function converse(
   if (reward) {
     const lastAction = state.lastAction ?? 'answer';
     record(
-      'Observed reward r_t',
-      `${reward.value > 0 ? '+' : ''}${reward.value} (${reward.reason}) — for the previous action ${lastAction}`,
+      'Observed delayed reward r_t',
+      `${reward.value > 0 ? '+' : ''}${reward.value} (${reward.reason}) for the previous action ${lastAction}`,
     );
     // Fold the latest reward into the policy so this decision learns from it now.
     const prev = policy.values[lastAction];
@@ -300,7 +304,7 @@ function retryDecision(
         steps: [
           {
             title: 'Matched the runner-up',
-            detail: `intent “${runnerUp.intent.id}”, score ${runnerUp.score}`,
+            detail: `intent “${runnerUp.intent.id}” (score: ${runnerUp.score})`,
           },
         ],
         confidence: 0.8,
@@ -874,7 +878,7 @@ function decide(
   }
   record(
     'Matched the site content',
-    `intent “${result.match?.id ?? 'unknown'}”, score ${result.match?.score ?? 0}${result.match?.phrase ? ', phrase hit' : ''}`,
+    `intent “${result.match?.id ?? 'unknown'}” (score: ${result.match?.score ?? 0}${result.match?.phrase ? ', exact phrase match' : ''})`,
   );
 
   // A thin match is a keyword coincidence, not an answer: when one part

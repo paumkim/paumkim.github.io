@@ -42,14 +42,14 @@ test('the policy line shows the prior, the learned value, and the blended result
   assert.match(policy, /weight 0\.33/);
   assert.match(policy, /answer:0\.40/);
   const choice = result.steps.find((step) => step.title === 'Chose action a_t (policy)')?.detail ?? '';
-  assert.match(choice, /policy value 0\.40 \(1 observed, learned 0\.00, prior 0\.60, weight 0\.33\)/);
+  assert.match(choice, /value 0\.40 \(1 observed run, learned 0\.00, prior 0\.60, weight 0\.33\)/);
 });
 test('the reward belongs to the previous action and the new transition is pending', () => {
   const history: Turn[] = [
     { index: 0, prompt: 'Who are you?', reply: 'Pau Kim.', fallback: false, action: 'answer' },
   ];
   const result = converse('thanks', history, options);
-  const reward = result.steps.find((step) => step.title === 'Observed reward r_t')?.detail ?? '';
+  const reward = result.steps.find((step) => step.title === 'Observed delayed reward r_t')?.detail ?? '';
   assert.match(reward, /\+1/);
   assert.match(reward, /for the previous action answer/);
   const transition = result.steps.find((step) => step.title === 'Transition s_t, a_t -> s_{t+1}')?.detail ?? '';

@@ -387,26 +387,27 @@ export function chooseAction(
     }
   }
   const detail = blendedValue(best, policy);
+  const runs = detail.count === 1 ? 'run' : 'runs';
   const reason =
     detail.count > 0
-      ? `policy value ${bestScore.toFixed(2)} (${detail.count} observed, learned ${detail.learned.toFixed(2)}, prior ${detail.prior.toFixed(2)}, weight ${detail.weight.toFixed(2)})`
-      : `prior ${bestScore.toFixed(2)} (no experience for ${best} yet)`;
+      ? `value ${bestScore.toFixed(2)} (${detail.count} observed ${runs}, learned ${detail.learned.toFixed(2)}, prior ${detail.prior.toFixed(2)}, weight ${detail.weight.toFixed(2)})`
+      : `prior value ${bestScore.toFixed(2)} (0 observed ${runs})`;
   return { action: best, reason, value: bestScore };
 }
 
 /** A compact one-line summary of state, for the trace. */
 export function stateLine(state: State): string {
-  const parts = [`t=${state.t}`, `turns=${state.turnCount}`];
+  const parts = [`step t=${state.t}`, `turns=${state.turnCount}`];
   if (state.topic) parts.push(`topic="${state.topic}"`);
-  if (state.lastAction) parts.push(`last=${state.lastAction}`);
+  if (state.lastAction) parts.push(`previous action=${state.lastAction}`);
   if (state.rewardCount > 0) parts.push(`avgReward=${state.averageReward.toFixed(2)}`);
-  parts.push(`topics=${state.topicsSeen.length}`);
+  parts.push(`unique topics=${state.topicsSeen.length}`);
   return parts.join(', ');
 }
 
 /** A compact summary of the policy, for the trace. */
 export function policyLine(policy: Policy): string {
-  if (policy.experience === 0) return 'no experience yet (prior policy)';
+  if (policy.experience === 0) return 'no experience yet; using default priors';
   const entries = (Object.entries(policy.values) as [ActionKind, number][])
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
@@ -414,7 +415,14 @@ export function policyLine(policy: Policy): string {
       const detail = blendedValue(action, policy);
       return `${action}:${detail.score.toFixed(2)} (prior ${detail.prior.toFixed(2)}, learned ${detail.learned.toFixed(2)}, weight ${detail.weight.toFixed(2)})`;
     });
-  return `${policy.experience} transitions, values {${entries.join(', ')}}`;
+  // The candidate actions the next pick can compare: an unobserved action is
+  // still scored by its prior, so showing it makes the eventual choice legible.
+  const unobserved = (['answer', 'fallback'] as ActionKind[])
+    .filter((action) => (policy.counts[action] ?? 0) === 0)
+    .map((action) => `${action}:${(PRIOR[action] ?? 0).toFixed(2)}`);
+  const unseen = unobserved.length > 0 ? `; unobserved priors {${unobserved.join(', ')}}` : '';
+  const transitions = policy.experience === 1 ? 'transition' : 'transitions';
+  return `${policy.experience} ${transitions}, values {${entries.join(', ')}}${unseen}`;
 }
 
 /** The reward observed for the last turn given the current prompt, if any. */
