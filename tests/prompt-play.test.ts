@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { playGuidance, playReply, playRequest } from '../src/shared/prompt/play.ts';
 import { converse } from '../src/shared/prompt/conversation.ts';
 
@@ -118,6 +119,36 @@ test('reduced motion is honored in the reply and in the CSS', () => {
   assert.match(playReply('tilt', true), /reduced motion/);
   assert.equal(playReply('roll'), 'Barrel roll. It puts itself back.');
   assert.equal(playReply('reset', true), 'Straightened the page.');
+});
+
+test('reduced motion suppresses motion tools but still allows reset', () => {
+  for (const prompt of ['tilt the page', 'barrel roll']) {
+    const result = converse(prompt, [], { reducedMotion: true });
+    assert.equal(result.tool, undefined, prompt);
+    assert.equal(result.action, 'answer', prompt);
+    assert.match(result.text, /reduced motion/, prompt);
+  }
+
+  const reset = converse('reset', [], { reducedMotion: true });
+  assert.deepEqual(reset.tool, { name: 'play', effect: 'reset' });
+  assert.equal(reset.action, 'tool');
+});
+
+test('reduced motion suppresses a play part in a compound prompt', () => {
+  const result = converse('tilt and 2+2', [], { reducedMotion: true });
+  assert.equal(result.tool, undefined);
+  assert.match(result.text, /reduced motion/);
+  assert.match(result.text, /2 \+ 2 = 4/);
+});
+
+test('the bar guards both the page attribute and the played status', () => {
+  const bar = readFileSync(
+    new URL('../src/shared/layout/PromptBar.astro', import.meta.url),
+    'utf8',
+  );
+  assert.match(bar, /const reducedMotion = matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches/);
+  assert.match(bar, /if \(reducedMotion && effect !== 'reset'\)/);
+  assert.match(bar, /left the page still · reduced motion/);
 });
 
 test('an unknown play-like word gets the real triggers, not the generic fallback', () => {

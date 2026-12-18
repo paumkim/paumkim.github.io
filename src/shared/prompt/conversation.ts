@@ -415,7 +415,9 @@ function decide(
         const play = playRequest(part);
         if (play) {
           if (!tool) {
-            tool = { name: 'play', effect: play };
+            if (!options.reducedMotion || play === 'reset') {
+              tool = { name: 'play', effect: play };
+            }
             record('Recognized a page play', play);
             return { id: 'play', text: playReply(play, options.reducedMotion) };
           }
@@ -566,11 +568,15 @@ function decide(
   const play = playRequest(text);
   if (play) {
     record('Recognized a page play', play);
+    const tool =
+      !options.reducedMotion || play === 'reset'
+        ? ({ name: 'play', effect: play } as const)
+        : undefined;
     return {
       fallback: false,
-      action: 'tool',
+      action: tool ? 'tool' : 'answer',
       text: playReply(play, options.reducedMotion),
-      tool: { name: 'play', effect: play },
+      ...(tool ? { tool } : {}),
     };
   }
   const playHint = playGuidance(text);
