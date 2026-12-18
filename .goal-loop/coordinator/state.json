@@ -2977,6 +2977,21 @@
       "submittedAt": "2026-12-18T06:54:20Z",
       "mergedAt": "2026-12-18T06:54:37Z",
       "mergedInto": "dev"
+    },
+    "prompt-link-base-path": {
+      "agent": "build-primary",
+      "paths": "src/shared/layout/PromptBar.astro,src/shared/prompt/link-url.ts,tests/prompt-link-url.test.ts",
+      "branch": "wt/prompt-link-base-path",
+      "worktree": "worktree/wt-prompt-link-base-path",
+      "status": "done",
+      "createdAt": "2026-12-18T07:01:35Z",
+      "activityAt": "2026-12-18T07:03:32Z",
+      "activity": "submitted prompt-link-base-path — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T07:01:35Z",
+      "submittedAt": "2026-12-18T07:03:32Z",
+      "mergedAt": "2026-12-18T07:03:47Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
