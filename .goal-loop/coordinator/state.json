@@ -2677,6 +2677,21 @@
       "submittedAt": "2026-12-18T04:39:11Z",
       "mergedAt": "2026-12-18T04:39:30Z",
       "mergedInto": "dev"
+    },
+    "income-hourly-default": {
+      "agent": "build-primary",
+      "paths": "script/income.ts,tests/about-record.test.ts,SPEC.md",
+      "branch": "wt/income-hourly-default",
+      "worktree": "worktree/wt-income-hourly-default",
+      "status": "done",
+      "createdAt": "2026-12-18T04:43:37Z",
+      "activityAt": "2026-12-18T04:44:21Z",
+      "activity": "submitted income-hourly-default — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:43:37Z",
+      "submittedAt": "2026-12-18T04:44:21Z",
+      "mergedAt": "2026-12-18T04:44:35Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
