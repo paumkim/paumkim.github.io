@@ -2857,6 +2857,21 @@
       "submittedAt": "2026-12-18T05:45:47Z",
       "mergedAt": "2026-12-18T05:45:59Z",
       "mergedInto": "dev"
+    },
+    "prompt-relative-agreement": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/realize.ts,tests/prompt-realize.test.ts",
+      "branch": "wt/prompt-relative-agreement",
+      "worktree": "worktree/wt-prompt-relative-agreement",
+      "status": "done",
+      "createdAt": "2026-12-18T05:53:16Z",
+      "activityAt": "2026-12-18T05:53:52Z",
+      "activity": "submitted prompt-relative-agreement — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:53:16Z",
+      "submittedAt": "2026-12-18T05:53:52Z",
+      "mergedAt": "2026-12-18T05:54:05Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
