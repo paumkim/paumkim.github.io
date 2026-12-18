@@ -14,6 +14,8 @@ test('homepage keeps only the core sections', () => {
   assert.match(page, /Available/);
   assert.match(page, /hero-title/);
   assert.match(page, /Selected work/);
+  assert.match(page, /Model Lab notes/);
+  assert.ok(page.includes("href={href('/work/model-lab/')}"));
   assert.match(page, /Starter work/);
   assert.match(page, /Email me/);
 });
