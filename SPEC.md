@@ -111,7 +111,8 @@ content is hidden. Adding an event is one JSON entry.
   JavaScript it runs a small scripted session: the Responder answers from what this site says
   about Pau, the conversation is replayed turn by turn so it can recall what was asked before,
   repeat the last exchange, resolve "that link" to a real link, and expand a bare follow-up
-  onto the previous topic. Each reply is composed to the prompt: a greeting is greeted,
+  onto the previous subject (after a recall or a repeat, onto the question it recalled or
+  repeated, never onto the request itself). Each reply is composed to the prompt: a greeting is greeted,
   a farewell is acknowledged, a thin keyword match keeps its answer but offers a rephrase,
   a follow-up names the topic it continues, a fallback names the subject it could not answer
   and lists the closest real subjects, and questions about the bar itself ("are you a
@@ -163,7 +164,10 @@ content is hidden. Adding an event is one JSON entry.
   the reply it belongs to. A transition's reward stays pending until the next
   prompt scores it; the delayed reward line names the previous action it
   scores, counts read as singular or plural, and the policy line shows the
-  priors of unobserved answer and fallback actions. The transcript keeps
+  priors of unobserved answer and fallback actions. Asking for a link right
+  after an answer counts as engagement, not as abandoning the topic, and a
+  contact question that names one channel ("email please", "what is your
+  github?") answers with that channel instead of the whole paragraph. The transcript keeps
   whole turns in a 240-entry window instead of freezing after ten. A reply the
   loop is not sure about is scored before it goes out: a fallback or a thin
   match is retried with a different grounded approach (the page index, then
@@ -312,7 +316,14 @@ content is hidden. Adding an event is one JSON entry.
   steps" after a calculation explains that calculation.
 - [x] A follow-up that asks for more ("tell me more") advances to another fact
   from the same intent; when no new fact is left, it says so instead of
-  repeating the last answer verbatim.
+  repeating the last answer verbatim. It continues the last subject: after a
+  recall or a repeat it expands onto the question that was recalled or
+  repeated, and after a link request onto the topic before it, so a request is
+  never quoted back as the topic. A link request right after an answer is
+  engagement (reward +1) and its state topic is the subject it continues.
+- [x] A contact question that names one channel ("email please", "what is
+  your github?") answers with that channel; naming no channel ("how do I
+  reach you?") keeps the complete answer.
 - [x] A bare link request ("give me that link", "where can I read more?")
   resolves from the latest project topic even when the prompt named the project
   only by topic words, and a direct project question answers with the project

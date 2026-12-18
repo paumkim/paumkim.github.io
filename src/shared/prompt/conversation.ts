@@ -17,6 +17,7 @@
 import { answer, intents, projectMatch, rankIntents, type Answer, type Knowledge } from './responder.ts';
 import {
   expandFollowUp,
+  followUpSubject,
   isFollowUp,
   isLinkRequest,
   isOrdinalRecall,
@@ -29,7 +30,7 @@ import {
   recentTopicPrompt,
   repeatAnswer,
 } from './memory.ts';
-import { findLink, type PromptLink } from './links.ts';
+import { findLink, GITHUB, type PromptLink } from './links.ts';
 import { composeReply, fallbackReply, joinParts, smallTalk } from './compose.ts';
 import { assembleReply } from './procedural.ts';
 import { contentWords, questionParts } from './shape.ts';
@@ -149,7 +150,13 @@ export function converse(
   // does not count as a new topic on every ask.
   const resolveTopic = topicResolver(options);
   const policy = evaluatePolicy(turns, resolveTopic);
-  const state = observe(text, turns, policy, resolveTopic);
+  // A bare follow-up or a link request with no named link continues the last
+  // subject: inherit its topic instead of matching filler words afresh.
+  const continues =
+    isFollowUp(text) || (isLinkRequest(text) && !findLink(text, options.links ?? []))
+      ? followUpSubject(turns)?.prompt ?? null
+      : null;
+  const state = observe(text, turns, policy, resolveTopic, continues);
   record('Observed state s_t', stateLine(state));
 
   // Reward r_t: feedback from the environment (the user's latest turn)
@@ -294,7 +301,7 @@ function retryDecision(
     const reply = runnerUp.intent.replies[0];
     if (reply) {
       const composed = composeReply(text, reply, {
-        previousPrompt: lastTurn(turns)?.prompt,
+        previousPrompt: followUpSubject(turns)?.prompt,
         confident: true,
         topics: (options.topics ?? []).map((topic) => topic.title),
         email: options.email,
@@ -328,7 +335,9 @@ function decide(
   }
 
   const topics = (options.topics ?? []).map((topic) => topic.title);
-  const previousPrompt = lastTurn(turns)?.prompt;
+  // The subject a continuation names: the last real subject, not a request
+  // ("give me the link") that was itself only about one.
+  const previousPrompt = followUpSubject(turns)?.prompt;
   const compose = (reply: string, confident = true) =>
     composeReply(text, reply, { previousPrompt, confident, topics, email: options.email });
   // How much to trust a content answer: a phrase hit or a score at the bar is
@@ -842,7 +851,11 @@ function decide(
 
   // A prompt that names a project gets that project's page link appended,
   // so "tell me about goal-loop" ends with where to read more.
-  const result = answer(text, options);
+  const matched = answer(text, options);
+  // The contact answer covers every channel; when the reader named one, lead
+  // with that channel instead of the full paragraph.
+  const channel = matched.match?.id === 'contact' ? channelReply(text, options) : null;
+  const result = channel ? { ...matched, text: channel } : matched;
   if (result.fallback) {
     record('Matched the site content', 'no match');
     // A part already answered something the whole prompt could not: keep it
@@ -939,9 +952,12 @@ function decide(
     ? assembleReply({
         prompt: text,
         reply: result.text,
-        replies:
-          [...intents, ...(options.intents ?? [])].find((entry) => entry.id === result.match?.id)
-            ?.replies ?? [result.text],
+        // A narrowed contact answer is the whole fact: supporting it with the
+        // rest of the paragraph would put another channel back in.
+        replies: channel
+          ? [result.text]
+          : [...intents, ...(options.intents ?? [])].find((entry) => entry.id === result.match?.id)
+              ?.replies ?? [result.text],
         turns,
         topics,
         email: options.email,
@@ -1023,6 +1039,24 @@ function topicLink(
 ): PromptLink | null {
   const topic = projectMatch(prompt, topics);
   return topic ? links.find((link) => link.url === `/work/${topic.slug}/`) ?? null : null;
+}
+
+/**
+ * The contact answer narrowed to the channel the reader named: "email
+ * please" gets the address, "what is your github" the code profile, instead
+ * of the full three-channel paragraph. Null when no channel (or both) is
+ * named, so the complete answer stays.
+ */
+function channelReply(prompt: string, options: ConverseOptions): string | null {
+  const text = normalize(prompt);
+  const wantsEmail = /\b(?:e-?mail)\b/.test(text);
+  const wantsGithub = /\bgithub\b/.test(text);
+  if (wantsEmail === wantsGithub) return null;
+  if (wantsEmail) {
+    return `Email: ${options.email ?? EMAIL}. I read everything and reply personally.`;
+  }
+  const github = options.links?.find((link) => normalize(link.label) === 'github')?.url;
+  return `GitHub: ${github ?? GITHUB}.`;
 }
 
 /**

@@ -184,6 +184,12 @@ export function inferReward(previous: Turn, currentPrompt: string): RewardSignal
     return { value: 1, reason: 'user signaled satisfaction' };
   }
 
+  // Asking for a link or a page right after an answer follows that answer up:
+  // the reader wants to go deeper, not that the topic was abandoned.
+  if (isLinkRequest(currentPrompt) && !previous.fallback) {
+    return { value: 1, reason: 'user followed up for a link (engaged)' };
+  }
+
   // A follow-up on the same topic means the answer was useful enough to continue.
   if (isFollowUp(currentPrompt)) {
     return { value: 1, reason: 'user continued on the same topic (engaged)' };
@@ -214,6 +220,7 @@ export function observe(
   turns: Turn[],
   policy: Policy,
   resolveTopic: TopicResolver = fallbackTopic,
+  continues?: string | null,
 ): State {
   const last = turns[turns.length - 1];
   // One normalization per distinct prompt: a transcript that repeats a
@@ -236,7 +243,9 @@ export function observe(
     }
   };
   for (const turn of turns) addTopic(turn.prompt);
-  const currentTopic = topicCached(prompt);
+  // A bare follow-up continues the subject it borrows: its topic is that
+  // subject, not a fresh keyword match on the filler words it is made of.
+  const currentTopic = continues ? topicCached(continues) : topicCached(prompt);
   if (currentTopic && !seen.has(currentTopic)) topicsSeen.push(currentTopic);
 
   const totalReward = policy.transitions.reduce((sum, t) => sum + t.reward.value, 0);
