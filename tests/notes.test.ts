@@ -41,3 +41,13 @@ test('the shelf landing shows three notes and links to the full list', () => {
   assert.match(landing, /notes\.slice\(0, 3\)/);
   assert.match(landing, /href\('\/notes\/all\/'\)/);
 });
+
+test('/work reuses the published newest-first notes list', () => {
+  const page = readFileSync('src/pages/work/index.astro', 'utf8');
+  assert.match(
+    page,
+    /import \{ getNotes, NotesList \} from '\.\.\/\.\.\/features\/notes\/index'/,
+  );
+  assert.match(page, /const notes = await getNotes\(\);/);
+  assert.match(page, /<NotesList notes=\{notes\} \/>/);
+});

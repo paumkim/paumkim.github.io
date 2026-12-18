@@ -1,11 +1,23 @@
 ---
 import Base from '../../shared/layout/Base.astro';
 import { getProjects, ProjectList } from '../../features/work/index';
+import { getNotes, NotesList } from '../../features/notes/index';
 
 const projects = await getProjects();
+const notes = await getNotes();
 ---
 
 <Base title="Work" description="Projects and practice notes by Pau Kim, with private work named only.">
   <h1>Work</h1>
   <ProjectList projects={projects} />
+  {
+    notes.length > 0 && (
+      <section aria-labelledby="practice-notes">
+        <h2 class="label" id="practice-notes">
+          Practice notes
+        </h2>
+        <NotesList notes={notes} />
+      </section>
+    )
+  }
 </Base>
