@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { converse } from '../src/shared/prompt/conversation.ts';
 import { evaluatePolicy } from '../src/shared/prompt/loop.ts';
-import { MAX_ENTRY_TEXT, toTurns, trimEntries } from '../src/shared/prompt/session.ts';
+import { MAX_ENTRY_TEXT, clipText, toTurns, trimEntries } from '../src/shared/prompt/session.ts';
 import type { PromptEntry, Turn } from '../src/shared/prompt/session.ts';
 
 test('a pasted document is clipped at the replay boundary', () => {
@@ -13,12 +13,20 @@ test('a pasted document is clipped at the replay boundary', () => {
     { role: 'reply', text: huge, turn: 0 },
   ];
   const [turn] = toTurns(entries);
-  assert.ok(turn.prompt.length <= MAX_ENTRY_TEXT + 1);
-  assert.ok(turn.reply.length <= MAX_ENTRY_TEXT + 1);
+  assert.ok(turn.prompt.length <= MAX_ENTRY_TEXT);
+  assert.ok(turn.reply.length <= MAX_ENTRY_TEXT);
   // The stored entry is clipped too, so the session stays small.
   const stored = trimEntries(entries);
-  assert.ok(stored[0].text.length <= MAX_ENTRY_TEXT + 1);
+  assert.ok(stored[0].text.length <= MAX_ENTRY_TEXT);
   assert.ok(stored[0].text.endsWith('…'));
+});
+
+test('entry clipping includes the ellipsis in the character limit', () => {
+  const clipped = clipText('x'.repeat(50000));
+  assert.equal(clipped.length, MAX_ENTRY_TEXT);
+  assert.ok(clipped.endsWith('…'));
+  assert.equal(clipText('one two three', 7), 'one…');
+  assert.equal(clipText('one two three', 8), 'one two…');
 });
 
 test('clipping keeps a whole word, not a half one', () => {

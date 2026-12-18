@@ -56,7 +56,11 @@ export const MAX_ENTRY_TEXT = 4000;
 /** Clip one entry's text to the replayable window, ending on a word. */
 export function clipText(text: string, limit: number = MAX_ENTRY_TEXT): string {
   if (text.length <= limit) return text;
-  return `${text.slice(0, limit).replace(/\s+\S*$/, '')}…`;
+  if (limit <= 0) return '';
+  const prefix = text.slice(0, limit - 1);
+  const endsMidWord = /\S$/.test(prefix) && /\S/.test(text[prefix.length] ?? '');
+  const clipped = endsMidWord ? prefix.replace(/\s+\S*$/, '') : prefix.replace(/\s+$/, '');
+  return `${clipped}…`;
 }
 
 const roles = new Set<PromptRole>(['prompt', 'reply', 'fallback', 'link', 'mail', 'trace']);
