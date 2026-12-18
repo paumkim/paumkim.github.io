@@ -2,8 +2,8 @@
 /**
  * The celebration ribbon: one quiet line on the day itself, then it is gone.
  *
- * Every listed event renders as a hidden line; a small script reveals the
- * ones whose month and day match the reader's clock. That check has to run in
+ * Every listed event renders as a hidden line; a small script reveals only the
+ * first whose month and day match the reader's clock. That check has to run in
  * the browser: the site is static, so a build-time date would only be right
  * on the day it was built. No popup, no dismiss button, no call to action, no
  * motion, and nothing stored: a sentence in the page flow, nothing more.
@@ -65,6 +65,7 @@ const { celebrations, variant = 'ribbon' } = Astro.props;
       if (isToday(now, { month, day })) {
         line.hidden = false;
         shown += 1;
+        break;
       }
     }
     ribbon.hidden = shown === 0;
