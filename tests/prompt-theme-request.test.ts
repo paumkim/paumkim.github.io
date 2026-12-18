@@ -6,6 +6,7 @@ import {
   themeRequest,
 } from '../src/shared/prompt/theme.ts';
 import { converse } from '../src/shared/prompt/conversation.ts';
+import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 
 // The theme tool is the one prompt that changes the page. These tests pin the
 // boundary that matters most: a real request acts, and a look-alike (a
@@ -83,6 +84,13 @@ test('a color word about something else is not a theme request', () => {
   ]) {
     assert.equal(themeRequest(prompt), null, prompt);
   }
+});
+
+test('a color look-alike gets guidance instead of an unrelated answer', () => {
+  const result = converse('make the text light gray', [], generated);
+  assert.equal(result.tool, undefined);
+  assert.match(result.text, /toggle in the header/);
+  assert.doesNotMatch(result.text, /robots\.txt/i);
 });
 
 test('guidance explains instead of acting, and confirms a negation', () => {

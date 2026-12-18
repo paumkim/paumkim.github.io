@@ -120,6 +120,7 @@ export function themeGuidance(prompt: string, current?: Theme): string | null {
   const exact = /^(?:the )?(?:dark|light)(?: (?:mode|theme))?$/.test(text);
   const themeish =
     MODE.test(text) ||
+    (mentions && ADJECTIVE.test(text)) ||
     (mentions && (exact || onOff) && !ADJECTIVE.test(text) && !QUESTION.test(text)) ||
     (NEGATION.test(text) && mentions && ACTION.test(text));
   if (!themeish) return null;
