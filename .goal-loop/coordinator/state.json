@@ -2872,6 +2872,21 @@
       "submittedAt": "2026-12-18T05:53:52Z",
       "mergedAt": "2026-12-18T05:54:05Z",
       "mergedInto": "dev"
+    },
+    "prompt-legacy-turn-overwrite": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/session.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/prompt-legacy-turn-overwrite",
+      "worktree": "worktree/wt-prompt-legacy-turn-overwrite",
+      "status": "done",
+      "createdAt": "2026-12-18T05:59:33Z",
+      "activityAt": "2026-12-18T06:00:12Z",
+      "activity": "submitted prompt-legacy-turn-overwrite — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:59:33Z",
+      "submittedAt": "2026-12-18T06:00:12Z",
+      "mergedAt": "2026-12-18T06:00:27Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
