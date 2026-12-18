@@ -246,6 +246,36 @@ test('rewrapping can be disabled and missing conversational input is reported', 
   assert.match(withRewrap.report.input.warnings[0], /conversational_zomi_yt\.txt not found/);
 });
 
+test('rewrapping accounts for non-Latin and corrupt lines', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'zomi-curation-test-'));
+  const out = join(root, 'curated');
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeDataset(root, {
+    'zomi_clean_p3.txt': [
+      'First wrapped fragment',
+      'continues with enough words',
+      'ငါးချက် ဒါ ဟု ဆိုပြီး ဖြစ်ပါသည်။',
+      'Repeat repeat repeat repeat repeat word.',
+      'Last wrapped fragment',
+      'continues here properly',
+      '',
+    ].join('\n'),
+    'zomi_instructions.jsonl': '',
+  });
+
+  const { report } = await runCuration(options(root, out));
+  const [file] = report.prose.files;
+  assert.equal(file.rewrapped, true);
+  assert.equal(file.inputLines, 6);
+  assert.equal(file.kept, 2);
+  assert.deepEqual(file.dropped, { script: 1, corrupt: 1 });
+  assert.equal(file.records, file.kept + Object.values(file.dropped).reduce((sum, count) => sum + count, 0));
+  assert.deepEqual(
+    readJsonl(join(out, 'prose.jsonl')).map(text),
+    ['First wrapped fragment continues with enough words', 'Last wrapped fragment continues here properly'],
+  );
+});
+
 test('CLI help and unknown arguments behave', () => {
   const help = spawnSync(process.execPath, [script, '--help'], { encoding: 'utf8' });
   assert.equal(help.status, 0);
