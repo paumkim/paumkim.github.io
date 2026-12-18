@@ -54,6 +54,7 @@ test('normalizeText canonicalizes mojibake, quotes, dashes, and spacing', () => 
     normalizeText('Jesuhâ€™ min; “Pasianʼ Tapa” â€œxâ€\u009d y ... a–b c—d'),
     "Jesuh' min; \"Pasian' Tapa\" \"x\" y... a-b c-d",
   );
+  assert.equal(normalizeText('\u00C2\u201A'), "'");
   assert.equal(normalizeText('  Hello ,   world .  '), 'Hello, world.');
   assert.equal(normalizeText('a\u00ADb\u200Bc\u200Bd\u0000e'), 'abcde');
   assert.equal(normalizeText('see https://example.com/a%20b?x=1 .'), 'see https://example.com/a%20b?x=1.');
