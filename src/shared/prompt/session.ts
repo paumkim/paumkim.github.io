@@ -200,6 +200,9 @@ export function nextTurn(entries: PromptEntry[]): number {
   for (const entry of entries) {
     if (typeof entry.turn === 'number' && entry.turn > last) last = entry.turn;
   }
+  for (const turn of toTurns(entries)) {
+    if (turn.index > last) last = turn.index;
+  }
   return last + 1;
 }
 
