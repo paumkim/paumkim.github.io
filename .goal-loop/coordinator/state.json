@@ -2947,6 +2947,21 @@
       "submittedAt": "2026-12-18T06:36:08Z",
       "mergedAt": "2026-12-18T06:36:22Z",
       "mergedInto": "dev"
+    },
+    "prompt-tool-negation": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/play.ts,src/shared/prompt/theme.ts,tests/prompt-play.test.ts,tests/prompt-theme-request.test.ts",
+      "branch": "wt/prompt-tool-negation",
+      "worktree": "worktree/wt-prompt-tool-negation",
+      "status": "done",
+      "createdAt": "2026-12-18T06:47:56Z",
+      "activityAt": "2026-12-18T06:48:57Z",
+      "activity": "submitted prompt-tool-negation — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T06:47:56Z",
+      "submittedAt": "2026-12-18T06:48:57Z",
+      "mergedAt": "2026-12-18T06:49:12Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
