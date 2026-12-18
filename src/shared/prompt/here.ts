@@ -9,7 +9,7 @@
  * so the tests pin the output.
  */
 
-import { normalize } from './memory.ts';
+import { normalize, slugWords } from './memory.ts';
 
 export interface PageItem {
   /** Short name shown to the reader (heading, link label, fact name). */
@@ -149,8 +149,8 @@ export function timeAnswer(now: Date, context: TimeContext = {}): string {
     place && !/^(?:a|an|the|this|that)\b/.test(place)
       ? place.charAt(0).toUpperCase() + place.slice(1)
       : undefined;
-  const known =
-    !named || zone.toLowerCase().replace(/[_/]/g, ' ').includes(named.toLowerCase().split(' ')[0]);
+  const zonePlace = slugWords(zone.split('/').at(-1) ?? '');
+  const known = !named || slugWords(named) === zonePlace;
   const prefix = known ? '' : `I only know this device's clock, not ${named}'s, so: `;
 
   return `${prefix}It is ${stamp}, from this device's clock. Nothing is sent anywhere to check it.`;
