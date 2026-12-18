@@ -3,10 +3,11 @@
  *
  * Pure data, rendered locally in the browser: no API call and no model runs.
  * Each entry shows how a task would be routed — a deterministic script, a
- * small local model, or escalation — with the loop guard that caps retries.
+ * small local model, or bounded frontier escalation — with the loop guard
+ * that caps retries.
  */
 export type RoutingRoute = {
-  id: 'parse-json' | 'classify-intent' | 'summarize-diff';
+  id: 'parse-json' | 'classify-intent' | 'summarize-diff' | 'review-ambiguous';
   label: string;
   route: string;
   cost: string;
@@ -53,6 +54,19 @@ export const ROUTING_ROUTES: readonly RoutingRoute[] = [
       'Task: summarize a code diff',
       'Judgment, not parsing — a small model drafts, a script checks length and format.',
       'If generation stalls, the guard stops the loop and reports instead of retrying forever.',
+    ],
+  },
+  {
+    id: 'review-ambiguous',
+    label: 'Review ambiguity',
+    route: 'Frontier model (bounded review)',
+    cost: 'high · capped',
+    latency: '~5 s',
+    guard: 'Loop guard: pass · stop after 2 reviews',
+    lines: [
+      'Task: review an ambiguous plan before acting',
+      'A frontier model reviews only the ambiguous step; a script checks the budget.',
+      'The guard stops after two reviews and returns the evidence instead of looping.',
     ],
   },
 ];
