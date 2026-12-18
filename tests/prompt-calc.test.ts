@@ -119,6 +119,8 @@ test('a sentence with a number in it is not arithmetic', () => {
 test('dates and the 24/7 idiom are not arithmetic', () => {
   assert.equal(readExpression('2024-2025'), null);
   assert.equal(readExpression('2/3/2024'), null);
+  assert.equal(readExpression('2 / 3 / 2024'), null);
+  assert.equal(readExpression('what is 2 / 3 / 2024'), null);
   assert.equal(readExpression('24/7'), null);
   // The question frame does not turn the idiom into a division.
   assert.equal(readExpression('what is 24/7'), null);

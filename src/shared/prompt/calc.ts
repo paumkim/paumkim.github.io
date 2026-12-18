@@ -231,7 +231,7 @@ export function readExpression(prompt: string): string | null {
   // never part of a date, and the calculator's own step lines print grouped.
   if (/^\d{4}\s*-\s*\d{4}$/.test(text)) return null;
   if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(text)) return null;
-  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(text)) return null;
+  if (/^\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}$/.test(text)) return null;
 
   // Grouping commas inside a number: 1,000 is a thousand.
   text = text.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
