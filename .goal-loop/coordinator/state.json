@@ -2752,6 +2752,21 @@
       "submittedAt": "2026-12-18T05:07:06Z",
       "mergedAt": "2026-12-18T05:07:20Z",
       "mergedInto": "dev"
+    },
+    "prompt-generated-record-name": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/knowledge.ts,tests/prompt-knowledge.test.ts,src/shared/prompt/generated-knowledge.ts",
+      "branch": "wt/prompt-generated-record-name",
+      "worktree": "worktree/wt-prompt-generated-record-name",
+      "status": "done",
+      "createdAt": "2026-12-18T05:13:57Z",
+      "activityAt": "2026-12-18T05:15:40Z",
+      "activity": "submitted prompt-generated-record-name — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:13:57Z",
+      "submittedAt": "2026-12-18T05:15:40Z",
+      "mergedAt": "2026-12-18T05:15:54Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
