@@ -2692,6 +2692,21 @@
       "submittedAt": "2026-12-18T04:44:21Z",
       "mergedAt": "2026-12-18T04:44:35Z",
       "mergedInto": "dev"
+    },
+    "prompt-record-name": {
+      "agent": "build-primary",
+      "paths": "src/features/about/script.ts,src/shared/prompt/page-script.ts,src/shared/prompt/record-script.ts,tests/prompt-page-script.test.ts",
+      "branch": "wt/prompt-record-name",
+      "worktree": "worktree/wt-prompt-record-name",
+      "status": "done",
+      "createdAt": "2026-12-18T04:48:14Z",
+      "activityAt": "2026-12-18T04:49:12Z",
+      "activity": "submitted prompt-record-name — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T04:48:14Z",
+      "submittedAt": "2026-12-18T04:49:12Z",
+      "mergedAt": "2026-12-18T04:49:26Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
