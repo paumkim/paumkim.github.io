@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { isToday } from '../src/features/celebration/celebrations.ts';
 
 // The celebration ribbon shows a line only on its day, decided in the
@@ -45,6 +46,37 @@ test('the ribbon stays quiet: no popup, CTA, motion, or storage', () => {
   // No call to action and no animation of its own.
   assert.doesNotMatch(ribbon, /<a\b|<button\b/);
   assert.doesNotMatch(css, /\.celebration[^}]*animation/s);
+});
+
+test('the ribbon reveals only the first line when two celebrations share a day', () => {
+  const component = readFileSync(
+    new URL('../src/features/celebration/CelebrationRibbon.astro', import.meta.url),
+    'utf8',
+  );
+  const script = component
+    .match(/<script>([\s\S]*?)<\/script>/)?.[1]
+    .replace(/^\s*import .*$/m, '')
+    .replaceAll('<HTMLElement>', '');
+  assert.ok(script, 'the ribbon browser script exists');
+  const lines = [
+    { dataset: { month: '12', day: '20' }, hidden: true },
+    { dataset: { month: '12', day: '20' }, hidden: true },
+    { dataset: { month: '12', day: '21' }, hidden: true },
+  ];
+  const ribbon = { hidden: true, querySelectorAll: () => lines };
+  runInNewContext(script, {
+    document: { querySelector: () => ribbon },
+    isToday,
+    Date: class extends Date {
+      constructor() {
+        super(2026, 11, 20);
+      }
+    },
+  });
+  assert.equal(lines[0].hidden, false);
+  assert.equal(lines[1].hidden, true, 'a second matching entry stays hidden');
+  assert.equal(lines[2].hidden, true, 'a different day stays hidden');
+  assert.equal(ribbon.hidden, false);
 });
 
 test('the home-page pill renders the optional note', () => {
