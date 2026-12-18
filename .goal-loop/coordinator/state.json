@@ -2737,6 +2737,21 @@
       "submittedAt": "2026-12-18T05:01:20Z",
       "mergedAt": "2026-12-18T05:01:36Z",
       "mergedInto": "dev"
+    },
+    "prompt-hyphen-topic-memory": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/memory.ts,tests/prompt-memory.test.ts,tests/prompt-conversation.test.ts",
+      "branch": "wt/prompt-hyphen-topic-memory",
+      "worktree": "worktree/wt-prompt-hyphen-topic-memory",
+      "status": "done",
+      "createdAt": "2026-12-18T05:06:10Z",
+      "activityAt": "2026-12-18T05:07:06Z",
+      "activity": "submitted prompt-hyphen-topic-memory — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:06:10Z",
+      "submittedAt": "2026-12-18T05:07:06Z",
+      "mergedAt": "2026-12-18T05:07:20Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
