@@ -51,17 +51,17 @@ const ROLL_PHRASE =
 const HINT = /\b(?:tilt|askew|barrel roll|flip)\b/;
 
 /**
- * The effect a prompt asks for, or null when it asks nothing. Negation is
- * checked before reset, so "don't undo the tilt" cannot reset; affirmative
- * "stop the spin" remains a reset.
+ * The effect a prompt asks for, or null when it asks nothing. Negation and
+ * questions are checked before reset, so "don't undo the tilt" and "do you
+ * stop the spin?" cannot reset; polite and affirmative requests remain asks.
  */
 export function playRequest(prompt: string): PlayEffect | null {
   const text = normalize(prompt);
   if (!text) return null;
 
   if (NEGATION.test(text) || OPINION.test(text)) return null;
-  if (RESET_BARE.test(text) || RESET_PHRASE.test(text)) return 'reset';
   if (QUESTION.test(text) && !POLITE.test(text)) return null;
+  if (RESET_BARE.test(text) || RESET_PHRASE.test(text)) return 'reset';
 
   if (ROLL_BARE.test(text) || ROLL_PHRASE.test(text)) return 'roll';
   if (TILT_BARE.test(text) || TILT_PHRASE.test(text)) return 'tilt';
