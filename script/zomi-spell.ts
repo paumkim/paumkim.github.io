@@ -237,7 +237,12 @@ function snippet(text: string, index: number, radius = 60): string {
  */
 export function normalizeText(input: string): string {
   const spaced = input.replace(/\r\n?|[\n\t\f\v]/g, ' ');
-  const repaired = repairMojibake(spaced).normalize('NFC');
+  const urls: string[] = [];
+  const protectedUrls = spaced.replace(/\b(?:https?:\/\/|www\.)\S+/gi, (url) => {
+    const index = urls.push(url) - 1;
+    return `\uE000${index}\uE001`;
+  });
+  const repaired = repairMojibake(protectedUrls).normalize('NFC');
   const cleaned = repaired
     .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\uFE00-\uFE0F]/g, '')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '')
@@ -247,12 +252,7 @@ export function normalizeText(input: string): string {
     .replace(/[\u2013\u2014\u2212\u2010\u2011\u2012\u2015]/g, '-')
     .replace(/\u2026/g, '...');
 
-  const urls: string[] = [];
-  const protectedUrls = cleaned.replace(/\b(?:https?:\/\/|www\.)\S+/gi, (url) => {
-    const index = urls.push(url) - 1;
-    return `\uE000${index}\uE001`;
-  });
-  const unspaced = protectedUrls
+  const unspaced = cleaned
     .replace(/\s+([.,!?;:])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
