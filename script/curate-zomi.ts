@@ -393,6 +393,7 @@ async function processProseFile(
         await flush(buffer);
         buffer = '';
       }
+      await flush(line);
       continue;
     }
 
