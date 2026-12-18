@@ -3322,6 +3322,21 @@
       "submittedAt": "2026-12-18T10:33:46Z",
       "mergedAt": "2026-12-18T10:34:00Z",
       "mergedInto": "dev"
+    },
+    "prompt-script-short-prefix": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/page-script.ts,tests/prompt-page-script.test.ts",
+      "branch": "wt/prompt-script-short-prefix",
+      "worktree": "worktree/wt-prompt-script-short-prefix",
+      "status": "done",
+      "createdAt": "2026-12-18T10:44:31Z",
+      "activityAt": "2026-12-18T10:45:08Z",
+      "activity": "submitted prompt-script-short-prefix — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T10:44:31Z",
+      "submittedAt": "2026-12-18T10:45:08Z",
+      "mergedAt": "2026-12-18T10:45:19Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
