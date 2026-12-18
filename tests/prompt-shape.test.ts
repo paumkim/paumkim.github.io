@@ -84,6 +84,10 @@ test('a multi-part prompt is split on real separators only', () => {
     'who are you',
     'how do I reach you',
   ]);
+  assert.deepEqual(questionParts('one thousand and one plus 1 and 2 plus 2'), [
+    'one thousand and one plus 1',
+    '2 plus 2',
+  ]);
   assert.equal(questionParts('what is goal-loop').length, 1);
   assert.equal(questionParts('one and two and three and four').length, 3);
 });

@@ -127,11 +127,23 @@ export function contentPhrase(prompt: string, limit = 8): string {
  * "why" is kept here and dropped there.
  */
 export function questionParts(prompt: string, limit = 3): string[] {
-  const text = prompt.trim();
+  // Keep the conjunction in a written scale ("one thousand and one") out of
+  // the separator split; the calculator removes it after the parts are whole.
+  const text = prompt
+    .trim()
+    .replace(
+      /\b(hundred|thousand|million|billion|trillion)(\s+)(and)\b/gi,
+      '$1$2\uE000$3',
+    );
   if (!text) return [];
   const clean = (pieces: string[]) =>
     pieces
-      .map((piece) => piece.trim().replace(/^(?:and|also|plus|so|but|then)\s+/i, ''))
+      .map((piece) =>
+        piece
+          .trim()
+          .replace(/^(?:and|also|plus|so|but|then)\s+/i, '')
+          .replace(/\uE000/g, ''),
+      )
       .filter(Boolean)
       .slice(0, limit);
   const parts = clean(text.split(/\s*(?:\?|;)\s*|\s+(?:and|also)\s+/i));

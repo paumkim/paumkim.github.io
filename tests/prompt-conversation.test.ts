@@ -259,6 +259,14 @@ test('a word-form sum next to another question is not broken into fragments', ()
   assert.match(result.text, /It is /);
 });
 
+test('scale-word conjunctions stay inside compound calculations', () => {
+  const result = converse('one thousand and one plus 1 and 2 plus 2', [], { links });
+  assert.equal(result.fallback, false);
+  assert.match(result.text, /1001 \+ 1 = 1,002/);
+  assert.match(result.text, /2 \+ 2 = 4/);
+  assert.doesNotMatch(result.text, /1 \+ 1 = 2/);
+});
+
 test('a steps request inside a multi-part prompt keeps its working', () => {
   const result = converse('what is 2+2 step by step and what is 3+3', [], { links });
   assert.equal(result.fallback, false);
