@@ -36,6 +36,8 @@ test('questions, opinions, negations, and ordinary uses never act', () => {
   for (const prompt of [
     'what is a barrel roll',
     'what does tilt mean',
+    'Tell me what a barrel roll is',
+    'Can you explain what a barrel roll is?',
     "don't tilt it",
     "don't undo the tilt",
     'not tilt the page',
@@ -101,6 +103,10 @@ test('converse carries the play tool alongside the reply', () => {
   const question = converse('what is a barrel roll?');
   assert.equal(question.tool, undefined);
   assert.match(question.text, /reset/);
+
+  const informational = converse('Can you explain what a barrel roll is?');
+  assert.equal(informational.tool, undefined);
+  assert.match(informational.text, /reset/);
 
   const opinion = converse('I like a barrel roll');
   assert.equal(opinion.tool, undefined);
