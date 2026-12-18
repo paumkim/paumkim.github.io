@@ -155,6 +155,15 @@ test('a fact is matched by whole words, and a coincidence is ignored', () => {
   assert.equal(matchScript('what is goal-loop', script), null);
 });
 
+test('two-letter prefixes cannot combine into a page-script match', () => {
+  const script: PageScript = {
+    path: '/faq/',
+    lines: [line('fact', 'faq', ['nothing', 'nothingness'], 'A published fact.')],
+  };
+  assert.equal(matchScript('no', script), null);
+  assert.equal(matchScript('nothing', script)?.id, 'fact');
+});
+
 test('the FAQ page script is its own markdown', () => {
   const lines = faqLines(readFileSync(join(root, 'content/faq.md'), 'utf8'));
   assert.ok(lines.length >= 5);
