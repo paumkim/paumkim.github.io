@@ -84,8 +84,7 @@ short paragraphs. Adding a project = adding a file. No layout edits.
   starter offers as a ProfessionalService OfferCatalog, so agentic search
   tools extract the profile without guessing.
 
-Global footer: a Prompt bar (with suggested prompts that fill the field but do
-not submit), GitHub, email.
+Global footer: a Prompt bar, GitHub, email.
 
 ### Celebration
 
