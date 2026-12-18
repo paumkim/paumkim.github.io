@@ -3262,6 +3262,21 @@
       "submittedAt": "2026-12-18T09:49:02Z",
       "mergedAt": "2026-12-18T09:49:13Z",
       "mergedInto": "dev"
+    },
+    "sitemap-robots-llms-pointer": {
+      "agent": "nemo-chonk-nano",
+      "paths": "script/check-sitemap.mjs,tests/sitemap-check.test.ts",
+      "branch": "wt/sitemap-robots-llms-pointer",
+      "worktree": "worktree/wt-sitemap-robots-llms-pointer",
+      "status": "done",
+      "createdAt": "2026-12-18T09:58:35Z",
+      "activityAt": "2026-12-18T09:59:53Z",
+      "activity": "submitted sitemap-robots-llms-pointer — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T09:58:35Z",
+      "submittedAt": "2026-12-18T09:59:53Z",
+      "mergedAt": "2026-12-18T10:00:09Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
