@@ -6,6 +6,7 @@ import {
   linkProblems,
   llmsPaths,
   llmsProblems,
+  robotsProblems,
   stripBase,
 } from '../script/check-sitemap.mjs';
 
@@ -117,4 +118,27 @@ test('llms.txt ignores external repository URLs with trailing slashes', () => {
   assert.deepEqual(llmsPaths(text, '/repo'), ['/', '/about/']);
   assert.deepEqual(llmsProblems(['/', '/about/'], text, '/repo'), []);
   assert.deepEqual(llmsProblems(['/'], text, '/repo'), ['in llms.txt but not built: /about/']);
+});
+
+test('robots.txt points at the configured llms.txt file', () => {
+  const text = `User-agent: *
+Sitemap: https://paumkim.github.io/sitemap-index.xml
+
+# For language models: https://paumkim.github.io/llms.txt
+`;
+  assert.deepEqual(robotsProblems(text), []);
+  assert.deepEqual(
+    robotsProblems(text.replace('https://paumkim.github.io/llms.txt', 'https://paumkim.github.io/other.txt')),
+    ['robots.txt llms.txt pointer https://paumkim.github.io/other.txt does not match https://paumkim.github.io/llms.txt'],
+  );
+  assert.deepEqual(robotsProblems(text.replace('# For language models: https://paumkim.github.io/llms.txt\n', '')), [
+    'robots.txt does not point at llms.txt',
+  ]);
+});
+
+test('robots.txt llms.txt pointer honors a project-site base path', () => {
+  const text = `# For language models: https://paumkim.github.io/repo/llms.txt
+`;
+  assert.deepEqual(robotsProblems(text, '/repo'), []);
+  assert.deepEqual(robotsProblems(text, '/repo/'), []);
 });

@@ -151,6 +151,18 @@ export function llmsProblems(pages, text, base = '', siteOrigin = 'https://paumk
   return problems;
 }
 
+/** The configured llms.txt pointer in robots.txt, including any deploy base. */
+export function robotsProblems(text, base = '', siteOrigin = 'https://paumkim.github.io') {
+  const prefix = (base || '').replace(/\/$/, '');
+  const expected = new URL(`${prefix}/llms.txt`, siteOrigin).href;
+  const match = text.match(/^# For language models:\s*(\S+)\s*$/m);
+  if (!match) return ['robots.txt does not point at llms.txt'];
+  if (match[1] !== expected) {
+    return [`robots.txt llms.txt pointer ${match[1]} does not match ${expected}`];
+  }
+  return [];
+}
+
 /** Differences in both directions, as a list of readable problems. */
 export function compare(pages, sitemap) {
   const pageSet = new Set(pages);
@@ -222,8 +234,12 @@ function main() {
   const llmsPath = join(dist, 'llms.txt');
   if (!existsSync(robotsPath)) problems.push('missing robots.txt');
   if (!existsSync(llmsPath)) problems.push('missing llms.txt');
-  if (existsSync(robotsPath) && !/Sitemap: \S+sitemap-index\.xml/.test(readFileSync(robotsPath, 'utf8'))) {
-    problems.push('robots.txt does not point at sitemap-index.xml');
+  if (existsSync(robotsPath)) {
+    const robots = readFileSync(robotsPath, 'utf8');
+    if (!/Sitemap: \S+sitemap-index\.xml/.test(robots)) {
+      problems.push('robots.txt does not point at sitemap-index.xml');
+    }
+    problems.push(...robotsProblems(robots, base, siteOrigin));
   }
   if (existsSync(llmsPath)) {
     problems.push(...llmsProblems(pages, readFileSync(llmsPath, 'utf8'), base, siteOrigin));
