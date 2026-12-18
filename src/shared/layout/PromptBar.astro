@@ -531,6 +531,7 @@ const links = generated.links as PromptLink[];
       // The page is fixed at render time; the clock is read now, at submit.
       const root = document.documentElement;
       const theme = (root.dataset.theme === 'dark' ? 'dark' : 'light') as Theme;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const result = converse(prompt, history, {
         links,
         email,
@@ -538,7 +539,7 @@ const links = generated.links as PromptLink[];
         script,
         now: new Date(),
         theme,
-        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        reducedMotion,
         ...knowledge,
       });
       // The decisions go in the Trace block, never in the transcript text.
@@ -589,7 +590,9 @@ const links = generated.links as PromptLink[];
         // spin, and "reset" (or the end of the spin) removes it.
         if (result.tool?.name === 'play') {
           const effect: PlayEffect = result.tool.effect;
-          if (effect === 'reset') {
+          if (reducedMotion && effect !== 'reset') {
+            delete root.dataset.play;
+          } else if (effect === 'reset') {
             delete root.dataset.play;
           } else if (effect === 'tilt') {
             root.dataset.play = 'tilt';
@@ -618,7 +621,9 @@ const links = generated.links as PromptLink[];
           result.tool?.name === 'theme'
             ? `changed the theme to ${result.tool.theme}`
             : result.tool?.name === 'play'
-              ? `played ${result.tool.effect}`
+              ? reducedMotion && result.tool.effect !== 'reset'
+                ? 'left the page still · reduced motion'
+                : `played ${result.tool.effect}`
               : result.href
                 ? 'answered with a link'
                 : 'answered from the conversation',
