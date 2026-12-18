@@ -218,11 +218,11 @@ export function readExpression(prompt: string): string | null {
 
   if (FRAME.test(text)) text = text.replace(FRAME, '');
   // Remove terminal punctuation before recognizing a trailing request for the answer.
-  text = text.replace(/[\s=?]+$/, '').trim();
+  text = text.replace(/[\s=?!.]+$/, '').trim();
   // A trailing request for the answer ("2 plus 2 equals", "2 plus 2 is what")
   // is not part of the expression.
   text = text.replace(/\s+is\s+what$/, '').replace(/\s+(?:equal(?:s| to)?|is)$/, '');
-  text = text.replace(/^=\s*/, '').replace(/[\s=?]+$/, '').trim();
+  text = text.replace(/^=\s*/, '').replace(/[\s=?!.]+$/, '').trim();
 
   // "20% of 50" is a share, not modulo; a lone "%" stays modulo.
   text = text.replace(/(\d+(?:\.\d+)?)\s*%\s*of\b/g, '$1/100*');
