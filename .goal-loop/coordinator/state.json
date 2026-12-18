@@ -3352,6 +3352,21 @@
       "submittedAt": "2026-12-18T10:50:57Z",
       "mergedAt": "2026-12-18T10:51:10Z",
       "mergedInto": "dev"
+    },
+    "prompt-reduced-motion-play": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/conversation.ts,src/shared/layout/PromptBar.astro,tests/prompt-play.test.ts",
+      "branch": "wt/prompt-reduced-motion-play",
+      "worktree": "worktree/wt-prompt-reduced-motion-play",
+      "status": "done",
+      "createdAt": "2026-12-18T10:59:40Z",
+      "activityAt": "2026-12-18T11:01:20Z",
+      "activity": "submitted prompt-reduced-motion-play — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T10:59:40Z",
+      "submittedAt": "2026-12-18T11:01:20Z",
+      "mergedAt": "2026-12-18T11:01:34Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
