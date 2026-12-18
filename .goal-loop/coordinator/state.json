@@ -2767,6 +2767,21 @@
       "submittedAt": "2026-12-18T05:15:40Z",
       "mergedAt": "2026-12-18T05:15:54Z",
       "mergedInto": "dev"
+    },
+    "prompt-calc-zero-scale": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/calc.ts,tests/prompt-calc.test.ts",
+      "branch": "wt/prompt-calc-zero-scale",
+      "worktree": "worktree/wt-prompt-calc-zero-scale",
+      "status": "done",
+      "createdAt": "2026-12-18T05:19:20Z",
+      "activityAt": "2026-12-18T05:19:57Z",
+      "activity": "submitted prompt-calc-zero-scale — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:19:20Z",
+      "submittedAt": "2026-12-18T05:19:57Z",
+      "mergedAt": "2026-12-18T05:20:12Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
