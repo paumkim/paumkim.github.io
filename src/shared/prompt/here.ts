@@ -52,6 +52,10 @@ const TIME =
 /** The tail of "what time is it in Tokyo": a place the clock cannot know. */
 const PLACE = /\b(?:in|at) ([a-z][a-z .-]{1,30})$/;
 
+// Articles can belong to a place name ("The Hague"), but not to these
+// non-place time phrases ("in the morning").
+const NON_PLACE = /^(?:a|an|this|that)\b|^the (?:morning|afternoon|evening|night)\b/;
+
 /** True when the prompt asks about the page the reader is on. */
 export function isHereQuestion(prompt: string): boolean {
   return HERE.test(normalize(prompt));
@@ -146,8 +150,8 @@ export function timeAnswer(now: Date, context: TimeContext = {}): string {
 
   const place = normalize(context.prompt ?? '').match(PLACE)?.[1];
   const named =
-    place && !/^(?:a|an|the|this|that)\b/.test(place)
-      ? place.charAt(0).toUpperCase() + place.slice(1)
+    place && !NON_PLACE.test(place)
+      ? place.replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
       : undefined;
   const zonePlace = slugWords(zone.split('/').at(-1) ?? '');
   const known = !named || slugWords(named) === zonePlace;
