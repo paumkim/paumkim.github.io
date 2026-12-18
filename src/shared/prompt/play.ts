@@ -29,6 +29,9 @@ const QUESTION =
 // "barrel roll looks fun" must get guidance rather than starting the page.
 const OPINION =
   /\b(?:i|we)\b[^.]*\b(?:like|love|hate|prefer|fancy)\b|\b(?:looks?|seems?|feels?)\s+(?:fun|nice|cool|better|best|good|great|pretty)\b|\b(?:is|was|would be|could be)\s+(?:fun|nice|cool|better|best|good|great|pretty)\b/;
+// Informational requests are not page actions, even when phrased politely.
+const INFORMATIONAL =
+  /\b(?:explain|describe|define)\b|\btell me\b[^.]*\b(?:about|what|why|how|where|when|which|who)\b/;
 
 /** "reset", "reset the page", "undo", "normal again": put it back. */
 const RESET_BARE =
@@ -59,7 +62,7 @@ export function playRequest(prompt: string): PlayEffect | null {
   const text = normalize(prompt);
   if (!text) return null;
 
-  if (NEGATION.test(text) || OPINION.test(text)) return null;
+  if (NEGATION.test(text) || OPINION.test(text) || INFORMATIONAL.test(text)) return null;
   if (QUESTION.test(text) && !POLITE.test(text)) return null;
   if (RESET_BARE.test(text) || RESET_PHRASE.test(text)) return 'reset';
 
