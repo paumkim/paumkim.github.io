@@ -3112,6 +3112,21 @@
       "submittedAt": "2026-12-18T08:27:00Z",
       "mergedAt": "2026-12-18T08:27:11Z",
       "mergedInto": "dev"
+    },
+    "entry-clip-exact-limit": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/session.ts,tests/prompt-speed.test.ts",
+      "branch": "wt/entry-clip-exact-limit",
+      "worktree": "worktree/wt-entry-clip-exact-limit",
+      "status": "done",
+      "createdAt": "2026-12-18T08:35:14Z",
+      "activityAt": "2026-12-18T08:36:15Z",
+      "activity": "submitted entry-clip-exact-limit — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:35:14Z",
+      "submittedAt": "2026-12-18T08:36:15Z",
+      "mergedAt": "2026-12-18T08:36:27Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
