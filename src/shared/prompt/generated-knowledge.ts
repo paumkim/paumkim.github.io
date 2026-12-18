@@ -529,6 +529,26 @@ export const generated: GeneratedKnowledge = {
       ],
       "label": "Privacy & policies",
       "url": "/privacy/"
+    },
+    {
+      "names": [
+        "one radius scale beats per-component corners",
+        "one radius scale beats per-component corners page",
+        "corner-radius-tokens"
+      ],
+      "label": "One radius scale beats per-component corners",
+      "url": "/notes/corner-radius-tokens/",
+      "note": "the note here"
+    },
+    {
+      "names": [
+        "what each note tag means",
+        "what each note tag means page",
+        "note-tag-guide"
+      ],
+      "label": "What each note tag means",
+      "url": "/notes/note-tag-guide/",
+      "note": "the note here"
     }
   ],
   "topics": [

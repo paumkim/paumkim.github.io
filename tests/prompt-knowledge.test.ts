@@ -10,6 +10,7 @@ import {
   questionKeywords,
   sectionSummary,
 } from '../src/shared/prompt/knowledge.ts';
+import { withNoteLinks } from '../src/shared/prompt/note-knowledge.ts';
 import { generated } from '../src/shared/prompt/generated-knowledge.ts';
 import { answer, projectMatch } from '../src/shared/prompt/responder.ts';
 import { findLink } from '../src/shared/prompt/links.ts';
@@ -33,6 +34,14 @@ const content = () => ({
   privacy: read('content/privacy.md'),
   record: JSON.parse(read('content/record.json')).record,
 });
+const notes = () =>
+  readdirSync(join(root, 'content/notes'))
+    .filter((name) => name.endsWith('.md'))
+    .sort()
+    .map((name) => ({
+      slug: name.replace(/\.md$/, ''),
+      source: read(join('content/notes', name)),
+    }));
 
 test('frontmatter parses the simple key: value shape', () => {
   const meta = frontmatter('---\ntitle: Model Lab\nyear: 2026\nlink: https://example.com\n---\nbody');
@@ -82,6 +91,33 @@ test('every project file becomes an intent and a link', () => {
   }
 });
 
+test('every published note gets a Prompt link', () => {
+  const knowledge = withNoteLinks(generateKnowledge(content()), notes());
+  for (const note of notes()) {
+    const meta = frontmatter(note.source);
+    if (meta.draft === 'true' || note.slug === 'all') continue;
+    assert.ok(
+      knowledge.links.some((link) => link.url === `/notes/${note.slug}/`),
+      `missing Prompt link for ${note.slug}`,
+    );
+  }
+});
+
+test('draft and reserved notes stay out of Prompt links', () => {
+  const knowledge = withNoteLinks(generateKnowledge(content()), [
+    {
+      slug: 'draft-note',
+      source: '---\ntitle: Draft note\ndraft: true\n---\n\nNot published.',
+    },
+    {
+      slug: 'all',
+      source: '---\ntitle: All notes\n---\n\nReserved route.',
+    },
+  ]);
+  assert.ok(!knowledge.links.some((link) => link.url.includes('draft-note')));
+  assert.ok(!knowledge.links.some((link) => link.url === '/notes/all/'));
+});
+
 test('generation is deterministic: same content, same dataset', () => {
   assert.deepEqual(generateKnowledge(content()), generateKnowledge(content()));
 });
@@ -105,7 +141,7 @@ test('a new project is known without touching the responder', () => {
 });
 
 test('the committed dataset matches the current content', () => {
-  assert.deepEqual(generateKnowledge(content()), generated);
+  assert.deepEqual(withNoteLinks(generateKnowledge(content()), notes()), generated);
 });
 
 test('topic matching attributes a prompt to a project', () => {
@@ -189,6 +225,7 @@ test('a link request for a page or profile is answered with its URL', () => {
     ['give me the faq link', '/faq/'],
     ['link to the about page', '/about/'],
     ['give me the work page link', '/work/'],
+    ['give me the corner radius tokens link', '/notes/corner-radius-tokens/'],
     ['give me the github link', 'https://github.com/paumkim'],
     ['email link', 'mailto:paukim.portfolio@gmail.com'],
   ];
