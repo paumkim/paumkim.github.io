@@ -443,7 +443,11 @@ function reduce(tree: Node): {
   }
 
   function run(node: Node): number {
-    if (node.kind === 'number') return node.value;
+    if (node.kind === 'number') {
+      // An exponent literal can overflow before any operation sees it.
+      if (!Number.isFinite(node.value)) overflow = true;
+      return node.value;
+    }
     if (node.kind === 'unary') {
       const value = run(node.child);
       const result = node.op === 'sqrt' ? Math.sqrt(value) : node.op === '-' ? -value : value;

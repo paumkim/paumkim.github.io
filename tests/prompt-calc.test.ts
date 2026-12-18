@@ -143,6 +143,16 @@ test('overflow is told apart from division by zero', () => {
   assert.match(calcAnswer('2 ^ 1024 % 2')?.text ?? '', /too large to represent/);
 });
 
+test('an overflowing exponent literal keeps its overflow cause', () => {
+  for (const prompt of ['1e999 - 1e999', '0 * 1e999']) {
+    const result = calcAnswer(prompt);
+    assert.ok(result);
+    assert.match(result.text, /too large to represent/);
+    assert.doesNotMatch(result.text, /not a real number|division by zero/);
+    assert.deepEqual(result.steps, []);
+  }
+});
+
 test('a step never prints a value that is not a number', () => {
   // Once an intermediate overflows, the line would read "= 1 / undefined".
   // The overflow is reported instead, and no working line leaks a non-number.
