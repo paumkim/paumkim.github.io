@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 // A theme switch is one screen leaving light and arriving dark, not a set of
 // elements recoloring at their own speed. These pin the two paths that paint
 // it (a viewport cross-fade, and the element fallback), the one duration they
@@ -20,6 +21,25 @@ const viewTransition = css.slice(
   css.indexOf('::view-transition-old(root)'),
   css.indexOf('@media (prefers-reduced-motion: reduce)'),
 );
+test('blocked local storage keeps the system dark theme', () => {
+  const start = base.indexOf('<script is:inline>') + '<script is:inline>'.length;
+  const initialization = base.slice(start, base.indexOf('</script>', start));
+  assert.ok(initialization, 'the theme initialization script exists');
+  const dataset: Record<string, string> = {};
+  runInNewContext(initialization, {
+    document: { documentElement: { dataset } },
+    localStorage: {
+      getItem() {
+        throw new Error('storage blocked');
+      },
+    },
+    matchMedia: (query: string) => ({
+      matches: query === '(prefers-color-scheme: dark)',
+    }),
+  });
+  assert.equal(dataset.theme, 'dark');
+});
+
 test('a supported browser cross-fades the whole viewport, not each element', () => {
   assert.match(script, /document\.startViewTransition\(/);
   // The palette swap happens inside the snapshot callback: the old image is
