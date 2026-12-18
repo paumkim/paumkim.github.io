@@ -41,6 +41,8 @@ test('questions, opinions, negations, and ordinary uses never act', () => {
     'not tilt the page',
     'cannot spin the page',
     'do not stop the spin',
+    'do you stop the spin?',
+    'do you undo the tilt?',
     'no barrel roll please',
     'I like a barrel roll',
     'barrel roll looks fun',
@@ -70,6 +72,8 @@ test('a polite ask still works', () => {
   assert.equal(playRequest('could you tilt the page please'), 'tilt');
   assert.equal(playRequest('would you do a barrel roll'), 'roll');
   assert.equal(playRequest('will you tilt the page'), 'tilt');
+  assert.equal(playRequest('can you stop the spin'), 'reset');
+  assert.equal(playRequest('could you undo the tilt'), 'reset');
 });
 
 test('mentions get a hint, not an action', () => {
@@ -89,6 +93,9 @@ test('converse carries the play tool alongside the reply', () => {
 
   const negatedReset = converse("don't undo the tilt");
   assert.equal(negatedReset.tool, undefined);
+
+  const questionedReset = converse('do you stop the spin?');
+  assert.equal(questionedReset.tool, undefined);
 
   // A mention is answered without a tool.
   const question = converse('what is a barrel roll?');
