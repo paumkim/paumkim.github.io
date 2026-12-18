@@ -3307,6 +3307,21 @@
       "submittedAt": "2026-12-18T10:11:20Z",
       "mergedAt": "2026-12-18T10:11:31Z",
       "mergedInto": "dev"
+    },
+    "prompt-final-consonant-doubling": {
+      "agent": "nemo-chonk-nano",
+      "paths": "src/shared/prompt/realize.ts,tests/prompt-realize.test.ts",
+      "branch": "wt/prompt-final-consonant-doubling",
+      "worktree": "worktree/wt-prompt-final-consonant-doubling",
+      "status": "done",
+      "createdAt": "2026-12-18T10:33:04Z",
+      "activityAt": "2026-12-18T10:33:46Z",
+      "activity": "submitted prompt-final-consonant-doubling — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T10:33:04Z",
+      "submittedAt": "2026-12-18T10:33:46Z",
+      "mergedAt": "2026-12-18T10:34:00Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
