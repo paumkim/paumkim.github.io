@@ -2902,6 +2902,21 @@
       "submittedAt": "2026-12-18T06:08:17Z",
       "mergedAt": "2026-12-18T06:08:30Z",
       "mergedInto": "dev"
+    },
+    "prompt-hyphen-project-match": {
+      "agent": "build-primary",
+      "paths": "src/shared/prompt/responder.ts,tests/prompt-knowledge.test.ts",
+      "branch": "wt/prompt-hyphen-project-match",
+      "worktree": "worktree/wt-prompt-hyphen-project-match",
+      "status": "done",
+      "createdAt": "2026-12-18T06:15:48Z",
+      "activityAt": "2026-12-18T06:16:43Z",
+      "activity": "submitted prompt-hyphen-project-match — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T06:15:48Z",
+      "submittedAt": "2026-12-18T06:16:43Z",
+      "mergedAt": "2026-12-18T06:16:54Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
