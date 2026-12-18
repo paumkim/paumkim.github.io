@@ -2842,6 +2842,21 @@
       "submittedAt": "2026-12-18T05:41:36Z",
       "mergedAt": "2026-12-18T05:41:49Z",
       "mergedInto": "dev"
+    },
+    "zomi-rewrap-drop-accounting": {
+      "agent": "build-primary",
+      "paths": "script/curate-zomi.ts,tests/zomi-curation.test.ts",
+      "branch": "wt/zomi-rewrap-drop-accounting",
+      "worktree": "worktree/wt-zomi-rewrap-drop-accounting",
+      "status": "done",
+      "createdAt": "2026-12-18T05:44:55Z",
+      "activityAt": "2026-12-18T05:45:47Z",
+      "activity": "submitted zomi-rewrap-drop-accounting — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T05:44:55Z",
+      "submittedAt": "2026-12-18T05:45:47Z",
+      "mergedAt": "2026-12-18T05:45:59Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
