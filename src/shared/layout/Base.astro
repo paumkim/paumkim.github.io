@@ -107,15 +107,15 @@ const structuredData = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
+        let dark = false;
         try {
+          dark = matchMedia('(prefers-color-scheme: dark)').matches;
           const stored = localStorage.getItem('theme');
-          const dark = stored
-            ? stored === 'dark'
-            : matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (stored) dark = stored === 'dark';
         } catch {
-          document.documentElement.dataset.theme = 'light';
+          // Blocked storage leaves the system preference in place.
         }
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
     </script>
     <title>{pageTitle}</title>
