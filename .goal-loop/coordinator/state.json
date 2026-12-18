@@ -2542,6 +2542,21 @@
       "submittedAt": "2026-12-18T01:39:00Z",
       "mergedAt": "2026-12-18T01:39:10Z",
       "mergedInto": "dev"
+    },
+    "prompt-realizer": {
+      "agent": "tokenharbor",
+      "paths": "src/shared/prompt,tests,SPEC.md",
+      "branch": "wt/prompt-realizer",
+      "worktree": "worktree/wt-prompt-realizer",
+      "status": "done",
+      "createdAt": "2026-12-18T01:49:37Z",
+      "activityAt": "2026-12-18T01:57:02Z",
+      "activity": "submitted prompt-realizer — awaiting merge",
+      "session": "ses_d7ab7c98fffeVgqISJ5DblT0Pp",
+      "sessionAt": "2026-12-18T01:49:37Z",
+      "submittedAt": "2026-12-18T01:57:02Z",
+      "mergedAt": "2026-12-18T01:57:15Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
