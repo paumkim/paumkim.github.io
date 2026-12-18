@@ -3127,6 +3127,21 @@
       "submittedAt": "2026-12-18T08:36:15Z",
       "mergedAt": "2026-12-18T08:36:27Z",
       "mergedInto": "dev"
+    },
+    "routing-demo-frontier": {
+      "agent": "build-primary",
+      "paths": "src/features/routing-trace/routing.ts,tests/routing-trace.test.ts",
+      "branch": "wt/routing-demo-frontier",
+      "worktree": "worktree/wt-routing-demo-frontier",
+      "status": "done",
+      "createdAt": "2026-12-18T08:48:40Z",
+      "activityAt": "2026-12-18T08:49:23Z",
+      "activity": "submitted routing-demo-frontier — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:48:40Z",
+      "submittedAt": "2026-12-18T08:49:23Z",
+      "mergedAt": "2026-12-18T08:49:36Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
