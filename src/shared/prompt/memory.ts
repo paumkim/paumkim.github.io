@@ -167,10 +167,34 @@ export function repeatAnswer(turns: Turn[]): string | null {
   return `You asked: “${turn.prompt}”\n\nI answered: ${turn.reply}`;
 }
 
-/** Turn a bare follow-up into a full prompt by borrowing the last topic. */
+/**
+ * The most recent turn a follow-up can continue: the last turn that carried
+ * a subject of its own. A request ("give me the link") or a bare follow-up
+ * quotes the subject rather than being it, a fallback had no subject to
+ * continue, and a recall continues what it recalled, so all of those are
+ * skipped: "tell me more" after "what was my third question?" expands onto
+ * the third question, not onto the recall request.
+ */
+export function followUpSubject(turns: Turn[]): Turn | null {
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    const turn = turns[index];
+    if (!turn.reply || turn.fallback) continue;
+    if (isRecall(turn.prompt) || isOrdinalRecall(turn.prompt)) {
+      const picked = pickTurn(turns.slice(0, index), turn.prompt);
+      if (picked) return picked;
+      continue;
+    }
+    if (isRepeat(turn.prompt) || isLinkRequest(turn.prompt) || isFollowUp(turn.prompt)) continue;
+    return turn;
+  }
+  return null;
+}
+
+/** Turn a bare follow-up into a full prompt by borrowing the last subject. */
 export function expandFollowUp(prompt: string, turns: Turn[]): string | null {
-  const turn = lastTurn(turns);
-  if (!turn || !isFollowUp(prompt)) return null;
+  if (!isFollowUp(prompt)) return null;
+  const turn = followUpSubject(turns);
+  if (!turn) return null;
   return `${turn.prompt} ${prompt}`;
 }
 
