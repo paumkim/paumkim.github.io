@@ -70,7 +70,7 @@ export function stripBase(paths, base) {
 }
 
 /** HTML attributes that point at another file the site must serve. */
-const REF_ATTRIBUTES = /(?:href|src)="([^"]*)"/g;
+const REF_ATTRIBUTES = /(?:href|src)=(?:"([^"]*)"|'([^']*)')/g;
 
 /** A reference that leaves the site or names no file: not checked here. */
 const EXTERNAL_REF = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
@@ -84,7 +84,7 @@ const EXTERNAL_REF = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i;
 export function internalRefs(html, pagePath) {
   const refs = new Set();
   for (const match of html.matchAll(REF_ATTRIBUTES)) {
-    const raw = match[1].trim();
+    const raw = (match[1] ?? match[2] ?? '').trim();
     if (!raw || EXTERNAL_REF.test(raw)) continue;
     const path = raw.split(/[?#]/)[0];
     if (!path) continue;
