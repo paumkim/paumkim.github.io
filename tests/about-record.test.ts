@@ -234,3 +234,18 @@ test('the record is grouped by what the facts are about', () => {
   );
   assert.match(css, /\.record-group h3::after/);
 });
+
+test('a shown income group marks an empty category as not listed', () => {
+  const component = readFileSync(
+    new URL('../src/features/about/AboutRecord.astro', import.meta.url),
+    'utf8',
+  );
+
+  for (const category of ['Salary', 'Projects']) {
+    const row = component.match(
+      new RegExp(`<div class="record-row">\\s*<dt>${category}</dt>[\\s\\S]*?</div>`),
+    )?.[0];
+    assert.ok(row, `${category} row exists`);
+    assert.match(row, /notListed/, `${category} uses the missing-fact fallback`);
+  }
+});
