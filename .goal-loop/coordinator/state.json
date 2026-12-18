@@ -3157,6 +3157,21 @@
       "submittedAt": "2026-12-18T08:53:49Z",
       "mergedAt": "2026-12-18T08:54:00Z",
       "mergedInto": "dev"
+    },
+    "sitemap-single-quoted-refs": {
+      "agent": "build-primary",
+      "paths": "script/check-sitemap.mjs,tests/sitemap-check.test.ts",
+      "branch": "wt/sitemap-single-quoted-refs",
+      "worktree": "worktree/wt-sitemap-single-quoted-refs",
+      "status": "done",
+      "createdAt": "2026-12-18T08:59:48Z",
+      "activityAt": "2026-12-18T09:00:32Z",
+      "activity": "submitted sitemap-single-quoted-refs — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T08:59:48Z",
+      "submittedAt": "2026-12-18T09:00:32Z",
+      "mergedAt": "2026-12-18T09:00:43Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
