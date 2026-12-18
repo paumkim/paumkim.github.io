@@ -3292,6 +3292,21 @@
       "submittedAt": "2026-12-18T10:05:57Z",
       "mergedAt": "2026-12-18T10:06:10Z",
       "mergedInto": "dev"
+    },
+    "prompt-bar-spec-footer": {
+      "agent": "build-primary",
+      "paths": "SPEC.md",
+      "branch": "wt/prompt-bar-spec-footer",
+      "worktree": "worktree/wt-prompt-bar-spec-footer",
+      "status": "done",
+      "createdAt": "2026-12-18T10:10:52Z",
+      "activityAt": "2026-12-18T10:11:20Z",
+      "activity": "submitted prompt-bar-spec-footer — awaiting merge",
+      "session": "ses_d78a4abc3ffe48AYgelp5qtNgI",
+      "sessionAt": "2026-12-18T10:10:52Z",
+      "submittedAt": "2026-12-18T10:11:20Z",
+      "mergedAt": "2026-12-18T10:11:31Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
