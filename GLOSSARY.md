@@ -198,3 +198,7 @@ Do NOT call it: regeneration, hallucination check, model retry, loop
 ### The replayable prefix of one transcript entry (4,000 characters, cut at a word)
 Canonical: Entry clip
 Do NOT call it: truncation, summary, pruning
+
+### Public per-project token and cost totals exported from OpenCode
+Canonical: Project usage
+Do NOT call it: analytics, billing statement, live usage

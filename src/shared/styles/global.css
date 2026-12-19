@@ -605,6 +605,14 @@ a.project-title:hover {
   text-wrap: pretty;
 }
 
+.project-usage {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
 .project-arrow {
   justify-self: end;
   align-self: center;
