@@ -1,0 +1,11 @@
+---
+import { usageText, type OpenCodeUsage } from './usage';
+
+interface Props {
+  usage: OpenCodeUsage;
+}
+
+const { usage } = Astro.props;
+---
+
+<span class="project-usage">{usageText(usage)}</span>

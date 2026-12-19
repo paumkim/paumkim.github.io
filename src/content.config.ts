@@ -16,6 +16,18 @@ const projects = defineCollection({
   }),
 });
 
+const usage = defineCollection({
+  loader: file('content/usage.json'),
+  schema: z.object({
+    opencode: z.object({
+      // Total tokens reported by OpenCode; null or omitted means unavailable.
+      tokens: z.number().int().nonnegative().nullable().optional(),
+      // OpenCode-reported USD cost; null or omitted means unavailable.
+      costUsd: z.number().nonnegative().nullable().optional(),
+    }),
+  }),
+});
+
 const faq = defineCollection({
   loader: glob({ pattern: 'faq.md', base: './content' }),
 });
@@ -80,4 +92,4 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { projects, faq, about, privacy, record, celebrations, notes };
+export const collections = { projects, usage, faq, about, privacy, record, celebrations, notes };

@@ -1,18 +1,21 @@
 ---
 import type { Project } from './projects';
 import { href } from '../../shared/url';
+import { getUsageSnapshots, UsageMeta, usageForProject } from '../usage/index';
 
 interface Props {
   projects: Project[];
 }
 
 const { projects } = Astro.props;
+const usage = await getUsageSnapshots();
 ---
 
 <ul class="projects">
   {
     projects.map((project) => {
       const isPublic = project.data.visibility === 'public';
+      const snapshot = usageForProject(usage, project.id, isPublic);
       return (
         <li>
           <div class="project-head">
@@ -25,7 +28,10 @@ const { projects } = Astro.props;
             )}
             <span class="project-meta">{project.data.year}</span>
           </div>
-          <p class="project-summary">{project.data.summary}</p>
+          <p class="project-summary">
+            {project.data.summary}
+            {snapshot && <UsageMeta usage={snapshot} />}
+          </p>
           {isPublic ? (
             <span class="project-arrow" aria-hidden="true">View →</span>
           ) : (
