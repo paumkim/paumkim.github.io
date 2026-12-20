@@ -3417,11 +3417,13 @@
       "paths": "src/pages/index.astro,src/shared/styles/global.css",
       "branch": "wt/center-home-status",
       "worktree": "worktree/wt-center-home-status",
-      "status": "submitted",
+      "status": "done",
       "createdAt": "2026-12-20T13:09:47Z",
       "activityAt": "2026-12-20T13:15:58Z",
       "activity": "submitted center-home-status — awaiting merge",
-      "submittedAt": "2026-12-20T13:15:58Z"
+      "submittedAt": "2026-12-20T13:15:58Z",
+      "mergedAt": "2026-12-20T13:35:51Z",
+      "mergedInto": "dev"
     },
     "center-footer-note": {
       "agent": "ses_d6c65a5dfffe4OjmjJnFJxZ5p7",
