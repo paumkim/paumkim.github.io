@@ -3463,6 +3463,19 @@
       "submittedAt": "2026-12-20T19:36:57Z",
       "mergedAt": "2026-12-20T19:37:29Z",
       "mergedInto": "dev"
+    },
+    "model-comparison-reference-image": {
+      "agent": "orchestrator",
+      "paths": "public/images/model-comparison-reference.jpg,src/features/model-comparison/ReferenceBenchmark.astro,src/features/model-comparison/index.ts,src/pages/work/model-comparison.astro,tests/model-comparison.test.ts,SPEC.md,GLOSSARY.md",
+      "branch": "wt/model-comparison-reference-image",
+      "worktree": "worktree/wt-model-comparison-reference-image",
+      "status": "done",
+      "createdAt": "2026-12-20T19:44:30Z",
+      "activityAt": "2026-12-20T19:45:37Z",
+      "activity": "submitted model-comparison-reference-image — awaiting merge",
+      "submittedAt": "2026-12-20T19:45:37Z",
+      "mergedAt": "2026-12-20T19:45:47Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
