@@ -1,0 +1,61 @@
+---
+import { comparisonCriteria, type ModelComparison } from './comparison';
+import ComparisonTable from './ComparisonTable.astro';
+import RadarChart from './RadarChart.astro';
+
+interface Props {
+  models: ModelComparison[];
+}
+
+const { models } = Astro.props;
+const hasComparison = models.length > 0 && comparisonCriteria(models).length > 0;
+---
+
+{
+  hasComparison ? (
+    <div class="model-comparison">
+      <section aria-labelledby="comparison-table-heading">
+        <h2 id="comparison-table-heading">Comparison table</h2>
+        <ComparisonTable models={models} />
+      </section>
+      <section aria-labelledby="comparison-chart-heading">
+        <h2 id="comparison-chart-heading">Radar chart</h2>
+        <RadarChart models={models} />
+      </section>
+    </div>
+  ) : (
+    <section class="comparison-empty" aria-labelledby="comparison-empty-heading">
+      <h2 id="comparison-empty-heading">No comparison results yet</h2>
+      <p>No models or scores have been added to the comparison dataset.</p>
+      <p>Add recorded models and labeled scores to content/model-comparison.json to populate the table and chart.</p>
+    </section>
+  )
+}
+
+<style>
+  .model-comparison {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .model-comparison h2,
+  .comparison-empty h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .comparison-empty {
+    margin-top: 2rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .comparison-empty p:last-child {
+    margin-bottom: 0;
+    color: var(--gray);
+  }
+</style>

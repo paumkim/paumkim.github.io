@@ -77,6 +77,28 @@ const record = defineCollection({
   }),
 });
 
+const modelComparison = defineCollection({
+  loader: file('content/model-comparison.json'),
+  schema: z.object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    provider: z.string().trim().min(1).optional(),
+    model: z.string().trim().min(1).optional(),
+    task: z.string().trim().min(1).optional(),
+    source: z.string().trim().min(1).optional(),
+    sourceUrl: z.url().optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    scores: z.array(
+      z.object({
+        label: z.string().trim().min(1),
+        value: z.number(),
+        unit: z.string().trim().min(1).optional(),
+        direction: z.enum(['higher', 'lower']).optional(),
+      }),
+    ),
+  }),
+});
+
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './content/notes' }),
   schema: z.object({
@@ -92,4 +114,14 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { projects, usage, faq, about, privacy, record, celebrations, notes };
+export const collections = {
+  projects,
+  usage,
+  faq,
+  about,
+  privacy,
+  record,
+  celebrations,
+  modelComparison,
+  notes,
+};

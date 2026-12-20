@@ -1,0 +1,175 @@
+---
+import {
+  comparisonCriteria,
+  comparisonMetadata,
+  scoreEntryFor,
+  type ModelComparison,
+} from './comparison';
+import ExternalLink from '../../shared/ui/ExternalLink.astro';
+
+interface Props {
+  models: ModelComparison[];
+}
+
+const { models } = Astro.props;
+const criteria = comparisonCriteria(models);
+---
+
+{
+  criteria.length > 0 ? (
+    <div class="comparison-table-wrap">
+      <table class="comparison-table">
+        <caption>Raw comparison values</caption>
+        <thead>
+          <tr>
+            <th scope="col">Criterion</th>
+            {models.map((model) => {
+              const metadata = comparisonMetadata(model);
+              return (
+                <th scope="col">
+                  <span class="comparison-model-name">{model.name}</span>
+                  <dl class="comparison-record-meta">
+                    {metadata.provider && (
+                      <div><dt>Provider:</dt><dd>{metadata.provider}</dd></div>
+                    )}
+                    {metadata.model && (
+                      <div><dt>Model:</dt><dd>{metadata.model}</dd></div>
+                    )}
+                    {metadata.task && (
+                      <div><dt>Task:</dt><dd>{metadata.task}</dd></div>
+                    )}
+                    {metadata.source && (
+                      <div><dt>Source:</dt><dd>{metadata.source}</dd></div>
+                    )}
+                    {metadata.sourceUrl && (
+                      <div>
+                        <dt>Source URL:</dt>
+                        <dd><ExternalLink href={metadata.sourceUrl}>{metadata.sourceUrl}</ExternalLink></dd>
+                      </div>
+                    )}
+                    {metadata.date && (
+                      <div><dt>Date:</dt><dd><time datetime={metadata.date}>{metadata.date}</time></dd></div>
+                    )}
+                  </dl>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {criteria.map((label) => (
+            <tr>
+              <th scope="row">{label}</th>
+              {models.map((model) => {
+                const score = scoreEntryFor(model, label);
+                return (
+                  <td>
+                    {score === undefined ? (
+                      <>
+                        <span aria-hidden="true">—</span>
+                        <span class="sr-only">Not available</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>
+                          {score.value}{score.unit ? ` ${score.unit}` : ''}
+                        </span>
+                        {score.direction && (
+                          <span class="comparison-direction">
+                            {score.direction === 'lower' ? 'Lower is better' : 'Higher is better'}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <p>No comparison scores have been added yet.</p>
+  )
+}
+
+<style>
+  .comparison-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .comparison-table caption {
+    margin-bottom: 0.5rem;
+    color: var(--gray);
+    text-align: left;
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .comparison-table thead th {
+    border-top: 1px solid var(--rule-strong);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .comparison-table tbody th {
+    font-weight: 500;
+  }
+
+  .comparison-table td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comparison-model-name {
+    display: block;
+    font-weight: 600;
+  }
+
+  .comparison-record-meta {
+    margin: 0.35rem 0 0;
+    color: var(--gray);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .comparison-record-meta div {
+    margin-top: 0.2rem;
+  }
+
+  .comparison-record-meta dt,
+  .comparison-record-meta dd {
+    display: inline;
+    margin: 0;
+  }
+
+  .comparison-record-meta dt {
+    font-weight: 500;
+  }
+
+  .comparison-record-meta dd {
+    overflow-wrap: anywhere;
+  }
+
+  .comparison-direction {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--gray);
+    font-size: 0.75rem;
+    font-variant-numeric: normal;
+  }
+</style>

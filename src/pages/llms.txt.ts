@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
 ## Pages
 - [Home](${url('/')}): who Pau is, selected work, starter offers.
 - [Work](${url('/work/')}): projects and practice notes.
+- [Model selection comparison](${url('/work/model-comparison/')}): raw comparison values and an accessible radar chart.
 - [Notes](${url('/notes/')}): short learnings, ideas and plans, tagged TIL / Idea / Plan.
 - [All notes](${url('/notes/all/')}): every note, newest first.
 - [About](${url('/about/')}): what he has done, how he chooses models, the lucid loop.

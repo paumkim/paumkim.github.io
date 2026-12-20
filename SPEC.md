@@ -47,6 +47,18 @@ short paragraphs. Adding a project = adding a file. No layout edits.
   entry is tagged Private at its right edge and does not link to details.
 - `/work/<slug>` project detail for public projects. `model-lab` is labeled
   self-directed practice.
+- `/work/model-comparison/` Model selection comparison: a static, data-driven
+  table and accessible radar/spider-web chart loaded from
+  `content/model-comparison.json`. The initial dataset is empty and has a useful
+  empty state. Each model has an id, name, and labeled numeric scores. Records
+  may also carry optional provider, model, task, source, sourceUrl, and
+  `YYYY-MM-DD` date metadata. Scores may carry a unit and a direction of
+  `higher` or `lower`; omitted direction safely defaults to `higher`. The raw
+  table shows supplied provenance, units, and directions. Each criterion is
+  normalized independently for the chart: lower-is-better values are inverted so
+  lower raw values plot farther out, while higher-is-better values keep the
+  existing behavior. Raw values remain available in an accessible table. No
+  benchmark results are shipped until they are recorded.
 - `/about` early-career builder page: a Personal record (display name and residence
   published; birth date with the age derived at build time, birthplace, family,
   marriage, children, and an income ledger are supported but stay off the page while

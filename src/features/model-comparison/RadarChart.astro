@@ -1,0 +1,215 @@
+---
+import { buildRadarGeometry, type ModelComparison } from './comparison';
+import ComparisonTable from './ComparisonTable.astro';
+
+interface Props {
+  models: ModelComparison[];
+}
+
+const { models } = Astro.props;
+const geometry = buildRadarGeometry(models);
+const hasAxes = geometry.criteria.length >= 3;
+const anchorFor = (x: number) =>
+  x < geometry.center.x - 1 ? 'end' : x > geometry.center.x + 1 ? 'start' : 'middle';
+---
+
+{
+  geometry.criteria.length === 0 ? (
+    <p class="radar-empty">No radar data has been added yet.</p>
+  ) : (
+    <div class="radar-chart-container">
+      {hasAxes ? (
+        <figure class="radar-chart" aria-labelledby="model-comparison-radar-caption">
+          <figcaption id="model-comparison-radar-caption">Radar comparison</figcaption>
+          <p class="radar-note">
+            Each axis is a criterion. Higher-is-better is the default; lower-is-better scores are inverted so lower raw values plot farther out. Raw values and units are in the text alternative.
+          </p>
+          <svg
+            class="radar-svg"
+            viewBox="0 0 480 480"
+            role="img"
+            aria-labelledby="model-comparison-radar-svg-title model-comparison-radar-svg-description"
+          >
+            <title id="model-comparison-radar-svg-title">Model selection comparison radar chart</title>
+            <desc id="model-comparison-radar-svg-description">
+              {`Axes: ${geometry.criteria.join(', ')}. Raw values are available in the text alternative table.`}
+            </desc>
+            {geometry.grid.map((points) => <polygon class="radar-grid" points={points} />)}
+            {geometry.axes.map((axis) => (
+              <g>
+                <line
+                  class="radar-axis"
+                  x1={geometry.center.x}
+                  y1={geometry.center.y}
+                  x2={axis.end.x}
+                  y2={axis.end.y}
+                />
+                <text
+                  class="radar-axis-label"
+                  x={axis.labelEnd.x}
+                  y={axis.labelEnd.y}
+                  text-anchor={anchorFor(axis.labelEnd.x)}
+                  dominant-baseline="middle"
+                >
+                  {axis.label}
+                </text>
+              </g>
+            ))}
+            {geometry.series.map((series, index) => {
+              const points = series.points.map((point) => `${point.x},${point.y}`).join(' ');
+              return (
+                <g class={`radar-series radar-series-${index % 4}`}>
+                  {series.complete && series.points.length > 0 && (
+                    <polygon class="radar-series-shape" points={points} />
+                  )}
+                  {series.points.map((point) => (
+                    <circle class="radar-series-point" cx={point.x} cy={point.y} r="4">
+                      <title>{`${series.name} — ${point.label}: ${point.value}`}</title>
+                    </circle>
+                  ))}
+                </g>
+              );
+            })}
+          </svg>
+          <ul class="radar-legend" aria-label="Models in the radar chart">
+            {geometry.series.map((series, index) => (
+              <li class={`radar-legend-item radar-series-${index % 4}`}>
+                {series.name}
+                {!series.complete && (
+                  <span class="radar-partial">
+                    {series.points.length === 0 ? 'No scores' : 'Partial data'}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </figure>
+      ) : (
+        <p class="radar-note">A radar chart needs at least three labeled criteria. The raw-value table is still available.</p>
+      )}
+      <details class="radar-alternative">
+        <summary>Text alternative: raw comparison values</summary>
+        <ComparisonTable models={models} />
+      </details>
+    </div>
+  )
+}
+
+<style>
+  .radar-empty {
+    color: var(--gray);
+  }
+
+  .radar-chart {
+    margin: 0;
+  }
+
+  .radar-chart figcaption {
+    font-weight: 600;
+  }
+
+  .radar-note {
+    margin: 0.35rem 0 1rem;
+    color: var(--gray);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .radar-svg {
+    display: block;
+    width: 100%;
+    max-width: 32rem;
+    height: auto;
+    margin: 0 auto;
+    color: var(--ink);
+  }
+
+  .radar-grid {
+    fill: none;
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+
+  .radar-axis {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+
+  .radar-axis-label {
+    fill: var(--gray);
+    font-size: 14px;
+  }
+
+  .radar-series-0 {
+    color: var(--ink);
+  }
+
+  .radar-series-1 {
+    color: var(--gray);
+  }
+
+  .radar-series-2 {
+    color: var(--rule-strong);
+  }
+
+  .radar-series-3 {
+    color: var(--prompt-line-strong);
+  }
+
+  .radar-series-shape {
+    fill: currentColor;
+    fill-opacity: 0.12;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .radar-series-point {
+    fill: currentColor;
+    stroke: var(--paper);
+    stroke-width: 1.5;
+  }
+
+  .radar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+
+  .radar-legend-item::before {
+    content: '';
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.35rem;
+    background: currentColor;
+    vertical-align: 0.05em;
+  }
+
+  .radar-partial {
+    margin-left: 0.35rem;
+    color: var(--gray);
+    font-size: 0.75rem;
+  }
+
+  .radar-alternative {
+    margin-top: 1rem;
+  }
+
+  .radar-alternative summary {
+    cursor: pointer;
+    color: var(--gray);
+  }
+
+  .radar-alternative summary:hover {
+    color: var(--ink);
+  }
+
+  .radar-alternative > :global(.comparison-table-wrap) {
+    margin-top: 0.75rem;
+  }
+</style>

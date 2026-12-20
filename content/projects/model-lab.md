@@ -31,6 +31,8 @@ Correct words are not progress, so the loop is broken by changing the situation,
 
 No loyalty to any provider or model. A script first where a script works. A cheap, fast model as the default for routine steps. A strong model bounded to planning, review, and ambiguous work. Expensive frontier models are not the default for continuous, around-the-clock automation.
 
+The [Model selection comparison](../model-comparison/) collects recorded scores in a table and an accessible radar chart. It stays empty until results are added.
+
 ## Guardrails
 
 Authorized access only. Provider terms respected. Agreed budget caps and stopping rules before a run starts, not after it drifts. Confidentiality and NDA limits honored: what is covered stays covered, and only the agreed records are kept or shared.
