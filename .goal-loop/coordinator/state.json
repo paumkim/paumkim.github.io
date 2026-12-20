@@ -3430,11 +3430,13 @@
       "paths": "src/shared/layout/Base.astro",
       "branch": "wt/center-footer-note",
       "worktree": "worktree/wt-center-footer-note",
-      "status": "submitted",
+      "status": "done",
       "createdAt": "2026-12-20T13:18:25Z",
       "activityAt": "2026-12-20T13:34:24Z",
       "activity": "Footer change committed and submitted; holding merge until the peer config fix lands, per coordinator FIFO.",
-      "submittedAt": "2026-12-20T13:27:18Z"
+      "submittedAt": "2026-12-20T13:27:18Z",
+      "mergedAt": "2026-12-20T13:37:20Z",
+      "mergedInto": "dev"
     },
     "fix-astro-worktree-check": {
       "agent": "builder",
