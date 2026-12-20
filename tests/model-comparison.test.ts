@@ -165,3 +165,14 @@ test('the shipped dataset is empty and the page has an empty state and project l
   assert.match(read('../src/features/model-comparison/ModelComparisonView.astro'), /No comparison results yet/);
   assert.match(read('../content/projects/model-lab.md'), /\]\(\.\.\/model-comparison\/\)/);
 });
+
+test('the reference image credits its creator and links to the original post', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const component = read('../src/features/model-comparison/ReferenceBenchmark.astro');
+  assert.match(component, /https:\/\/x\.com\/J0_mart/);
+  assert.match(component, /https:\/\/x\.com\/J0_mart\/status\/2134686863214469402/);
+  assert.match(component, /Reference image by/);
+  assert.match(component, /model-comparison-reference\.jpg/);
+  assert.match(read('../src/pages/work/model-comparison.astro'), /ReferenceBenchmark/);
+  assert.ok(readFileSync(new URL('../public/images/model-comparison-reference.jpg', import.meta.url)).length > 0);
+});

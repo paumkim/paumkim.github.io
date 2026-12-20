@@ -27,6 +27,10 @@ Do NOT call it: benchmark suite, client work, software product
 Canonical: Model selection comparison
 Do NOT call it: model scorecard, benchmark leaderboard
 
+### A third-party benchmark image displayed with creator attribution and source links
+Canonical: Third-party benchmark reference
+Do NOT call it: own benchmark, original result
+
 ### A loop where the agent knows it is stuck and can describe the fix, but repeats the failed action
 Canonical: Lucid loop
 Do NOT call it: infinite loop, prompt loop
