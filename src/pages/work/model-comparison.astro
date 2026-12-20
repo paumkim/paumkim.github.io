@@ -1,0 +1,19 @@
+---
+import Base from '../../shared/layout/Base.astro';
+import { href } from '../../shared/url';
+import { getModelComparison, ModelComparisonView } from '../../features/model-comparison/index';
+
+const models = await getModelComparison();
+---
+
+<Base
+  title="Model selection comparison"
+  description="A data-driven comparison of models across labeled criteria, with a raw-value table and an accessible radar chart."
+>
+  <p class="back"><a href={href('/work/')}>← Work</a></p>
+  <h1>Model selection comparison</h1>
+  <p class="lead">
+    Compare models using the same labeled criteria. Results appear only when they are recorded in the comparison dataset.
+  </p>
+  <ModelComparisonView models={models} />
+</Base>

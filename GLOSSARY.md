@@ -23,6 +23,10 @@ Do NOT call it: model picking, always use the strongest model
 Canonical: Model Lab
 Do NOT call it: benchmark suite, client work, software product
 
+### A data-driven comparison of models across labeled criteria, with a table and an accessible radar view
+Canonical: Model selection comparison
+Do NOT call it: model scorecard, benchmark leaderboard
+
 ### A loop where the agent knows it is stuck and can describe the fix, but repeats the failed action
 Canonical: Lucid loop
 Do NOT call it: infinite loop, prompt loop
