@@ -3450,6 +3450,19 @@
       "submittedAt": "2026-12-20T13:35:10Z",
       "mergedAt": "2026-12-20T13:35:33Z",
       "mergedInto": "dev"
+    },
+    "model-selection-comparison": {
+      "agent": "orchestrator",
+      "paths": "src/features/model-comparison,src/pages/work/model-comparison.astro,src/content.config.ts,content/model-comparison.json,content/projects/model-lab.md,src/shared/prompt/generated-knowledge.ts,src/shared/prompt/generated-typo-guard.ts,tests/model-comparison.test.ts,SPEC.md,GLOSSARY.md,src/pages/llms.txt.ts",
+      "branch": "wt/model-selection-comparison",
+      "worktree": "worktree/wt-model-selection-comparison",
+      "status": "done",
+      "createdAt": "2026-12-20T19:22:37Z",
+      "activityAt": "2026-12-20T19:36:57Z",
+      "activity": "submitted model-selection-comparison — awaiting merge",
+      "submittedAt": "2026-12-20T19:36:57Z",
+      "mergedAt": "2026-12-20T19:37:29Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
