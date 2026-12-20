@@ -1,7 +1,7 @@
 ---
 import Base from '../../shared/layout/Base.astro';
 import { href } from '../../shared/url';
-import { getModelComparison, ModelComparisonView } from '../../features/model-comparison/index';
+import { getModelComparison, ModelComparisonView, ReferenceBenchmark } from '../../features/model-comparison/index';
 
 const models = await getModelComparison();
 ---
@@ -16,4 +16,5 @@ const models = await getModelComparison();
     Compare models using the same labeled criteria. Results appear only when they are recorded in the comparison dataset.
   </p>
   <ModelComparisonView models={models} />
+  <ReferenceBenchmark />
 </Base>

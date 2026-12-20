@@ -28,3 +28,4 @@ export { getModelComparison } from './data';
 export { default as ComparisonTable } from './ComparisonTable.astro';
 export { default as RadarChart } from './RadarChart.astro';
 export { default as ModelComparisonView } from './ModelComparisonView.astro';
+export { default as ReferenceBenchmark } from './ReferenceBenchmark.astro';

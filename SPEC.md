@@ -57,8 +57,10 @@ short paragraphs. Adding a project = adding a file. No layout edits.
   table shows supplied provenance, units, and directions. Each criterion is
   normalized independently for the chart: lower-is-better values are inverted so
   lower raw values plot farther out, while higher-is-better values keep the
-  existing behavior. Raw values remain available in an accessible table. No
-  benchmark results are shipped until they are recorded.
+  existing behavior. Raw values remain available in an accessible table. The
+  comparison dataset ships empty. A separately credited third-party reference
+  image is displayed with links to its creator and original post; it is not
+  included in the dataset.
 - `/about` early-career builder page: a Personal record (display name and residence
   published; birth date with the age derived at build time, birthplace, family,
   marriage, children, and an income ledger are supported but stay off the page while
