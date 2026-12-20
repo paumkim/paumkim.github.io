@@ -3397,6 +3397,55 @@
       "submittedAt": "2026-12-19T05:48:14Z",
       "mergedAt": "2026-12-19T05:50:34Z",
       "mergedInto": "dev"
+    },
+    "goal-loop-usage-stamp": {
+      "agent": "opencode-orchestrator",
+      "paths": "content/usage.json,tests/usage.test.ts,src/features/usage",
+      "branch": "wt/goal-loop-usage-stamp",
+      "worktree": "worktree/wt-goal-loop-usage-stamp",
+      "status": "done",
+      "createdAt": "2026-12-19T08:04:39Z",
+      "activityAt": "2026-12-19T08:04:39Z",
+      "activity": "claimed goal-loop-usage-stamp — ready for work",
+      "session": "ses_d7354120affedO63hYitiGbTGJ",
+      "sessionAt": "2026-12-19T08:04:39Z",
+      "releasedAt": "2026-12-19T08:05:38Z",
+      "releaseReason": "released"
+    },
+    "center-home-status": {
+      "agent": "builder",
+      "paths": "src/pages/index.astro,src/shared/styles/global.css",
+      "branch": "wt/center-home-status",
+      "worktree": "worktree/wt-center-home-status",
+      "status": "submitted",
+      "createdAt": "2026-12-20T13:09:47Z",
+      "activityAt": "2026-12-20T13:15:58Z",
+      "activity": "submitted center-home-status — awaiting merge",
+      "submittedAt": "2026-12-20T13:15:58Z"
+    },
+    "center-footer-note": {
+      "agent": "ses_d6c65a5dfffe4OjmjJnFJxZ5p7",
+      "paths": "src/shared/layout/Base.astro",
+      "branch": "wt/center-footer-note",
+      "worktree": "worktree/wt-center-footer-note",
+      "status": "submitted",
+      "createdAt": "2026-12-20T13:18:25Z",
+      "activityAt": "2026-12-20T13:34:24Z",
+      "activity": "Footer change committed and submitted; holding merge until the peer config fix lands, per coordinator FIFO.",
+      "submittedAt": "2026-12-20T13:27:18Z"
+    },
+    "fix-astro-worktree-check": {
+      "agent": "builder",
+      "paths": "astro.config.mjs,tsconfig.json",
+      "branch": "wt/fix-astro-worktree-check",
+      "worktree": "worktree/wt-fix-astro-worktree-check",
+      "status": "done",
+      "createdAt": "2026-12-20T13:34:24Z",
+      "activityAt": "2026-12-20T13:35:10Z",
+      "activity": "submitted fix-astro-worktree-check — awaiting merge",
+      "submittedAt": "2026-12-20T13:35:10Z",
+      "mergedAt": "2026-12-20T13:35:33Z",
+      "mergedInto": "dev"
     }
   },
   "mergeLock": null
